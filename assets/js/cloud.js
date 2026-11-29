@@ -38,7 +38,7 @@
     const map = { bad_pin: "رمز المعلّم غير صحيح", admin_only: "هذا الإجراء للمدير فقط", duplicate: "سبق تسجيل هذا المجال للطالب اليوم",
       no_student: "الطالب غير موجود", bad_option: "خيار تقييم غير صالح", no_reason: "السبب مطلوب", no_entry: "التسجيل غير موجود",
       weak_pin: "الرمز يجب أن يكون 6 خانات على الأقل", pin_taken: "هذا الرمز مستخدم لمعلّم آخر", already_setup: "تم إعداد المدير مسبقاً",
-      cannot_delete_self: "لا يمكنك حذف حسابك", bad_day: "تاريخ غير صالح" };
+      cannot_delete_self: "لا يمكنك حذف حسابك", bad_day: "تاريخ غير صالح", not_your_group: "هذا خارج مجموعتك؛ تعدّل طلاب مجموعتك فقط" };
     for (const k in map) if (m.indexOf(k) >= 0) return map[k];
     return "تعذر الاتصال بقاعدة البيانات، حاول مجدداً";
   };
@@ -238,6 +238,7 @@
       ".who-pick .wp span{display:block;padding:14px 16px;border:2px solid var(--line);border-radius:14px;font-weight:700;font-size:16px;background:#fff;transition:border-color .2s,background .2s}" +
       ".who-pick .wp input:checked+span{border-color:var(--teal);background:var(--teal-50);color:var(--teal-700)}" +
       ".who-pick .wp input:focus-visible+span{outline:3px solid var(--gold)}" +
+      ".who-pick .wp small{float:left;font-weight:500;font-size:13px;color:var(--muted)}" +
       ".who-pick .wp.alt span{font-weight:500;font-size:14px;color:var(--muted);border-style:dashed}";
     document.head.appendChild(s);
   }
@@ -262,7 +263,7 @@
         injectPickerStyle();
         const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
         const v = await F.dialog({ title: "من أنت؟", sub: "اختر اسمك مرة واحدة، ويُحفظ على هذا الجهاز.", ok: "دخول",
-          html: '<div class="who-pick" role="radiogroup">' + quick.map((t, i) => '<label class="wp"><input type="radio" name="tid" value="' + esc(t.id) + '"' + (i === 0 ? " checked" : "") + '><span>' + esc(t.name) + "</span></label>").join("") +
+          html: '<div class="who-pick" role="radiogroup">' + quick.map((t, i) => '<label class="wp"><input type="radio" name="tid" value="' + esc(t.id) + '"' + (i === 0 ? " checked" : "") + '><span>' + esc(t.name) + (t.group_id ? '<small>' + esc((M.group(t.group_id) || {}).stage || "") + "</small>" : "") + "</span></label>").join("") +
             '<label class="wp alt"><input type="radio" name="tid" value="__pin"><span>المدير (برمز الدخول)</span></label></div>' });
         if (!v) return null;
         if (v.tid && v.tid !== "__pin") {

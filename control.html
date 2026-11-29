@@ -239,8 +239,12 @@ function head(){
 $("#educator").onchange=e=>M.updateSettings({ currentEducator:e.target.value });
 
 /* ---------------- 1) قائمة الطلاب ---------------- */
+// المعلّم يرى طلاب مجموعته فقط؛ المدير يرى الجميع
+const lockGroup=()=>{ const C=window.MaydanCloud, t=C&&C.enabled&&C.teacher; return t&&!t.is_admin&&t.group_id?t.group_id:null; };
 function students(){
-  $("#gfilter").innerHTML='<button data-g="" class="'+(!st.groupId?'on':'')+'">الكل</button>'+M.db.groups.map(g=>'<button data-g="'+g.id+'" style="--c:'+g.color+'" class="'+(st.groupId===g.id?'on':'')+'"><i></i>'+g.name+'</button>').join("");
+  const lock=lockGroup();
+  if(lock){ st.groupId=lock; const g=M.group(lock); $("#gfilter").innerHTML='<button data-g="'+lock+'" style="--c:'+g.color+'" class="on"><i></i>'+(g.stage?g.stage+' · ':'')+g.name+'</button>'; }
+  else $("#gfilter").innerHTML='<button data-g="" class="'+(!st.groupId?'on':'')+'">الكل</button>'+M.db.groups.map(g=>'<button data-g="'+g.id+'" style="--c:'+g.color+'" class="'+(st.groupId===g.id?'on':'')+'"><i></i>'+g.name+'</button>').join("");
   const q=st.q.trim();
   const list=M.activeStudents().filter(s=>(!st.groupId||s.groupId===st.groupId)&&(!q||s.name.includes(q)));
   // غير المكتملين أولاً، ثم بالاسم

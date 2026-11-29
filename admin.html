@@ -75,6 +75,7 @@ td .num{font-weight:800;font-size:16px}
 .hist{font-size:12px;color:var(--muted)}
 .view{animation:fadeUp .5s var(--ease-out)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+.role-note{display:flex;align-items:center;gap:8px;background:var(--teal-50);color:var(--teal-700);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:14px}
 /* إضافة طلاب دفعة واحدة */
 .bulk-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .bulk-g button{text-align:start;border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden;transition:border-color .2s,transform .3s var(--ease-spring)}
@@ -125,11 +126,18 @@ const NAV=[
   ["sec","النظام"],["teachers","lock","المعلمون ورموزهم"],["settings","settings","الإعدادات"],
 ];
 let route=(location.hash||"#overview").slice(1);
+/* الأدوار: المدير يدير كل شيء؛ المعلّم يدير طلاب مجموعته ويطّلع على الإحصائيات فقط */
+const TEACHER_ROUTES=["overview","students","log","reports"];
+const me=()=>{ const C=window.MaydanCloud; return C&&C.enabled?C.teacher:null; };
+const isTeacher=()=>{ const t=me(); return !!(t&&!t.is_admin); };
+const myGroup=()=>{ const t=me(); return t&&!t.is_admin?t.group_id:null; };
+const canEditGroup=(gid)=>!isTeacher()||gid===myGroup();
+const navFor=()=>!isTeacher()?NAV:NAV.filter((n,i)=>{ if(n[0]!=="sec") return TEACHER_ROUTES.includes(n[0]); for(let j=i+1;j<NAV.length&&NAV[j][0]!=="sec";j++){ if(TEACHER_ROUTES.includes(NAV[j][0])) return true; } return false; });
 const esc=(s)=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function side(){
   $("#side").innerHTML='<div class="brand"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><img src="assets/logos/rasikh.svg" alt="شركة راسخ"></div><div class="t">ميدان نوابغ<small>لوحة إدارة المسابقة</small></div>'+
-    NAV.map(n=>n[0]==="sec"?'<div class="sec">'+n[1]+'</div>':'<a href="#'+n[0]+'" class="'+(route===n[0]?'on':'')+'">'+F.icon(n[1])+n[2]+'</a>').join("")+
+    navFor().map(n=>n[0]==="sec"?'<div class="sec">'+n[1]+'</div>':'<a href="#'+n[0]+'" class="'+(route===n[0]?'on':'')+'">'+F.icon(n[1])+n[2]+'</a>').join("")+
     '<div class="sp"></div><div class="out"><a href="control.html">'+F.icon("edit")+'واجهة المربي</a></div><div class="out"><a href="screens.html">'+F.icon("tv")+'شاشة العرض</a></div>'+
     (window.MaydanCloud&&MaydanCloud.teacher?'<div class="out"><a href="#" data-act="signOut">'+F.icon("x")+'خروج · '+esc(MaydanCloud.teacher.name)+'</a></div>':'');
 }
@@ -145,7 +153,7 @@ function overview(){
   const scored=all.filter(s=>M.db.criteria.every(c=>M.dayEntry(s.id,c.id))).length;
   const rank=M.ranking({scope:"day"}).slice(0,8);
   const recent=M.entries({all:true}).slice().sort((a,b)=>b.at.localeCompare(a.at)).slice(0,8);
-  return '<div class="hero"><div><h1>'+esc(M.db.settings.competitionName)+'</h1><p>'+M.fmt.date(day)+' · '+M.fmt.hijri(day)+' هـ</p></div><div style="display:flex;gap:10px"><a class="btn btn-coral" href="control.html">'+F.icon("plus")+'تسجيل نقاط</a><a class="btn btn-ghost" href="screens.html">'+F.icon("tv")+'شاشة العرض</a></div></div>'+
+  return '<div class="hero"><div><h1>'+esc(M.db.settings.competitionName)+'</h1><p>'+M.fmt.date(day)+' · '+M.fmt.hijri(day)+'</p></div><div style="display:flex;gap:10px"><a class="btn btn-coral" href="control.html">'+F.icon("plus")+'تسجيل نقاط</a><a class="btn btn-ghost" href="screens.html">'+F.icon("tv")+'شاشة العرض</a></div></div>'+
   '<div class="stats">'+
     stat("الطلاب",all.length,"في "+M.db.groups.length+" مجموعات","users","#e2f4f1","#1f9e8c")+
     stat("اكتمل تسجيلهم اليوم",scored+" / "+all.length,es.length+" عملية تسجيل","check","#f6f0e2","#8e7438")+
@@ -161,9 +169,10 @@ const stat=(t,v,s,ic,c,d)=>'<div class="stat"><div><small>'+t+'</small><b>'+v+'<
 /* ============ الطلاب ============ */
 let bulkG=null;
 function bulkPanel(){
-  if(!bulkG||!M.db.groups.some(g=>g.id===bulkG)) bulkG=(M.db.groups[0]||{}).id;
+  if(myGroup()) bulkG=myGroup();
+  else if(!bulkG||!M.db.groups.some(g=>g.id===bulkG)) bulkG=(M.db.groups[0]||{}).id;
   return '<div class="box bulk"><div class="bh"><h3>'+F.icon("users")+'إضافة طلاب دفعة واحدة</h3><span class="hist">الصق القائمة كما هي من واتساب أو Excel، وكل اسم يصبح طالباً مستقلاً</span></div>'+
-    '<div class="bulk-g" role="radiogroup" aria-label="المجموعة">'+M.db.groups.map(g=>{ const n=M.activeStudents().filter(s=>s.groupId===g.id).length;
+    '<div class="bulk-g" role="radiogroup" aria-label="المجموعة">'+M.db.groups.filter(g=>canEditGroup(g.id)).map(g=>{ const n=M.activeStudents().filter(s=>s.groupId===g.id).length;
       return '<button type="button" role="radio" aria-checked="'+(g.id===bulkG)+'" data-bulkg="'+g.id+'" class="'+(g.id===bulkG?'on':'')+'" style="--c:'+g.color+'"><small>'+esc(g.stage||"")+'</small><b>'+esc(g.name)+'</b><em>'+n+' طالب</em></button>'; }).join("")+'</div>'+
     '<div class="bulk-io"><div><label class="label" for="bulkText">قائمة الأسماء</label><textarea class="input" id="bulkText" rows="9" placeholder="مثال:&#10;1- عبدالله محمد&#10;2- يوسف أحمد&#10;عمر خالد، سعد فهد، أنس علي"></textarea></div>'+
     '<div><label class="label">المعاينة <span id="bulkCount" class="tag">0 طالب</span></label><div class="bulk-prev" id="bulkPrev"><span class="hist">ستظهر الأسماء هنا مفصولة قبل الإضافة</span></div></div></div>'+
@@ -183,7 +192,7 @@ function bulkPreview(){
 }
 document.addEventListener("input",e=>{ if(e.target.id==="bulkText") bulkPreview(); });
 function students(){
-  const list=M.db.students.slice().sort((a,b)=>(a.active===false)-(b.active===false)||a.groupId.localeCompare(b.groupId)||a.name.localeCompare(b.name,"ar"));
+  const list=M.db.students.filter(s=>canEditGroup(s.groupId)).slice().sort((a,b)=>(a.active===false)-(b.active===false)||a.groupId.localeCompare(b.groupId)||a.name.localeCompare(b.name,"ar"));
   return bulkPanel()+'<div class="box" style="margin-top:14px"><div class="bh"><h3>'+F.icon("users")+'الطلاب ('+M.activeStudents().length+')</h3><div class="filters"><button class="btn btn-ghost btn-sm" data-act="addStudent">'+F.icon("plus")+'طالب واحد</button></div></div>'+
   (list.length?'':'<div class="hist" style="text-align:center;padding:30px">لا يوجد طلاب بعد. اختر المجموعة أعلاه والصق أسماء طلابها.</div>')+
   '<table><thead><tr><th>الطالب</th><th>المجموعة</th><th>نقاط اليوم</th><th>المجموع</th><th>الحالة</th><th></th></tr></thead><tbody>'+
@@ -246,7 +255,7 @@ function log(){
   '<div style="overflow:auto"><table><thead><tr><th>التاريخ</th><th>الوقت</th><th>الطالب</th><th>المجال</th><th>المستوى</th><th>النقاط</th><th>المربي</th><th>الحالة</th><th></th></tr></thead><tbody>'+
   es.slice(0,300).map(e=>{ const s=M.student(e.studentId)||{}, c=M.criterion(e.criterionId)||{}, o=M.option(e.criterionId,e.optionId)||{};
     const stt=e.status==="voided"?'<span class="tag void">ملغى</span>':e.revisions.length?'<span class="tag ed" title="'+esc(e.revisions.map(r=>r.by+": "+r.reason).join(" | "))+'">معدّل ('+e.revisions.length+')</span>':'<span class="tag ok">معتمد</span>';
-    return '<tr><td>'+M.fmt.date(e.day,{day:"numeric",month:"short"})+'</td><td class="hist">'+M.fmt.time(e.at)+'</td><td><b>'+esc(s.name)+'</b></td><td>'+esc(c.short)+'</td><td>'+esc(o.label)+'</td><td class="num">'+e.points+'</td><td>'+esc(e.educator)+'</td><td>'+stt+'</td><td style="white-space:nowrap;text-align:left">'+(e.status==="active"?'<button class="iconbtn" data-act="amend" data-id="'+e.id+'" title="تعديل">'+F.icon("edit")+'</button><button class="iconbtn danger" data-act="void" data-id="'+e.id+'" title="إلغاء">'+F.icon("x")+'</button>':'')+'</td></tr>'; }).join("")+
+    return '<tr><td>'+M.fmt.date(e.day,{day:"numeric",month:"short"})+'</td><td class="hist">'+M.fmt.time(e.at)+'</td><td><b>'+esc(s.name)+'</b></td><td>'+esc(c.short)+'</td><td>'+esc(o.label)+'</td><td class="num">'+e.points+'</td><td>'+esc(e.educator)+'</td><td>'+stt+'</td><td style="white-space:nowrap;text-align:left">'+(e.status==="active"&&canEditGroup((M.student(e.studentId)||{}).groupId)?'<button class="iconbtn" data-act="amend" data-id="'+e.id+'" title="تعديل">'+F.icon("edit")+'</button><button class="iconbtn danger" data-act="void" data-id="'+e.id+'" title="إلغاء">'+F.icon("x")+'</button>':'')+'</td></tr>'; }).join("")+
   '</tbody></table>'+(es.length>300?'<p class="hist" style="padding:10px">يُعرض أحدث 300 — استخدم التصدير للكل</p>':'')+'</div></div>';
 }
 document.addEventListener("change",e=>{ const k=e.target.dataset.lf; if(k!=null){ lf[k]=e.target.value; render(); } });
@@ -326,9 +335,11 @@ document.addEventListener("click",async e=>{
 document.addEventListener("submit",e=>{ if(e.target.id==="setForm"){ e.preventDefault(); const fd=new FormData(e.target); M.updateSettings({competitionName:fd.get("competitionName").trim(),educators:fd.get("educators").split(/\n+/).map(x=>x.trim()).filter(Boolean)}); F.toast("حُفظت الإعدادات",""); } });
 
 function render(){
+  if(isTeacher()&&!TEACHER_ROUTES.includes(route)) route="overview";
   side();
   const views={overview,students,groups,rules,log,reports,teachers,settings};
-  $("#main").innerHTML='<div class="view">'+(views[route]||overview)()+'</div>';
+  const banner=isTeacher()?'<div class="role-note">'+F.icon("lock")+'<span>حساب معلّم: تُدير طلاب مجموعة <b>'+esc(M.groupLabel(myGroup()))+'</b> فقط، وتطّلع على إحصائيات الجميع.</span></div>':'';
+  $("#main").innerHTML='<div class="view">'+banner+(views[route]||overview)()+'</div>';
 }
 /* ============ المعلمون ورموز الدخول (قاعدة البيانات المشتركة) ============ */
 let tList=null;
@@ -357,7 +368,7 @@ document.addEventListener("click",async e=>{
   }catch(err){ F.toast("تعذر التنفيذ",C.errorText(err),"err"); }
 });
 M.on(ev=>{ if(ev.type==="error") F.toast("لم يُحفظ", ev.message, "err"); });
-document.addEventListener("DOMContentLoaded",()=>{ if(window.MaydanCloud && MaydanCloud.enabled){ MaydanCloud.ready.then(()=>MaydanCloud.requireTeacher({sub:"أدخل رمزك لإدارة المسابقة.",adminOnly:true})).then(()=>render()); } });
+document.addEventListener("DOMContentLoaded",()=>{ if(window.MaydanCloud && MaydanCloud.enabled){ MaydanCloud.ready.then(()=>MaydanCloud.requireTeacher({sub:"أدخل رمز المدير."})).then(()=>render()); } });
 M.on(ev=>{ if(ev.type==="display") return; if(route==="rules"&&ev.type==="config") draft=null; if(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && route==="rules") return; render(); });
 render();
 })();
