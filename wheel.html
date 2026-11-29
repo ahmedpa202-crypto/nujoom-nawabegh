@@ -49,6 +49,14 @@ canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 2.4re
 .pointer{position:absolute;top:-1.6rem;left:50%;transform:translateX(-50%);width:0;height:0;border-left:1.6rem solid transparent;border-right:1.6rem solid transparent;border-top:3rem solid var(--ink);filter:drop-shadow(0 .4rem .4rem #0003);z-index:2}
 .hub{position:absolute;inset:0;margin:auto;width:20%;height:20%;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 .6rem 1.4rem -.6rem #0005;border:.4rem solid var(--ivory)}
 .hub img{width:72%}
+/* نافذة تعديل القوائم */
+.ed-list{display:flex;flex-direction:column;gap:12px;max-height:60vh;overflow:auto;padding:2px}
+.ed{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.ed.new{border-style:dashed;background:var(--ivory)}
+.ed-h{display:flex;gap:8px;align-items:center}
+.ed-del{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--coral-600);white-space:nowrap;cursor:pointer}
+.ed small{color:var(--muted);font-size:12px}
+.modal:has(.ed-list){width:min(640px,100%)}
 /* إعلان الفائز */
 .win{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,#fffffff2,#fdf7f0f5 60%)}
 .win.on{display:flex}
@@ -101,9 +109,13 @@ const DEFAULT_LISTS=[
   { id:"l2", name:"المجموعة 2", names:"1-البراء بابطين\n2- ياسر القايدي\n3- مهند العزي\n4- اسماعيل الجلاد\n5- عبدالله ايمن نوح\n6- محمد رفيع\n7- سلمان العولقي\n8- ناصر الخليفي\n9- باسم الحارثي\n10- خالد باوزير\n11- مازن السميري" },
   { id:"l3", name:"المجموعة 3", names:"1. أنس الفوزان\n2. أنس العولقي\n3. أوس الفارسي\n4. ابراهيم الحارثي\n5. عبدالرحمن نشوان\n6. عبدالرحمن باقارش\n7. حماد الفارسي\n8. راشد السلمي" },
   { id:"l4", name:"المجموعة 4", names:"1- ايهم\n2- عبد الحميد\n3- عبد الله\n4- الوليد\n5- عمر\n6- تميم\n7- حمزة\n8-يزن\n9- سمير\n10- امير" },
+  { id:"l5", name:"المجموعة 5", names:"1. احمد نشوان ربيع\n2. اسامة اياد باحسن\n3. امجد سلمان مطر السلمي\n4. حمزة منصور عياش\n5. خالد ماجد ال حامد\n6. سليمان خالد الفارسي\n7. صهيب اسماعيل ايمن اقبال\n8. عزام سعيد الزهراني\n9. عمار احمد رفيع\n10. محمد ابوبكر الجلاد\n11. يحيى منياوي\n12. عبدالله محمد المري" },
 ];
-let S={ lists:DEFAULT_LISTS, active:"all", noRepeat:true, winners:{} };
-try{ const v=JSON.parse(localStorage.getItem(KEY)); if(v&&v.lists) S=Object.assign(S,v); }catch(e){}
+const LISTS_VERSION=2;
+let S={ lists:DEFAULT_LISTS, active:"all", noRepeat:true, winners:{}, v:LISTS_VERSION, removed:[] };
+try{ const v=JSON.parse(localStorage.getItem(KEY)); if(v&&v.lists){ S=Object.assign(S,v); S.v=v.v||1; } }catch(e){}
+// قوائم جديدة أضيفت بعد آخر زيارة تُدمج دون المساس بتعديلات المستخدم
+if((S.v||1)<LISTS_VERSION){ DEFAULT_LISTS.forEach(d=>{ if(!S.lists.some(l=>l.id===d.id) && !(S.removed||[]).includes(d.id)) S.lists.push(d); }); S.v=LISTS_VERSION; }
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
 
 /* المشاركون في القائمة الحالية: {name, list} */
@@ -200,10 +212,20 @@ $("#noRepeat").onchange=(e)=>{ S.noRepeat=e.target.checked; save(); render(); };
 $("#spinBtn").onclick=spin;
 addEventListener("keydown",(e)=>{ if(e.code==="Space"&&!e.target.closest("input,textarea,button,select")){ e.preventDefault(); if($("#win").classList.contains("on")){ $("#win").classList.remove("on"); render(); } else spin(); } });
 $("#resetBtn").onclick=async()=>{ const v=await F.dialog({title:"بدء جولة جديدة؟",sub:"يعود كل الطلاب إلى العجلة ويُمسح سجل الفائزين لهذه القائمة.",ok:"بدء"}); if(v){ S.winners[S.active]=[]; save(); render(); } };
+/* تعديل القوائم: تغيير الاسم والأسماء، حذف قائمة، أو إضافة قائمة جديدة */
 $("#editBtn").onclick=async()=>{
-  const v=await F.dialog({ title:"تعديل الأسماء", sub:"اسم في كل سطر، والترقيم يُحذف تلقائياً.", ok:"حفظ",
-    html:S.lists.map(l=>'<label class="label" for="ln-'+l.id+'">اسم القائمة</label><input class="input" id="ln-'+l.id+'" name="n_'+l.id+'" value="'+esc(l.name)+'"><div style="height:6px"></div><textarea class="input" name="t_'+l.id+'" rows="4">'+esc(l.names)+'</textarea><div style="height:14px"></div>').join("") });
-  if(!v) return; S.lists=S.lists.map(l=>({ id:l.id, name:(v["n_"+l.id]||l.name).trim()||l.name, names:v["t_"+l.id]||"" })); save(); render();
+  const block=(l)=>'<fieldset class="ed"><div class="ed-h"><input class="input" aria-label="اسم القائمة" name="n_'+l.id+'" value="'+esc(l.name)+'"><label class="ed-del"><input type="checkbox" name="d_'+l.id+'"> حذف</label></div>'+
+    '<textarea class="input" aria-label="أسماء '+esc(l.name)+'" name="t_'+l.id+'" rows="4">'+esc(l.names)+'</textarea><small>'+M.parseNames(l.names).length+' طالب</small></fieldset>';
+  const v=await F.dialog({ title:"تعديل القوائم", sub:"اسم طالب في كل سطر (أو مفصولة بفواصل)، والترقيم يُحذف تلقائياً.", ok:"حفظ",
+    html:'<div class="ed-list">'+S.lists.map(block).join("")+
+      '<fieldset class="ed new"><div class="ed-h"><input class="input" aria-label="اسم القائمة الجديدة" name="n_new" placeholder="قائمة جديدة (اختياري)"></div><textarea class="input" aria-label="أسماء القائمة الجديدة" name="t_new" rows="3" placeholder="الصق الأسماء هنا لإضافة قائمة جديدة"></textarea></fieldset></div>' });
+  if(!v) return;
+  const removed=S.lists.filter(l=>v["d_"+l.id]).map(l=>l.id);
+  S.removed=[...new Set([...(S.removed||[]),...removed])];
+  S.lists=S.lists.filter(l=>!removed.includes(l.id)).map(l=>({ id:l.id, name:(v["n_"+l.id]||"").trim()||l.name, names:v["t_"+l.id]||"" }));
+  if(M.parseNames(v.t_new||"").length){ S.lists.push({ id:"l"+Date.now().toString(36), name:(v.n_new||"").trim()||("المجموعة "+(S.lists.length+1)), names:v.t_new }); }
+  removed.forEach(id=>{ delete S.winners[id]; }); if(removed.includes(S.active)) S.active="all";
+  save(); render(); F.toast("حُفظت القوائم", S.lists.length+" قوائم · "+S.lists.reduce((a,l)=>a+M.parseNames(l.names).length,0)+" طالباً");
 };
 fit(); render();
 })();
