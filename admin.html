@@ -357,7 +357,7 @@ document.addEventListener("click",async e=>{
   }catch(err){ F.toast("تعذر التنفيذ",C.errorText(err),"err"); }
 });
 M.on(ev=>{ if(ev.type==="error") F.toast("لم يُحفظ", ev.message, "err"); });
-document.addEventListener("DOMContentLoaded",()=>{ if(window.MaydanCloud && MaydanCloud.enabled){ MaydanCloud.ready.then(()=>MaydanCloud.requireTeacher({sub:"أدخل رمزك لإدارة المسابقة."})).then(()=>render()); } });
+document.addEventListener("DOMContentLoaded",()=>{ if(window.MaydanCloud && MaydanCloud.enabled){ MaydanCloud.ready.then(()=>MaydanCloud.requireTeacher({sub:"أدخل رمزك لإدارة المسابقة.",adminOnly:true})).then(()=>render()); } });
 M.on(ev=>{ if(ev.type==="display") return; if(route==="rules"&&ev.type==="config") draft=null; if(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && route==="rules") return; render(); });
 render();
 })();

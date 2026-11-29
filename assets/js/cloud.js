@@ -229,6 +229,19 @@
   api.deleteTeacher = (id) => rpc("delete_teacher", { p_pin: pin, p_id: id });
   api.errorText = msg;
 
+  function injectPickerStyle() {
+    if (document.getElementById("who-pick-css")) return;
+    const s = document.createElement("style"); s.id = "who-pick-css";
+    s.textContent = ".who-pick{display:grid;gap:8px;max-height:52vh;overflow:auto;padding:2px}" +
+      ".who-pick .wp{position:relative;display:block;cursor:pointer}" +
+      ".who-pick .wp input{position:absolute;opacity:0}" +
+      ".who-pick .wp span{display:block;padding:14px 16px;border:2px solid var(--line);border-radius:14px;font-weight:700;font-size:16px;background:#fff;transition:border-color .2s,background .2s}" +
+      ".who-pick .wp input:checked+span{border-color:var(--teal);background:var(--teal-50);color:var(--teal-700)}" +
+      ".who-pick .wp input:focus-visible+span{outline:3px solid var(--gold)}" +
+      ".who-pick .wp.alt span{font-weight:500;font-size:14px;color:var(--muted);border-style:dashed}";
+    document.head.appendChild(s);
+  }
+
   /* نافذة الدخول: تظهر للصفحات التي تكتب (التسجيل والإدارة) */
   api.requireTeacher = async function (opts) {
     opts = opts || {};
@@ -241,6 +254,22 @@
         validate: (x) => x.name.trim().length >= 2 && x.pin.length >= 6 });
       if (!v) return null;
       try { return await api.setupAdmin(v.name.trim(), v.pin); } catch (e) { F.toast("تعذر الإعداد", msg(e), "err"); return null; }
+    }
+    // حسابات سريعة: يختار المعلّم اسمه مرة واحدة (الموقع يُشارك مع المعلمين فقط)
+    if (!opts.adminOnly) {
+      let quick = []; try { quick = (await rpc("list_quick_teachers", {})) || []; } catch (e) {}
+      if (quick.length) {
+        injectPickerStyle();
+        const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        const v = await F.dialog({ title: "من أنت؟", sub: "اختر اسمك مرة واحدة، ويُحفظ على هذا الجهاز.", ok: "دخول",
+          html: '<div class="who-pick" role="radiogroup">' + quick.map((t, i) => '<label class="wp"><input type="radio" name="tid" value="' + esc(t.id) + '"' + (i === 0 ? " checked" : "") + '><span>' + esc(t.name) + "</span></label>").join("") +
+            '<label class="wp alt"><input type="radio" name="tid" value="__pin"><span>المدير (برمز الدخول)</span></label></div>' });
+        if (!v) return null;
+        if (v.tid && v.tid !== "__pin") {
+          try { const t = await api.signIn("quick:" + v.tid); if (t) { F.toast("أهلاً " + t.name, "يمكنك تسجيل النقاط الآن"); return t; } }
+          catch (e) { F.toast("تعذر الاتصال", msg(e), "err"); return null; }
+        }
+      }
     }
     for (;;) {
       const v = await F.dialog({ title: "رمز المعلّم", sub: opts.sub || "أدخل رمزك لتسجيل النقاط. يُحفظ على هذا الجهاز.", ok: "دخول",
