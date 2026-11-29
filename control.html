@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d4744">
+<title>ميدان نوابغ — تسجيل النقاط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/core.css">
+<style>
+/* ======================= واجهة المربي — لوحة تحكم سريعة ======================= */
+body{background:var(--ivory);min-height:100vh}
+.masthead{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--petrol);color:#fff}
+.masthead .logos{display:flex;align-items:center;gap:10px;background:#fbf8f2;border-radius:12px;padding:5px 10px}
+.masthead .logos img{height:30px}
+.masthead h1{font-family:var(--font-display);font-size:20px;font-weight:800;line-height:1.1}
+.masthead h1 small{display:block;font-family:var(--font-body);font-size:12px;font-weight:500;color:#bfe0da}
+.masthead .sp{flex:1}
+.masthead .pill{display:flex;align-items:center;gap:8px;background:#ffffff14;border:1px solid #ffffff22;border-radius:12px;padding:7px 12px;font-size:14px}
+.masthead .pill b{font-family:var(--font-num);font-size:17px;color:var(--gold-300)}
+.masthead select{background:transparent;border:0;color:#fff;font-weight:700;cursor:pointer}
+.masthead select option{color:var(--ink)}
+.masthead a.pill:hover{background:#ffffff22}
+.progress-top{height:4px;background:#ffffff1a}
+.progress-top i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold-300));transition:width 1s var(--ease-out)}
+
+.desk{display:grid;grid-template-columns:340px minmax(0,1fr) 360px;gap:18px;padding:18px 20px 30px;max-width:1600px;margin:0 auto;align-items:start}
+.col{min-width:0}
+.colh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.colh .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--petrol);color:#fff;font-family:var(--font-num);font-weight:800;font-size:14px}
+.colh h2{font-size:17px;font-weight:700}
+.colh .hint{margin-inline-start:auto;font-size:12px;color:var(--muted)}
+
+/* ---------- 1) الطلاب ---------- */
+.search{position:relative;margin-bottom:10px}
+.search svg{position:absolute;top:50%;inset-inline-start:13px;transform:translateY(-50%);color:var(--muted)}
+.search .input{padding-inline-start:40px}
+.gfilter{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.gfilter button{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:7px 12px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--ink-2);transition:.2s}
+.gfilter button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.gfilter button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.slist{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 260px);overflow:auto;padding:2px 2px 10px;scrollbar-width:thin}
+.st{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:#fff;border:1.5px solid var(--line);text-align:start;transition:border-color .2s,transform .3s var(--ease-spring),box-shadow .2s;position:relative}
+.st:hover{border-color:var(--line-2);transform:translateX(-3px)}
+.st.on{border-color:var(--petrol);box-shadow:0 0 0 4px var(--teal-50);transform:none}
+.st .nm{font-weight:700;font-size:15px;display:block;line-height:1.3}
+.st .dots{display:flex;gap:4px;margin-top:5px}
+.st .dots i{width:16px;height:5px;border-radius:9px;background:var(--line)}
+.st .dots i.masthead{background:var(--gold)} .st .dots i.mid{background:var(--teal)} .st .dots i.zero{background:var(--coral)}
+.st .pt{font-family:var(--font-num);font-weight:800;font-size:20px;text-align:center;line-height:1}
+.st .pt small{display:block;font-size:10px;color:var(--muted);font-weight:500;font-family:var(--font-body)}
+.st.full::after{content:"";position:absolute;top:8px;left:8px;width:18px;height:18px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
+
+/* ---------- 2) التقييم ---------- */
+.who{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;background:#fff;border:1px solid var(--line);margin-bottom:14px;box-shadow:var(--shadow-1)}
+.who .avatar{width:58px;height:58px;border-radius:18px;font-size:24px}
+.who h3{font-family:var(--font-display);font-size:28px;font-weight:800;line-height:1.1}
+.who p{color:var(--muted);font-size:13px}
+.who .quick{margin-inline-start:auto}
+.crits{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.cr{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:16px;transition:border-color .25s,box-shadow .25s}
+.cr.picked{border-color:var(--teal);box-shadow:0 12px 30px -18px var(--teal)}
+.cr.locked{background:var(--sand);border-style:dashed}
+.cr .h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cr .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--gold-50);color:var(--gold)}
+.cr.picked .ic{background:var(--teal-50);color:var(--teal)}
+.cr .h b{font-size:15px;line-height:1.3}
+.cr .h small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.cr .h .mx{margin-inline-start:auto;font-family:var(--font-num);font-weight:800;color:var(--muted);font-size:15px;white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.op{position:relative;border:2px solid var(--line);border-radius:14px;padding:10px 6px 9px;text-align:center;background:#fff;transition:border-color .2s,background .2s,transform .35s var(--ease-spring)}
+.op:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.op b{display:block;font-family:var(--font-num);font-weight:800;font-size:24px;line-height:1.05}
+.op span{font-size:13px;font-weight:600;color:var(--ink-2)}
+.op.on{transform:scale(1.04)}
+.op.on.top{border-color:var(--gold);background:var(--gold-50)} .op.on.top b{color:#8e7438}
+.op.on.mid{border-color:var(--teal);background:var(--teal-50)} .op.on.mid b{color:var(--teal-700)}
+.op.on.zero{border-color:var(--coral);background:var(--coral-50)} .op.on.zero b{color:var(--coral-600)}
+.op .ck{position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:none;place-items:center}
+.op.on .ck{display:grid}
+.op .ck svg{width:13px;height:13px;stroke-width:3}
+.lockrow{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border-radius:14px;padding:10px 12px}
+.lockrow span{display:flex;align-items:center;gap:8px;font-weight:700}
+.lockrow span svg{color:var(--teal)}
+.lockrow em{font-style:normal;font-family:var(--font-num);font-weight:800;font-size:20px}
+.nosel{display:grid;place-items:center;text-align:center;min-height:420px;border:2px dashed var(--line-2);border-radius:24px;color:var(--muted);padding:30px}
+.nosel svg{width:46px;height:46px;color:var(--gold);margin:0 auto 10px}
+
+/* ---------- 3) المراجعة والاعتماد ---------- */
+.receipt{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-2);overflow:hidden;position:sticky;top:90px}
+.receipt .rh{background:var(--petrol);color:#fff;padding:18px 20px;position:relative;overflow:hidden}
+.receipt .rh::after{content:"";position:absolute;inset:auto -40px -60px auto;width:160px;height:160px;border-radius:50%;border:24px solid #ffffff0d}
+.receipt .rh small{color:#bfe0da;font-size:12px}
+.receipt .rh b{display:block;font-family:var(--font-display);font-size:24px;font-weight:800}
+.lines{padding:14px 20px;display:flex;flex-direction:column;gap:2px;min-height:120px}
+.ln{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.ln:last-child{border-bottom:0}
+.ln .t{flex:1;font-size:14px}
+.ln .t small{display:block;color:var(--muted);font-size:12px}
+.ln b{font-family:var(--font-num);font-weight:800;font-size:18px;color:var(--teal-700)}
+.ln b.z{color:var(--muted)}
+.ln button{color:var(--muted);padding:4px;border-radius:8px}
+.ln button:hover{color:var(--coral);background:var(--coral-50)}
+.lines .none{color:var(--muted);font-size:14px;text-align:center;padding:26px 0}
+.calc{margin:0 20px;padding:14px 16px;border-radius:18px;background:var(--ivory);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px}
+.calc small{display:block;font-size:11px;color:var(--muted)}
+.calc .roll{font-size:30px}
+.calc .arrow{color:var(--gold)}
+.calc .new .roll{color:var(--coral)}
+.daybar{margin:14px 20px 0}
+.daybar .lb{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.daybar .lb b{font-family:var(--font-num);color:var(--ink);font-size:14px}
+.daybar .tr{height:10px;border-radius:9px;background:var(--sand);overflow:hidden;position:relative}
+.daybar .tr i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:9px;transition:width .9s var(--ease-out)}
+.daybar .tr i.old{background:var(--teal)}
+.daybar .tr i.add{background:repeating-linear-gradient(-45deg,var(--gold),var(--gold) 6px,var(--gold-300) 6px,var(--gold-300) 12px)}
+.approve{margin:18px 20px 20px;width:calc(100% - 40px);padding:16px;font-size:17px;border-radius:16px}
+.approve .k{font-family:var(--font-num);font-size:12px;opacity:.7;font-weight:500}
+.ok-burst{position:absolute;inset:0;display:grid;place-items:center;background:#fffffff2;z-index:3;text-align:center}
+.ok-burst .c{width:86px;height:86px;border-radius:50%;background:var(--teal);display:grid;place-items:center;margin:0 auto 10px}
+.ok-burst svg{width:46px;height:46px;color:#fff;stroke-width:3}
+.ok-burst svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .15s var(--ease-out) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ok-burst b{font-family:var(--font-display);font-size:22px}
+.ok-burst small{display:block;color:var(--muted)}
+
+/* ---------- التحكم بشاشة العرض ---------- */
+.remote{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px 16px}
+.remote h4{font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.remote h4 svg{color:var(--teal)}
+.remote .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.remote button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;border-radius:12px;background:var(--ivory);border:1px solid var(--line);font-size:12px;font-weight:600;transition:.2s}
+.remote button:hover{border-color:var(--teal);color:var(--teal)}
+.remote button svg{width:18px;height:18px}
+
+/* ---------- الجوال: خطوات ---------- */
+.steps{display:none}
+@media (max-width:1180px){ .desk{grid-template-columns:300px minmax(0,1fr)} .col.c3{grid-column:1/-1} .receipt{position:static} }
+@media (max-width:820px){
+  .masthead{padding:10px 14px;gap:8px} .masthead .logos{display:none} .masthead .hide-sm{display:none}
+  .desk{display:block;padding:12px 14px 120px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 14px 0;position:sticky;top:57px;z-index:15;background:var(--ivory)}
+  .steps button{padding:10px 6px;border-radius:12px;font-weight:700;font-size:13px;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:6px}
+  .steps button.on{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+  .steps button .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:7px;background:#0000000f;font-size:12px}
+  .col{display:none} body[data-step="1"] .c1, body[data-step="2"] .c2, body[data-step="3"] .c3{display:block}
+  .slist{max-height:none}
+  .crits{grid-template-columns:1fr}
+  .who h3{font-size:22px} .who{flex-wrap:wrap} .who .quick{margin-inline-start:0;width:100%}
+  .mbar{position:fixed;inset:auto 0 0 0;z-index:30;background:#fffffff2;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+  .mbar .sum{font-family:var(--font-num);font-weight:800;font-size:22px}
+  .mbar .sum small{display:block;font-family:var(--font-body);font-size:11px;color:var(--muted);font-weight:500}
+  .mbar .btn{flex:1}
+}
+.mbar{display:none}
+/* رأس فاتح بهوية المنصة: الشعاران دون أي خلفية */
+.masthead{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+.masthead .logos{background:none;padding:0;gap:14px}
+.masthead .logos img{height:38px}
+.masthead h1 small{color:var(--muted)}
+.masthead .pill{background:var(--ivory);border-color:var(--line);color:var(--ink-2)}
+.masthead .pill b{color:var(--coral)}
+.masthead a.pill:hover{background:var(--peach)}
+.masthead select{color:var(--ink)}
+.progress-top{background:var(--line)}
+@media (max-width:820px){ .mbar{display:flex} }
+</style>
+</head>
+<body data-step="1">
+<header class="masthead">
+  <div class="logos"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><img src="assets/logos/rasikh.svg" alt="شركة راسخ"></div>
+  <h1>ميدان نوابغ<small id="dayLbl"></small></h1>
+  <div class="sp"></div>
+  <div class="pill hide-sm" title="الطلاب المكتمل تسجيلهم اليوم"><span id="iDone"></span><b id="doneCount">0</b></div>
+  <label class="pill"><span id="iEdu"></span><select id="educator" aria-label="المربي"></select></label>
+  <a class="pill hide-sm" href="screens.html"><span id="iTv"></span> شاشة العرض</a>
+  <a class="pill hide-sm" href="admin.html"><span id="iAdm"></span></a>
+</header>
+<div class="progress-top"><i id="topProg"></i></div>
+
+<nav class="steps" id="steps">
+  <button data-s="1"><span class="num">1</span>الطالب</button>
+  <button data-s="2"><span class="num">2</span>التقييم</button>
+  <button data-s="3"><span class="num">3</span>الاعتماد</button>
+</nav>
+
+<main class="desk">
+  <section class="col c1">
+    <div class="colh"><span class="n">1</span><h2>اختر الطالب</h2><span class="hint">/ للبحث</span></div>
+    <div class="search"><span id="iSearch"></span><input class="input" id="q" placeholder="ابحث بالاسم…" autocomplete="off"></div>
+    <div class="gfilter" id="gfilter"></div>
+    <div class="slist" id="slist"></div>
+  </section>
+
+  <section class="col c2">
+    <div class="colh"><span class="n">2</span><h2>المجال ومستوى الأداء</h2><span class="hint">اختر لكل مجال مستوى واحداً</span></div>
+    <div id="evalArea"></div>
+  </section>
+
+  <section class="col c3">
+    <div class="colh"><span class="n">3</span><h2>مراجعة واعتماد</h2></div>
+    <div class="receipt" id="receipt"></div>
+    <div class="remote">
+      <h4><span id="iRem"></span>التحكم بشاشة العرض</h4>
+      <div class="g" id="remote"></div>
+    </div>
+  </section>
+</main>
+
+<div class="mbar" id="mbar"></div>
+
+<script src="assets/js/store.js"></script>
+<script src="assets/js/motion.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script defer src="assets/js/config.js"></script>
+<script defer src="assets/js/cloud.js"></script>
+<script>
+(function(){
+"use strict";
+const M=Maydan, F=MFX, $=(s)=>document.querySelector(s);
+let st={ studentId:null, groupId:"", q:"", picks:{} }; // picks: {criterionId: optionId}
+try{ const v=JSON.parse(sessionStorage.getItem("maydan-control")); if(v){ st.groupId=v.groupId||""; } }catch(e){}
+const keep=()=>{ try{ sessionStorage.setItem("maydan-control", JSON.stringify({groupId:st.groupId})); }catch(e){} };
+
+$("#iDone").innerHTML=F.icon("check"); $("#iEdu").innerHTML=F.icon("user"); $("#iTv").innerHTML=F.icon("tv");
+$("#iAdm").innerHTML=F.icon("settings"); $("#iSearch").innerHTML=F.icon("search"); $("#iRem").innerHTML=F.icon("tv");
+
+/* ---------------- الرأس ---------------- */
+function head(){
+  $("#dayLbl").textContent="واجهة المربي · "+M.fmt.date(M.db.day,{weekday:"long",day:"numeric",month:"long"});
+  const sel=$("#educator"); sel.innerHTML=M.db.settings.educators.map(e=>"<option"+(e===M.db.settings.currentEducator?" selected":"")+">"+e+"</option>").join("");
+  const all=M.activeStudents(), nC=M.db.criteria.length;
+  const full=all.filter(s=>M.db.criteria.every(c=>M.dayEntry(s.id,c.id))).length;
+  $("#doneCount").textContent=full+" / "+all.length;
+  $("#topProg").style.width=(all.length? M.entries({day:M.db.day}).length/(all.length*nC)*100 : 0)+"%";
+}
+$("#educator").onchange=e=>M.updateSettings({ currentEducator:e.target.value });
+
+/* ---------------- 1) قائمة الطلاب ---------------- */
+function students(){
+  $("#gfilter").innerHTML='<button data-g="" class="'+(!st.groupId?'on':'')+'">الكل</button>'+M.db.groups.map(g=>'<button data-g="'+g.id+'" style="--c:'+g.color+'" class="'+(st.groupId===g.id?'on':'')+'"><i></i>'+g.name+'</button>').join("");
+  const q=st.q.trim();
+  const list=M.activeStudents().filter(s=>(!st.groupId||s.groupId===st.groupId)&&(!q||s.name.includes(q)));
+  // غير المكتملين أولاً، ثم بالاسم
+  const doneN=(s)=>M.db.criteria.filter(c=>M.dayEntry(s.id,c.id)).length;
+  list.sort((a,b)=>(doneN(a)===M.db.criteria.length)-(doneN(b)===M.db.criteria.length)||a.name.localeCompare(b.name,"ar"));
+  const before=F.flipCapture($("#slist"),".st");
+  $("#slist").innerHTML = list.length ? list.map(s=>{ const g=M.group(s.groupId);
+    const full=doneN(s)===M.db.criteria.length;
+    return '<button class="st '+(s.id===st.studentId?'on ':'')+(full?'full':'')+'" data-key="'+s.id+'" data-id="'+s.id+'"><span class="avatar" style="--c:'+g.color+'">'+(s.photo?'<img src="'+s.photo+'" alt="">':M.fmt.initial(s.name))+'</span>'+
+      '<span><span class="nm">'+s.name+'</span><span class="dots">'+M.db.criteria.map(c=>{ const e=M.dayEntry(s.id,c.id), o=e&&M.option(c.id,e.optionId); return '<i class="'+(e?(e.points===0?'zero':(o&&o.tone==="top"?'top':'mid')):'')+'" title="'+c.short+'"></i>'; }).join("")+'</span></span>'+
+      '<span class="pt">'+M.dayPoints(s.id)+'<small>اليوم</small></span></button>'; }).join("") : '<div class="nosel" style="min-height:160px">لا نتائج</div>';
+  F.flipPlay($("#slist"),".st",before,{duration:600});
+}
+$("#gfilter").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; st.groupId=b.dataset.g; keep(); students(); };
+$("#q").oninput=e=>{ st.q=e.target.value; students(); };
+$("#slist").onclick=e=>{ const b=e.target.closest(".st"); if(b) selectStudent(b.dataset.id); };
+function selectStudent(id){
+  if(st.studentId!==id) st.picks={};
+  st.studentId=id; students(); evalArea(true); receipt(); goStep(2);
+}
+
+/* ---------------- 2) المجالات ---------------- */
+function evalArea(animate){
+  const s=st.studentId && M.student(st.studentId);
+  if(!s){ $("#evalArea").innerHTML='<div class="nosel"><div>'+F.icon("user")+'<b style="display:block;color:var(--ink);font-size:18px">اختر طالباً للبدء</b>ستظهر هنا مجالات التقييم الخمسة وخياراتها</div></div>'; return; }
+  const g=M.group(s.groupId);
+  const open=M.db.criteria.filter(c=>!M.dayEntry(s.id,c.id));
+  $("#evalArea").innerHTML='<div class="who"><span class="avatar" style="--c:'+g.color+'">'+M.fmt.initial(s.name)+'</span><div><h3>'+s.name+'</h3><p>'+g.name+' · اليوم '+M.dayPoints(s.id)+' من '+M.dailyMax()+' · المجموع '+M.totalPoints(s.id)+'</p></div>'+
+    (open.length?'<button class="btn btn-soft btn-sm quick" id="fullMark">'+F.icon("star")+' الدرجة الكاملة</button>':'')+'</div>'+
+    '<div class="crits">'+M.db.criteria.map(c=>{
+      const e=M.dayEntry(s.id,c.id);
+      if(e){ const o=M.option(c.id,e.optionId);
+        return '<div class="cr locked" data-c="'+c.id+'"><div class="h"><span class="ic">'+F.icon(c.icon)+'</span><b>'+c.label+'<small>سُجّل '+M.fmt.time(e.at)+' · '+e.educator+(e.revisions.length?' · معدّل':'')+'</small></b><span class="mx">'+M.maxOf(c)+'</span></div>'+
+          '<div class="lockrow"><span>'+F.icon("lock")+(o?o.label:"")+'</span><em>'+e.points+'</em><button class="btn btn-ghost btn-sm" data-amend="'+e.id+'">'+F.icon("edit")+'تعديل</button></div></div>'; }
+      const pick=st.picks[c.id];
+      return '<div class="cr '+(pick?'picked':'')+'" data-c="'+c.id+'"><div class="h"><span class="ic">'+F.icon(c.icon)+'</span><b>'+c.label+'<small>'+c.options.length+' مستويات</small></b><span class="mx">حتى '+M.maxOf(c)+'</span></div>'+
+        '<div class="opts" role="radiogroup" aria-label="'+c.label+'">'+c.options.map(o=>'<button class="op '+(o.tone||'mid')+(pick===o.id?' on':'')+'" role="radio" aria-checked="'+(pick===o.id)+'" data-c="'+c.id+'" data-o="'+o.id+'"><span class="ck">'+F.icon("check")+'</span><b>'+o.points+'</b><span>'+o.label+'</span></button>').join("")+'</div></div>';
+    }).join("")+'</div>';
+  if(animate) F.stagger($("#evalArea").querySelectorAll(".who,.cr"),{step:50});
+  const fm=$("#fullMark"); if(fm) fm.onclick=()=>{ open.forEach(c=>{ const best=c.options.reduce((a,o)=>o.points>a.points?o:a); st.picks[c.id]=best.id; }); evalArea(); receipt(); bump(); };
+}
+$("#evalArea").addEventListener("click",async e=>{
+  const op=e.target.closest(".op");
+  if(op){ const c=op.dataset.c, o=op.dataset.o; st.picks[c] = st.picks[c]===o ? undefined : o; if(!st.picks[c]) delete st.picks[c];
+    evalArea(); receipt(); bump();
+    const again=$('#evalArea .op[data-c="'+c+'"][data-o="'+o+'"]');
+    if(again && !F.reduced()) again.animate([{transform:"scale(.92)"},{transform:"scale(1.06)"},{transform:"scale(1.04)"}],{duration:420,easing:F.SPRING});
+    return; }
+  const am=e.target.closest("[data-amend]");
+  if(am) amendFlow(am.dataset.amend);
+});
+async function amendFlow(entryId){
+  const en=M.db.entries.find(x=>x.id===entryId); if(!en) return;
+  const c=M.criterion(en.criterionId), s=M.student(en.studentId);
+  const v=await F.dialog({ title:"تعديل «"+c.short+"» — "+s.name, sub:"التسجيل الحالي: "+(M.option(c.id,en.optionId)||{}).label+" ("+en.points+"). سيُحفظ التعديل في السجل مع السبب.", ok:"حفظ التعديل",
+    html:'<label class="label">المستوى الجديد</label><div class="opts" style="margin-bottom:14px">'+c.options.map(o=>'<label class="op '+(o.tone||'mid')+'" style="cursor:pointer"><input type="radio" name="optionId" value="'+o.id+'" class="sr" '+(o.id===en.optionId?'checked':'')+'><b>'+o.points+'</b><span>'+o.label+'</span></label>').join("")+'</div><label class="label" for="rsn">سبب التعديل (إلزامي)</label><textarea class="input" id="rsn" name="reason" rows="2" placeholder="مثال: خطأ في اختيار المستوى"></textarea>',
+    validate:(v,m)=>{ if(!v.reason||!v.reason.trim()){ m.querySelector("#rsn").style.borderColor="var(--coral)"; m.querySelector("#rsn").focus(); return false; } if(v.optionId===en.optionId){ F.toast("لم يتغير المستوى","اختر مستوى مختلفاً","err"); return false; } return true; } });
+  // تمييز الخيار المحدد داخل النافذة
+  if(!v) return;
+  try{ M.amend(entryId, v.optionId, v.reason); F.toast("تم تعديل التسجيل", s.name+" · "+c.short); }
+  catch(err){ F.toast("تعذر التعديل", err.message, "err"); }
+}
+document.addEventListener("change",e=>{ if(e.target.name==="optionId"){ e.target.closest(".opts").querySelectorAll(".op").forEach(l=>l.classList.toggle("on", l.querySelector("input").checked)); }});
+
+/* ---------------- 3) الإيصال ---------------- */
+function lines(){ return Object.entries(st.picks).map(([cid,oid])=>({ criterionId:cid, optionId:oid, c:M.criterion(cid), o:M.option(cid,oid) })).filter(l=>l.c&&l.o); }
+function receipt(){
+  const s=st.studentId && M.student(st.studentId);
+  const L=lines(), add=L.reduce((a,l)=>a+l.o.points,0), max=M.dailyMax();
+  if(!s){ $("#receipt").innerHTML='<div class="rh"><small>إيصال التسجيل</small><b>لم يُحدد طالب</b></div><div class="lines"><div class="none">اختر طالباً ثم مستويات الأداء</div></div>'; mbar(); return; }
+  const day=M.dayPoints(s.id), tot=M.totalPoints(s.id);
+  $("#receipt").innerHTML='<div class="rh"><small>إيصال التسجيل · '+M.db.settings.currentEducator+'</small><b>'+s.name+'</b></div>'+
+    '<div class="lines">'+(L.length?L.map(l=>'<div class="ln"><span class="t">'+l.c.short+'<small>'+l.o.label+'</small></span><b class="'+(l.o.points?'':'z')+'">+'+l.o.points+'</b><button data-rm="'+l.criterionId+'" aria-label="إزالة">'+F.icon("x")+'</button></div>').join(""):'<div class="none">لم تُختر مستويات بعد</div>')+'</div>'+
+    '<div class="calc"><div><small>المجموع الحالي</small><span class="roll" id="rcOld"></span></div><span class="arrow">'+F.icon("arrowLeft")+'</span><div class="new"><small>المجموع الجديد</small><span class="roll" id="rcNew"></span></div></div>'+
+    '<div class="daybar"><div class="lb"><span>رصيد اليوم</span><b>'+(day+add)+' / '+max+'</b></div><div class="tr"><i class="add" style="width:'+((day+add)/max*100)+'%"></i><i class="old" style="width:'+(day/max*100)+'%"></i></div></div>'+
+    '<button class="btn btn-coral approve" id="approve" '+(L.length?'':'disabled')+'>'+F.icon("check")+' اعتماد النقاط <span class="k">Ctrl+Enter</span></button>';
+  const o=$("#rcOld"), n=$("#rcNew"); F.roll(o,tot); n.__v=receipt.__last!=null && receipt.__sid===s.id ? receipt.__last : tot; F.roll(n,tot+add,{duration:700});
+  receipt.__last=tot+add; receipt.__sid=s.id;
+  $("#approve").onclick=approve;
+  mbar();
+}
+$("#receipt").addEventListener("click",e=>{ const b=e.target.closest("[data-rm]"); if(b){ delete st.picks[b.dataset.rm]; evalArea(); receipt(); }});
+function bump(){ const r=$("#receipt"); if(r && !F.reduced()) r.animate([{transform:"translateY(0)"},{transform:"translateY(-4px)"},{transform:"none"}],{duration:380,easing:F.SPRING}); }
+function mbar(){
+  const L=lines(), add=L.reduce((a,l)=>a+l.o.points,0);
+  $("#mbar").innerHTML='<div class="sum">+'+add+'<small>'+L.length+' مجالات محددة</small></div>'+
+    (document.body.dataset.step==="3"?'<button class="btn btn-coral" id="mApprove" '+(L.length?'':'disabled')+'>'+F.icon("check")+' اعتماد النقاط</button>':'<button class="btn btn-primary" id="mNext" '+(st.studentId?'':'disabled')+'>التالي</button>');
+  const a=$("#mApprove"); if(a) a.onclick=approve;
+  const nx=$("#mNext"); if(nx) nx.onclick=()=>goStep(+document.body.dataset.step+1);
+}
+
+/* ---------------- الاعتماد ---------------- */
+let sending=false;
+function approve(){
+  if(sending) return; const L=lines(); if(!st.studentId||!L.length) return;
+  sending=true;
+  try{
+    const s=M.student(st.studentId);
+    const res=M.score(st.studentId, L.map(l=>({criterionId:l.criterionId, optionId:l.optionId})), { educator:M.db.settings.currentEducator });
+    const add=res.entries.reduce((a,e)=>a+e.points,0);
+    const r=$("#receipt"); const ok=document.createElement("div"); ok.className="ok-burst";
+    ok.innerHTML='<div><div class="c">'+F.icon("check")+'</div><b>تم اعتماد '+add+' نقطة</b><small>'+s.name+' · يظهر الآن على شاشة العرض</small></div>';
+    r.appendChild(ok);
+    if(!F.reduced()) ok.firstChild.animate([{transform:"scale(.6)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:F.SPRING});
+    if(res.after.perfect) F.confetti({count:90,colors:["#d9c08a","#b89b5a","#1f9e8c"]});
+    F.toast("تم اعتماد النقاط", s.name+" +"+add+(res.after.newLeader?" · صدارة جديدة":""));
+    st.picks={};
+    setTimeout(()=>{ sending=false; const next=nextStudent(); if(next){ selectStudent(next); } else { st.studentId=null; render(); goStep(1); } }, 1300);
+  }catch(err){ sending=false;
+    if(err.code==="NO_PIN" && window.MaydanCloud){ MaydanCloud.requireTeacher().then(t=>{ if(t) F.toast("تم الدخول","اضغط «اعتماد النقاط» مرة أخرى"); }); return; }
+    F.toast("لم يتم الاعتماد", err.message, "err"); render(); }
+}
+function nextStudent(){
+  const list=M.activeStudents().filter(s=>(!st.groupId||s.groupId===st.groupId)&&s.id!==st.studentId).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  const pending=list.filter(s=>M.db.criteria.some(c=>!M.dayEntry(s.id,c.id)));
+  const cur=M.student(st.studentId); const cnt=M.db.criteria.some(c=>!M.dayEntry(cur.id,c.id));
+  if(cnt) return cur.id;            // ما زال لهذا الطالب مجالات
+  return (pending[0]||{}).id||null; // انتقل لطالب لم يكتمل
+}
+
+/* ---------------- التحكم عن بعد بشاشة العرض ---------------- */
+// الشاشات تعرض كل تسجيل تلقائياً؛ هنا فقط: إعادة آخر إعلان، أو تكريم الطالب المحدد على الشاشات
+const RM=[["student","star","تكريم هذا الطالب على الشاشة"],["replay","refresh","إعادة آخر إعلان"]];
+$("#remote").style.gridTemplateColumns="1fr 1fr";
+$("#remote").innerHTML=RM.map(r=>'<button data-r="'+r[0]+'">'+F.icon(r[1])+r[2]+'</button>').join("");
+$("#remote").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const r=b.dataset.r;
+  if(r==="replay") M.display({ replay:true });
+  else { if(!st.studentId) return F.toast("اختر طالباً أولاً","","err"); M.display({ mode:"student", studentId:st.studentId }); }
+  F.toast("أُرسل إلى شاشات العرض", b.textContent.trim()); };
+
+/* ---------------- خطوات الجوال ---------------- */
+function goStep(n){ n=Math.max(1,Math.min(3,n)); document.body.dataset.step=n; document.querySelectorAll("#steps button").forEach(b=>b.classList.toggle("on",+b.dataset.s===n)); mbar(); if(innerWidth<=820) scrollTo({top:0,behavior:"smooth"}); }
+$("#steps").onclick=e=>{ const b=e.target.closest("button"); if(b) goStep(+b.dataset.s); };
+
+/* ---------------- اختصارات ---------------- */
+addEventListener("keydown",e=>{
+  if(e.key==="/" && document.activeElement.tagName!=="INPUT" && document.activeElement.tagName!=="TEXTAREA"){ e.preventDefault(); $("#q").focus(); }
+  if((e.ctrlKey||e.metaKey) && e.key==="Enter"){ e.preventDefault(); approve(); }
+  if(e.key==="Escape" && document.activeElement===$("#q")){ $("#q").value=""; st.q=""; students(); }
+});
+
+function render(){ head(); students(); evalArea(); receipt(); }
+M.on(ev=>{ if(ev.type==="display") return; if(ev.type==="error"){ F.toast("لم يُحفظ", ev.message, "err"); } if(sending) return; render(); });
+render(); goStep(1);
+// قاعدة البيانات المشتركة: يدخل المعلّم برمزه مرة واحدة على جواله
+document.addEventListener("DOMContentLoaded",()=>{ if(window.MaydanCloud && MaydanCloud.enabled){ MaydanCloud.ready.then(()=>MaydanCloud.requireTeacher()); } });
+F.stagger(document.querySelectorAll(".col"),{step:90});
+})();
+</script>
+</body>
+</html>

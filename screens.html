@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نجوم نوابغ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/core.css">
+<style>
+/* =====================================================================
+   شاشات «مسابقة نجوم نوابغ» — عرض فقط، تستقبل النقاط من المنصة الرسمية
+   ثلاث شاشات (بالـ hash):  (بدون)=العامة · #groups=المجموعات · #class-<id>=الحلقة
+   المبدأ: عناصر قليلة، خط ضخم يُقرأ من آخر القاعة، وإعلان اسم الطالب مع كل تسجيل.
+   ===================================================================== */
+/* كل المقاسات بالـ rem، والـ rem يتبع حجم الشاشة نفسها: نفس التكوين على 1080p و4K و8K
+   (لا سقف أعلى — على تلفاز 8K يكبر كل شيء بنسبته ويُرسم بدقة الشاشة الأصلية) */
+html{font-size:max(9px,min(.92vw,1.64vh));text-rendering:geometricPrecision}
+body{background:var(--ivory);color:var(--ink);overflow:hidden;height:100vh}
+img{image-rendering:auto}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr auto;gap:1.4rem;padding:1.6rem 2.2rem 1.4rem}
+
+/* ---------- الرأس: شعار نوابغ يميناً · العنوان في الوسط · شعار راسخ يساراً ---------- */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2rem}
+.brand{display:flex;align-items:center}
+.brand.end{justify-content:flex-end}
+.brand img{height:5rem;width:auto}
+
+/* ---------- الشريط السفلي: اليوم والتاريخ يميناً · الساعة يساراً ---------- */
+.footbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1.6rem;background:#fff;border:1px solid var(--line);border-radius:1.4rem;padding:.7rem 1.6rem}
+.footbar .day{display:flex;align-items:baseline;gap:.8rem;font-size:1.25rem;color:var(--ink-2);white-space:nowrap}
+.footbar .day b{font-size:1.6rem;font-weight:900;color:var(--ink)}
+.footbar .day i{width:.4rem;height:.4rem;border-radius:50%;background:var(--line-2);align-self:center}
+.footbar .day .hj{color:#8e7438;font-weight:700}
+.footbar .note{font-size:1.05rem;color:var(--muted);text-align:center}
+.footbar .time{display:flex;align-items:baseline;justify-content:flex-end;gap:.5rem;direction:ltr}
+.footbar .time b{font-family:var(--font-num);font-weight:900;font-size:2.4rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.footbar .time small{font-size:1.2rem;font-weight:700;color:var(--coral)}
+.ttl{text-align:center}
+.ttl h1{font-weight:900;font-size:3.4rem;line-height:1.1;letter-spacing:-.01em}
+.ttl h1 em{font-style:normal;color:var(--coral)}
+.ttl p{font-size:1.5rem;font-weight:700;color:var(--ctx,var(--teal-700));margin-top:.3rem}
+.live{display:inline-flex;align-items:center;gap:.5rem;font-size:1rem;font-weight:700;color:var(--coral)}
+
+/* ---------- عام ---------- */
+.stage{min-height:0;position:relative}
+.view{height:100%;min-height:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:2rem;padding:1.6rem;min-height:0;display:flex;flex-direction:column}
+.panel h2{font-size:1.6rem;font-weight:900;margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+.panel h2 i{width:.8rem;height:.8rem;border-radius:50%;background:var(--coral)}
+
+/* ---------- صف طالب ---------- */
+.list{display:grid;gap:.8rem;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.st{position:relative;display:grid;grid-template-columns:4.2rem minmax(0,1fr) 10.5rem;align-items:center;gap:1.2rem;padding:0 1.4rem;border-radius:1.4rem;background:var(--ivory);min-height:0;overflow:hidden}
+.st .rk{width:3.6rem;height:3.6rem;border-radius:50%;display:grid;place-items:center;font-family:var(--font-num);font-weight:900;font-size:1.7rem;background:#fff;color:var(--ink-2);border:2px solid var(--line)}
+.st.r1 .rk{background:linear-gradient(145deg,#f3dfaa,#b89b5a);color:#fff;border:0}
+.st.r2 .rk{background:linear-gradient(145deg,#eef1f1,#9fadac);color:#fff;border:0}
+.st.r3 .rk{background:linear-gradient(145deg,#f0c8a5,#b07a4f);color:#fff;border:0}
+.st.r1{background:linear-gradient(90deg,#fbf3e1,var(--ivory) 75%)}
+.st .nm{font-weight:900;font-size:2.4rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .sub{display:flex;align-items:center;gap:.8rem;margin-top:.35rem}
+.st .gp{font-size:1rem;font-weight:700;color:var(--c)}
+.st .bar{flex:1;max-width:22rem;height:.55rem;border-radius:9px;background:#efe3d6;overflow:hidden}
+.st .bar em{display:block;height:100%;border-radius:9px;background:var(--c);transition:width 1.2s var(--ease-out)}
+.st .pt{display:flex;align-items:baseline;justify-content:flex-start;gap:.4rem;direction:ltr}
+.st .pt .roll{font-size:3.4rem;color:var(--ink)}
+.st .pt small{font-size:1.1rem;color:var(--muted);font-family:var(--font-num)}
+.st.hit{animation:hit 2.6s var(--ease-out)}
+@keyframes hit{0%,100%{box-shadow:inset 0 0 0 0 transparent}12%{box-shadow:inset 0 0 0 .3rem var(--c);background:color-mix(in srgb,var(--c) 14%,#fff)}}
+.up{position:absolute;top:.6rem;left:1rem;font-family:var(--font-num);font-weight:900;font-size:1rem;color:var(--teal-700);background:var(--teal-50);padding:.1rem .6rem;border-radius:99px}
+
+/* ---------- الشاشة العامة ---------- */
+.main-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1.6rem;height:100%}
+.gl{display:grid;gap:.8rem;flex:1;grid-auto-rows:minmax(0,1fr)}
+.g{position:relative;display:grid;grid-template-columns:3.4rem minmax(0,1fr) auto;align-items:center;gap:1rem;padding:0 1.3rem;border-radius:1.4rem;background:var(--ivory);overflow:hidden}
+.g::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:.5rem;background:var(--c)}
+.g .rk{font-family:var(--font-num);font-weight:900;font-size:2rem;color:var(--muted);text-align:center}
+.g.r1 .rk{color:#b89b5a}
+.g .nm{font-weight:900;font-size:1.6rem;line-height:1.25}
+.g .stg{font-size:.95rem;font-weight:700;color:var(--c)}
+.g .roll{font-size:2.6rem}
+
+/* ---------- شاشة الحلقة ---------- */
+.class-grid{display:grid;grid-template-rows:auto 1fr;gap:1.4rem;height:100%}
+.hero{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2.4rem;background:var(--gc);color:#fff;border-radius:2rem;padding:1.4rem 2.2rem;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;width:18rem;height:18rem;border-radius:50%;border:2.6rem solid #ffffff1f;left:-6rem;top:-9rem}
+.hero small{font-size:1.2rem;font-weight:700;opacity:.9}
+.hero h2{font-size:3rem;font-weight:900;line-height:1.15}
+.hero .k{text-align:center;position:relative;z-index:1}
+.hero .k b{display:block;font-family:var(--font-num);font-weight:900;font-size:3.6rem;line-height:1}
+.hero .k em{display:block;font-style:normal;font-size:1.05rem;opacity:.9;margin-top:.3rem}
+.hero .k .roll{font-size:3.6rem;color:#fff}
+.class-grid .list.two{grid-template-columns:1fr 1fr;grid-auto-flow:column}
+
+/* ---------- ساحة المجموعات ---------- */
+.race{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.6rem;height:100%;align-items:end}
+.lane{height:100%;display:grid;grid-template-rows:auto auto 1fr;gap:1rem;text-align:center}
+.lane .md{justify-self:center;width:4.4rem;height:4.4rem;border-radius:50%;display:grid;place-items:center;font-family:var(--font-num);font-weight:900;font-size:2.2rem;background:#fff;border:2px solid var(--line);color:var(--ink-2)}
+.lane.r1 .md{background:linear-gradient(145deg,#f3dfaa,#b89b5a);color:#fff;border:0;box-shadow:0 .8rem 1.6rem -.8rem #b89b5a}
+.lane.r2 .md{background:linear-gradient(145deg,#eef1f1,#9fadac);color:#fff;border:0}
+.lane.r3 .md{background:linear-gradient(145deg,#f0c8a5,#b07a4f);color:#fff;border:0}
+.lane .who small{display:block;font-size:1.1rem;font-weight:700;color:var(--c)}
+.lane .who b{display:block;font-size:1.8rem;font-weight:900;line-height:1.25;min-height:4.5rem}
+.lane .col{position:relative;background:#f4e9dc;border-radius:2rem;display:flex;align-items:flex-end;overflow:hidden;min-height:0}
+.lane .fill{width:100%;border-radius:2rem;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:1.4rem;min-height:9.5rem;transition:height 1.4s var(--ease-out)}
+/* قبل أول تسجيل: ملاحظة صغيرة أسفل الأعمدة بدل حجب الساحة */
+.race-wait{position:absolute;inset:auto 0 1.2rem 0;display:flex;justify-content:center;pointer-events:none}
+.race-wait>div{pointer-events:auto;display:flex;align-items:center;gap:1.2rem;background:#fffffff2;border:1px solid var(--line);border-radius:99px;padding:.6rem 1.6rem;box-shadow:0 1rem 2rem -1.6rem #0004}
+.race-wait b{font-size:1.2rem;font-weight:900}
+.race-wait p{display:none}
+/* روابط صغيرة هادئة في حالات الانتظار */
+.mini{display:flex;align-items:center;justify-content:center;gap:.7rem;font-size:1.05rem;font-weight:700}
+.mini a,.mini button{color:var(--teal-700);padding:.2rem .4rem;border-radius:.5rem}
+.mini a:hover,.mini button:hover{background:var(--teal-50)}
+.mini i{font-style:normal;color:var(--line-2)}
+.empty-in{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.6rem;border:2px dashed var(--line);border-radius:1.6rem;background:var(--ivory)}
+.empty-in .bigstar{font-size:5rem;line-height:1;color:#d9c08a}
+.empty-in b{font-size:2.4rem;font-weight:900}
+.empty-in p{font-size:1.25rem;color:var(--muted);margin-bottom:.4rem}
+.lane .fill .roll{font-size:4.6rem;color:#fff}
+.lane .fill small{font-size:1.1rem;opacity:.9}
+
+/* ---------- حالة الانتظار ---------- */
+.wait{height:100%;display:grid;place-items:center;text-align:center}
+.wait b{display:block;font-size:2.6rem;font-weight:900}
+.wait p{font-size:1.3rem;color:var(--muted);margin:.6rem 0 1.6rem}
+.wait-a{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+.wait-a .btn{font-size:1.15rem;padding:.8rem 1.4rem;border-radius:1rem}
+/* قوائم طويلة: اسم أصغر قليلاً وبدون شريط التقدم حتى لا يُقص شيء */
+.list.dense .st .nm{font-size:2rem}
+.list.dense .st .sub{display:none}
+.list.dense .st .pt .roll{font-size:2.8rem}
+.list.dense .st .rk{width:3rem;height:3rem;font-size:1.4rem}
+
+/* ---------- مبدّل الشاشات (يختفي بعد ثوانٍ) ---------- */
+.switch{position:fixed;bottom:6.4rem;left:50%;transform:translateX(-50%);z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;background:#fff;border:1px solid var(--line);border-radius:1.2rem;padding:.4rem;box-shadow:0 1rem 2rem -1.4rem #0004;transition:opacity .5s;max-width:calc(100vw - 32px)}
+.switch a,.switch button{padding:.5rem .9rem;border-radius:.8rem;font-size:.95rem;font-weight:700;color:var(--ink-2)}
+.switch a.on{background:var(--teal);color:#fff}
+.switch a:hover,.switch button:hover{background:var(--ivory)}
+body.idle .switch{opacity:0;pointer-events:none}
+body.idle{cursor:none}
+
+/* ======================= إعلان اسم الطالب مع كل تسجيل ======================= */
+.reveal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;overflow:hidden;background:var(--ivory)}
+.reveal.on{display:flex}
+.reveal .wash{position:absolute;width:150vmax;height:150vmax;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 22%,#fff) 0%,var(--ivory) 55%)}
+.reveal .ring{position:absolute;width:26rem;height:26rem;border-radius:50%;border:.35rem solid var(--c);opacity:0}
+.rv{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.4rem;text-align:center;max-width:92vw}
+.rv .gp{display:inline-flex;gap:.6rem;align-items:center;font-size:1.6rem;font-weight:700;color:#fff;background:var(--c);padding:.5rem 1.6rem;border-radius:99px}
+.rv{gap:1.1rem}
+/* الاسم: مساحة علوية كافية لعلامات التشكيل (مثل ألف لفظ الجلالة فوق الشدة) */
+.rv .name{font-weight:900;font-size:11.5rem;line-height:1.35;padding-top:.05em;color:var(--ink);letter-spacing:-.01em}
+.rv .gain{display:flex;align-items:center;gap:1rem;direction:ltr;background:#fff;border:2px solid color-mix(in srgb,var(--coral) 30%,#fff);border-radius:99px;padding:.3rem 2rem .5rem;box-shadow:0 1rem 2rem -1.6rem var(--coral)}
+.rv .gain .plus,.rv .gain .roll{font-family:var(--font-num);font-weight:900;font-size:5.6rem;color:var(--coral);line-height:1}
+.rv .gain small{font-size:1.8rem;font-weight:700;color:var(--muted);direction:rtl}
+.rv .gain small.of{direction:ltr;font-family:var(--font-num);font-size:2.6rem}
+.rv .cheer{display:flex;align-items:center;gap:1rem;font-size:4rem;font-weight:900;color:var(--teal-700);line-height:1.2;margin-top:-1.2rem}
+.rv .cheer .emo{display:inline-block;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:4.4rem;line-height:1;transform-origin:50% 70%}
+.rv .items{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem}
+.rv .items span{font-size:1.5rem;font-weight:700;background:#fff;border:1px solid var(--line);padding:.55rem 1.3rem;border-radius:99px;box-shadow:0 .6rem 1.2rem -1rem #0005}
+.rv .items span b{font-family:var(--font-num);color:var(--teal-700);margin-inline-start:.4rem}
+.rv .day{display:flex;align-items:center;gap:1.2rem;font-size:1.5rem;font-weight:700;color:var(--ink-2)}
+.rv .day i{display:block;width:28rem;height:.9rem;border-radius:9px;background:#efe3d6;overflow:hidden}
+.rv .day i em{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--teal),var(--coral));transition:width 1.4s var(--ease-out)}
+.rv .badge{font-size:2rem;font-weight:900;color:#fff;background:linear-gradient(90deg,var(--teal),var(--teal-700));padding:.6rem 1.8rem;border-radius:99px}
+.rv .badge.gold{background:linear-gradient(90deg,#d9c08a,#a8893f)}
+.rv.perfect .logo img{height:7rem}
+.rv.perfect .motto{font-size:3.4rem;font-weight:900;color:var(--coral)}
+
+/* ---------- جوال (للمعاينة فقط) ---------- */
+@media (max-width:900px){
+  html{font-size:11px} body{overflow:auto;height:auto} .app{height:auto;padding:1rem 16px 6rem}
+  .top{grid-template-columns:1fr 1fr;text-align:center;row-gap:1rem}.top .ttl{grid-column:1/-1;grid-row:2}.brand img{height:4rem}
+  .footbar{grid-template-columns:1fr auto;row-gap:.4rem}.footbar .note{display:none}.footbar .day{flex-wrap:wrap;white-space:normal;font-size:1.1rem}
+  .main-grid,.race{grid-template-columns:1fr}.race .lane{height:16rem}
+  .list,.gl{grid-auto-rows:5.6rem}.class-grid .list.two{grid-template-columns:1fr;grid-auto-flow:row}
+  .hero{grid-template-columns:1fr 1fr}.hero>div:first-child{grid-column:1/-1}
+  .rv .name{font-size:5rem}.rv .gain .plus,.rv .gain .roll{font-size:3.6rem}.rv .day i{width:12rem}
+  .rv .cheer{font-size:2.4rem;margin-top:-.4rem}.rv .cheer .emo{font-size:2.8rem}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"></div>
+    <div class="ttl"><span class="live"><span class="live-dot"></span> مباشر</span><h1>مسابقة <em>نجوم نوابغ</em></h1><p id="ctx"></p></div>
+    <div class="brand end"><img src="assets/logos/rasikh.svg" alt="شركة راسخ"></div>
+  </header>
+  <main class="stage"><div class="view" id="view"></div></main>
+  <!-- شريط سفلي للوقت واليوم -->
+  <footer class="footbar" aria-label="الوقت والتاريخ">
+    <div class="day"><b id="dayName"></b><span id="dateG"></span><i aria-hidden="true"></i><span class="hj" id="dateH"></span></div>
+    <div class="note">تُحدَّث النقاط مباشرة من منصة نوابغ</div>
+    <div class="time"><b id="clock"></b><small id="ampm"></small></div>
+  </footer>
+</div>
+<nav class="switch" id="switch" aria-label="الشاشات"></nav>
+<div class="reveal" id="reveal" aria-live="assertive"></div>
+
+<script src="assets/js/store.js"></script>
+<script src="assets/js/motion.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script defer src="assets/js/config.js"></script>
+<script defer src="assets/js/cloud.js"></script>
+<script>
+(function(){
+"use strict";
+const M=Maydan, F=MFX, $=(s)=>document.querySelector(s);
+
+/* ---------- أي شاشة؟ ---------- */
+const H=decodeURIComponent(location.hash.slice(1));
+const hashOf=(g)=>"class-"+g.id.replace(/_/g,"-");
+let SCREEN="main", GID=null;
+if(H==="groups") SCREEN="groups";
+else if(H.indexOf("class-")===0){ const g=M.db.groups.find(x=>hashOf(x)===H||x.id===H.slice(6)); if(g){ SCREEN="class"; GID=g.id; } }
+addEventListener("hashchange",()=>location.reload());
+if(GID){ document.body.style.setProperty("--gc",M.group(GID).color); document.body.style.setProperty("--ctx",M.group(GID).color); }
+const MAX=()=>M.dailyMax();
+const inScope=(sid)=>SCREEN!=="class"||((M.student(sid)||{}).groupId===GID);
+
+/* ---------- الرأس ---------- */
+function head(){
+  $("#ctx").textContent = SCREEN==="groups" ? "التنافس بين المجموعات الخمس" : SCREEN==="class" ? M.groupLabel(GID) : "نجوم اليوم";
+  $("#dayName").textContent = M.fmt.date(M.db.day,{weekday:"long"});
+  $("#dateG").textContent = M.fmt.date(M.db.day,{day:"numeric",month:"long",year:"numeric"});
+  $("#dateH").textContent = M.fmt.hijri(M.db.day);
+}
+const tick=()=>{ const d=new Date(); $("#clock").textContent=String(d.getHours()%12||12)+":"+String(d.getMinutes()).padStart(2,"0"); $("#ampm").textContent=d.getHours()<12?"ص":"م"; };
+tick(); setInterval(tick,15000);
+
+/* ---------- قائمة بمفاتيح ثابتة لتعمل الحركة ---------- */
+function keyed(box, items, make, update){
+  const before=F.flipCapture(box,"[data-key]");
+  const keep=new Set(items.map(x=>x.key));
+  box.querySelectorAll("[data-key]").forEach(el=>{ if(!keep.has(el.dataset.key)) el.remove(); });
+  items.forEach(it=>{ let el=box.querySelector('[data-key="'+it.key+'"]'); if(!el){ el=make(it); el.dataset.key=it.key; } update(el,it); box.appendChild(el); });
+  F.flipPlay(box,"[data-key]",before,{duration:1000});
+}
+const prevRank={};
+function studentRow(withGroup){
+  return { make(){ const el=document.createElement("div"); el.className="st";
+      el.innerHTML='<span class="rk"></span><div style="min-width:0"><div class="nm"></div><div class="sub">'+(withGroup?'<span class="gp"></span>':'')+'<span class="bar"><em></em></span></div></div><div class="pt"><span class="roll"></span><small>/'+MAX()+'</small></div>'; return el; },
+    update(el,r){ const g=M.group(r.groupId); el.style.setProperty("--c",g.color);
+      el.className="st"+(r.points>0&&r.rank<=3?" r"+r.rank:"");
+      el.querySelector(".rk").textContent=r.points>0?r.rank:"–";
+      el.querySelector(".nm").textContent=r.name;
+      const gp=el.querySelector(".gp"); if(gp) gp.textContent=g.name;
+      el.querySelector(".bar em").style.width=Math.min(100,r.points/MAX()*100)+"%";
+      F.roll(el.querySelector(".roll"),r.points);
+      const old=el.querySelector(".up"); if(old) old.remove();
+      const p=prevRank[r.id]; if(p&&r.points>0&&r.rank<p){ el.insertAdjacentHTML("beforeend",'<span class="up">▲ '+(p-r.rank)+'</span>'); }
+      prevRank[r.id]=r.rank; } };
+}
+// حالة الانتظار: إضافة الطلاب هي الخطوة الأساسية، والعرض التجريبي خيار ثانوي
+const waitActions = () => '<div class="mini"><a href="admin.html#students">إضافة الطلاب</a><i>·</i><a href="control.html">تسجيل النقاط</a><i>·</i><button id="demoBtn">عرض تجريبي</button></div>';
+const emptyStars = () => '<div class="empty-in"><span class="bigstar" aria-hidden="true">★</span><b>نجوم اليوم</b><p>تظهر هنا أسماء الطلاب الأعلى نقاطاً لحظة تسجيلها.</p>'+waitActions()+'</div>';
+function waiting(msg){
+  return '<div class="wait"><div><b>'+msg+'</b><p>أضف طلاب المجموعات، ثم سجّل النقاط، فتظهر هنا لحظة تسجيلها.</p>'+waitActions()+'</div></div>';
+}
+
+/* ---------- الشاشة العامة: نجوم اليوم + المجموعات ---------- */
+function viewMain(){
+  const v=$("#view");
+  // لوحة التنافس تظهر دائماً، حتى قبل انضمام الطلاب
+  if(!v.querySelector(".main-grid")) v.innerHTML='<div class="main-grid"><section class="panel"><h2><i></i>نجوم اليوم</h2><div class="list" id="stars"></div></section><section class="panel"><h2><i style="background:var(--teal)"></i>المجموعات</h2><div class="gl" id="gl"></div></section></div>';
+  const rows=M.ranking({scope:"day"}).slice(0,7).map(r=>Object.assign(r,{key:r.id}));
+  const stars=$("#stars");
+  if(!rows.length){ if(!stars.querySelector(".empty-in")){ stars.innerHTML=emptyStars(); } stars.style.gridTemplateRows="1fr"; }
+  else { if(stars.querySelector(".empty-in")) stars.innerHTML=""; stars.style.gridTemplateRows="repeat(7,minmax(0,1fr))"; const sr=studentRow(true); keyed(stars,rows,sr.make,sr.update); }
+  const gs=M.groupStandings({scope:"day"}).map(g=>Object.assign(g,{key:g.id}));
+  keyed($("#gl"),gs,()=>{ const el=document.createElement("div"); el.className="g"; el.innerHTML='<span class="rk"></span><div><div class="stg"></div><div class="nm"></div></div><span class="roll"></span>'; return el; },
+    (el,g)=>{ el.style.setProperty("--c",g.color); el.className="g"+(g.points>0&&g.rank===1?" r1":""); el.querySelector(".rk").textContent=g.points>0?g.rank:"–";
+      el.querySelector(".stg").textContent=g.stage; el.querySelector(".nm").textContent=g.name; F.roll(el.querySelector(".roll"),g.points); });
+}
+
+/* ---------- شاشة الحلقة ---------- */
+function viewClass(){
+  const v=$("#view"), g=M.group(GID);
+  const rows=M.ranking({scope:"day",groupId:GID}).map(r=>Object.assign(r,{key:r.id}));
+  if(!v.querySelector(".class-grid")) v.innerHTML='<div class="class-grid"><div class="hero"><div><small id="hStage"></small><h2 id="hName"></h2></div><div class="k"><b id="hRank"></b><em>ترتيب المجموعة</em></div><div class="k"><span class="roll" id="hPts"></span><em>نقاط المجموعة اليوم</em></div></div><section class="panel"><div class="list" id="cl"></div></section></div>';
+  const gs=M.groupStandings({scope:"day"}), me=gs.find(x=>x.id===GID);
+  $("#hStage").textContent=g.stage||""; $("#hName").textContent="مجموعة "+g.name;
+  $("#hRank").textContent=me&&me.points>0?me.rank+" من "+gs.length:"–"; F.roll($("#hPts"),me?me.points:0);
+  const cl=$("#cl");
+  if(!rows.length){ cl.innerHTML='<div class="wait"><div><b>لا يوجد طلاب في هذه المجموعة بعد</b><p>أضف طلاب المجموعة من لوحة الإدارة، فيظهرون هنا مع أول تسجيل.</p>'+waitActions()+'</div></div>'; return; }
+  if(cl.querySelector(".wait")) cl.innerHTML="";
+  const two=rows.length>8; cl.classList.toggle("two",two);
+  cl.classList.toggle("dense",(two?Math.ceil(rows.length/2):rows.length)>6); // صفوف كثيرة: اسم أصغر قليلاً دون شريط
+  cl.style.gridTemplateRows="repeat("+(two?Math.ceil(rows.length/2):Math.max(rows.length,5))+",minmax(0,1fr))";
+  const sr=studentRow(false); keyed(cl,rows,sr.make,sr.update);
+}
+
+/* ---------- ساحة المجموعات ---------- */
+function viewGroups(){
+  const v=$("#view");
+  if(!v.querySelector(".race")) v.innerHTML='<div class="race" id="race"></div>';
+  const none=!M.activeStudents().length, ov=v.querySelector(".race-wait");
+  if(none&&!ov) v.insertAdjacentHTML("beforeend",'<div class="race-wait"><div><b>تبدأ الأعمدة بالارتفاع مع أول تسجيل</b><p>ترتفع أعمدة المجموعات مع كل نقطة تُسجَّل.</p>'+waitActions()+'</div></div>');
+  if(!none&&ov) ov.remove();
+  const gs=M.groupStandings({scope:"day"}).map(g=>Object.assign(g,{key:g.id})), top=Math.max(1,...gs.map(g=>g.points));
+  keyed($("#race"),gs,()=>{ const el=document.createElement("div"); el.className="lane"; el.innerHTML='<span class="md"></span><div class="who"><small></small><b></b></div><div class="col"><div class="fill"><span class="roll"></span><small>نقطة</small></div></div>'; return el; },
+    (el,g)=>{ el.style.setProperty("--c",g.color); el.className="lane"+(g.points>0&&g.rank<=3?" r"+g.rank:"");
+      el.querySelector(".md").textContent=g.points>0?g.rank:"–"; el.querySelector(".who small").textContent=g.stage; el.querySelector(".who b").textContent=g.name;
+      el.querySelector(".fill").style.height=Math.max(16,g.points/top*100)+"%"; F.roll(el.querySelector(".roll"),g.points); });
+}
+
+function render(){ head(); ({main:viewMain,class:viewClass,groups:viewGroups})[SCREEN](); nav(); }
+
+/* ---------- مبدّل الشاشات ---------- */
+function nav(){
+  const cur=SCREEN==="groups"?"groups":SCREEN==="class"?hashOf(M.group(GID)):"";
+  $("#switch").innerHTML='<a href="index.html">الرئيسية</a><a href="#" data-h="" class="'+(cur===""?"on":"")+'">العامة</a><a href="#groups" class="'+(cur==="groups"?"on":"")+'">المجموعات</a>'+
+    M.db.groups.map(g=>'<a href="#'+hashOf(g)+'" class="'+(cur===hashOf(g)?"on":"")+'">'+g.name+'</a>').join("")+'<button id="fs">ملء الشاشة</button>';
+}
+$("#switch").addEventListener("click",e=>{ const a=e.target.closest("a"); if(a&&a.dataset.h===""){ e.preventDefault(); history.replaceState(null,"",location.pathname); location.reload(); } if(e.target.id==="fs"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); } });
+let idleT; const wake=()=>{ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add("idle"),4000); };
+addEventListener("mousemove",wake); addEventListener("touchstart",wake); wake();
+
+/* ======================= إعلان اسم الطالب مع كل تسجيل ======================= */
+const queue=[]; let busy=false, lastHit=null;
+function pump(){ if(busy||!queue.length) return; busy=true; reveal(queue.shift()); }
+function reveal(ev){
+  const s=M.student(ev.studentId); if(!s){ busy=false; return pump(); }
+  const g=M.group(s.groupId), R=$("#reveal"), max=MAX(), day=ev.after?ev.after.day:M.dayPoints(s.id);
+  const perfect=day>=max;
+  const items=(ev.entries||[]).map(e=>{ const c=M.criterion(e.criterionId), o=M.option(e.criterionId,e.optionId); return '<span>'+(c?c.short:"")+' · '+(o?o.label:"")+'<b>+'+e.points+'</b></span>'; }).join("");
+  let badge="";
+  if(SCREEN==="class"){ const rk=M.ranking({scope:"day",groupId:GID}); if(rk[0]&&rk[0].id===s.id&&rk[0].points>0) badge='<div class="badge gold">الأول في مجموعته</div>'; }
+  else if(ev.after&&ev.after.newLeader) badge='<div class="badge gold">صدارة جديدة</div>';
+  else if(ev.before&&ev.after&&ev.before.rank&&ev.after.rank<ev.before.rank) badge='<div class="badge">تقدّم إلى المركز '+ev.after.rank+'</div>';
+  R.style.setProperty("--c",g.color);
+  // الترتيب: كم زادت نقاطه (فوق) ← الاسم ← «أحسنت يا بطل» مع إيموجي يناسب الإنجاز (تحت)
+  const emoji = perfect ? "👑" : (badge.indexOf("gold")>0 ? "🏆" : ((ev.added||0)>=45 ? "🔥" : "🌟"));
+  const cheer = '<div class="cheer">أحسنت يا بطل <span class="emo" aria-hidden="true">'+emoji+'</span></div>';
+  const esc=(t)=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  R.innerHTML='<div class="wash"></div><div class="ring"></div><div class="ring"></div>'+(perfect
+    ? '<div class="rv perfect"><div class="logo"><img src="assets/logos/nawabigh.png" alt=""></div><div class="gain"><span class="roll" id="rvN"></span><small class="of">/ '+max+'</small></div><div class="name">'+esc(s.name)+'</div>'+cheer+'<div class="motto">يومٌ من التميّز</div><span class="gp">'+esc(M.groupLabel(s.groupId))+'</span></div>'
+    : '<div class="rv"><span class="gp">'+esc(M.groupLabel(s.groupId))+'</span><div class="gain"><span class="plus">+</span><span class="roll" id="rvN"></span><small>'+(ev.spotlight?"نقطة اليوم":"نقطة")+'</small></div><div class="name">'+esc(s.name)+'</div>'+cheer+'<div class="items">'+items+'</div><div class="day">رصيد اليوم<i><em id="rvD"></em></i><span class="num">'+day+' / '+max+'</span></div>'+badge+'</div>');
+  R.classList.add("on"); lastHit=s.id;
+  const rv=R.querySelector(".rv"), nm=R.querySelector(".name");
+  if(!F.reduced()){
+    R.querySelector(".wash").animate([{transform:"scale(.2)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:900,easing:F.EASE});
+    R.querySelectorAll(".ring").forEach((r,i)=>r.animate([{transform:"scale(.3)",opacity:.8},{transform:"scale(3.4)",opacity:0}],{duration:1700,delay:200+i*380,easing:"cubic-bezier(.2,.7,.3,1)"}));
+    // كشف الاسم بمسح من اليمين + ارتفاع خفيف: تحويلات تُرسم على كرت الشاشة فتبقى ناعمة حتى على 8K
+    nm.animate([{clipPath:"inset(-30% -2% -20% 100%)",transform:"translateY(1.6rem) scale(1.04)",opacity:.2},{clipPath:"inset(-30% -2% -20% 0%)",transform:"none",opacity:1}],{duration:1050,delay:450,easing:F.EASE,fill:"backwards"});
+    // تسلسل مدروس: الشارة ← الزيادة ← الاسم ← «أحسنت يا بطل» ← التفاصيل
+    const order={gp:0,gain:1,cheer:3,items:4,day:5,badge:6,motto:4,logo:0};
+    [...rv.children].forEach(el=>{ if(el===nm) return; const k=order[el.classList[0]]; const at=k==null?6:k;
+      el.animate([{opacity:0,transform:"translateY(1.4rem) scale(.96)"},{opacity:1,transform:"none"}],{duration:700,delay:150+at*200,easing:F.SPRING,fill:"backwards"}); });
+    const emo=R.querySelector(".emo"); if(emo) emo.animate([{transform:"scale(0) rotate(-25deg)"},{transform:"scale(1.35) rotate(10deg)",offset:.6},{transform:"scale(1) rotate(0)"}],{duration:900,delay:950,easing:"cubic-bezier(.34,1.56,.64,1)",fill:"backwards"});
+  }
+  const n=$("#rvN"); n.__v=0; setTimeout(()=>F.roll(n,perfect?max:(ev.added||0),{force:true,duration:perfect?1800:1000}),420);
+  const d=$("#rvD"); if(d) setTimeout(()=>d.style.width=Math.min(100,day/max*100)+"%",900);
+  if(perfect) setTimeout(()=>F.confetti({spread:"sides",count:170,colors:["#d9c08a","#b89b5a","#ec6a4e","#1c9c8e","#fff"]}),900);
+  else if(badge.indexOf("gold")>0) setTimeout(()=>F.confetti({count:80,y:innerHeight*.3,colors:[g.color,"#d9c08a","#fff"]}),1000);
+  setTimeout(close, perfect?7000:5000);
+  R.onclick=close;
+}
+function close(){
+  const R=$("#reveal"); if(!R.classList.contains("on")) return;
+  const done=()=>{ R.classList.remove("on"); R.innerHTML=""; busy=false; render();
+    if(lastHit){ const el=document.querySelector('.st[data-key="'+lastHit+'"]'); if(el){ el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); } lastHit=null; }
+    setTimeout(pump,400); };
+  if(F.reduced()) return done();
+  R.animate([{opacity:1},{opacity:0}],{duration:450}).onfinish=done;
+}
+
+/* ---------- الاستماع: كل تسجيل من المنصة يصل هنا ---------- */
+let lastEv=null;
+M.on(ev=>{
+  if(ev.type==="score"){ if(inScope(ev.studentId)){ lastEv=ev; queue.push(ev); pump(); } else if(!busy) render(); return; }
+  if(ev.type==="display"){
+    // من واجهة المربي: إعادة آخر إعلان، أو تكريم طالب محدد برصيده اليوم
+    if(ev.replay && lastEv){ queue.push(Object.assign({},lastEv,{replay:true})); pump(); }
+    if(ev.mode==="student" && ev.studentId && M.student(ev.studentId) && inScope(ev.studentId)){
+      const es=M.entries({day:M.db.day,studentId:ev.studentId});
+      queue.push({ studentId:ev.studentId, entries:es, added:es.reduce((a,e)=>a+e.points,0), after:{day:M.dayPoints(ev.studentId)}, spotlight:true }); pump(); }
+    return;
+  }
+  if(!busy) render();
+});
+
+/* ======================= عرض تجريبي (لا يُحفظ شيء) ======================= */
+const DEMO={ g_ula_ahmad:["عبدالله","يوسف","حمزة","أنس","زياد","معاذ"], g_ula_huzaifa:["محمد","عمر","بدر","ريان","سلمان","هشام"],
+  g_ulya_ali:["خالد","فيصل","مازن","سعود","تركي","نايف"], g_ulya_razi:["سعد","إبراهيم","عبدالرحمن","فهد","ماجد","طلال"], g_mutawasita:["عبدالعزيز","بندر","ياسر","مشعل","راشد","وليد"] };
+let demoT=null;
+function startDemo(){
+  M.useMemory(); let n=0;
+  Object.keys(DEMO).forEach(gid=>DEMO[gid].forEach(name=>{ M.db.students.push({id:"d"+(++n),name,groupId:gid,active:true}); }));
+  // بداية واقعية: بعض الطلاب سُجّل لهم الحضور
+  M.db.students.forEach((s,i)=>{ if(i%2===0) M.db.entries.push({id:"x"+i,day:M.db.day,studentId:s.id,criterionId:"attendance",optionId:i%4?"early":"late",points:i%4?20:10,educator:"",at:new Date(Date.now()-6e5).toISOString(),status:"active",revisions:[]}); });
+  document.querySelector(".view").innerHTML=""; render();
+  const step=()=>{
+    const pool=M.activeStudents().filter(s=>(SCREEN!=="class"||s.groupId===GID)&&M.db.criteria.some(c=>!M.dayEntry(s.id,c.id)));
+    if(!pool.length){ clearInterval(demoT); return; }
+    const s=pool[Math.floor(Math.random()*pool.length)];
+    const open=M.db.criteria.filter(c=>!M.dayEntry(s.id,c.id));
+    const take=open.slice(0,1+Math.floor(Math.random()*Math.min(3,open.length)));
+    M.ingest({ student:{id:s.id}, entries:take.map(c=>{ const o=Math.random()<.65?c.options[0]:c.options[Math.min(1,c.options.length-1)]; return {criterionId:c.id,optionId:o.id,educator:M.group(s.groupId).name}; }) });
+  };
+  setTimeout(step,1200); demoT=setInterval(()=>{ if(!busy&&!queue.length) step(); },3500);
+}
+document.addEventListener("click",e=>{ if(e.target.closest("#demoBtn")) startDemo(); });
+
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+/* =====================================================================
+   مسابقة نجوم نوابغ — قاعدة البيانات المشتركة (Supabase)
+   ---------------------------------------------------------------------
+   يجمع تسجيلات كل المعلمين في مكان واحد، ويوصلها لحظياً لكل الشاشات.
+   • القراءة: مفتوحة (الشاشات لا تحتاج دخولاً).
+   • الكتابة: عبر دوال في القاعدة تتحقق من «رمز المعلّم» — انظر supabase/schema.sql
+   يعمل فقط إذا وُجد window.MAYDAN_CLOUD (assets/js/config.js) ومكتبة supabase.
+   بدونهما يبقى الموقع على الحفظ المحلي كما هو.
+   ===================================================================== */
+(function () {
+  "use strict";
+  const CFG = window.MAYDAN_CLOUD;
+  const M = window.Maydan, F = window.MFX;
+  const ready = !!(CFG && CFG.url && CFG.anonKey && window.supabase && M);
+  const api = { enabled: ready, teacher: null, status: "local" };
+  window.MaydanCloud = api;
+  if (!ready) return;
+
+  const sb = window.supabase.createClient(CFG.url, CFG.anonKey, { auth: { persistSession: false } });
+  const DB = () => M.db;
+  const DAYS = window.MAYDAN_DAYS || 1;          // كم يوماً يُحمَّل (الشاشات: اليوم فقط، الإدارة: 31)
+  const PIN_KEY = "maydan-teacher-pin";
+  const myBatches = new Set();                    // دفعات أرسلها هذا الجهاز (لا نعلنها مرتين)
+  const pendingBatch = new Map();                 // تجميع إدراجات الدفعة الواحدة قبل الإعلان
+  let pin = null;
+  try { pin = localStorage.getItem(PIN_KEY); } catch (e) {}
+
+  M.setCloud(true);
+  // تفريغ أي بيانات محلية قديمة: المصدر الآن هو القاعدة المشتركة
+  DB().students.length = 0; DB().entries.length = 0;
+
+  /* ---------------------------------------------------------- التحويل */
+  const toEntry = (r) => ({ id: r.id, batch: r.batch, day: r.day, studentId: r.student_id, criterionId: r.criterion_id,
+    optionId: r.option_id, points: r.points, educator: r.educator, at: r.created_at, status: r.status, revisions: r.revisions || [] });
+  const toStudent = (r) => ({ id: r.id, name: r.name, groupId: r.group_id, photo: null, active: r.active });
+  const msg = (e) => {
+    const m = (e && (e.message || e.details || e.hint)) || String(e);
+    const map = { bad_pin: "رمز المعلّم غير صحيح", admin_only: "هذا الإجراء للمدير فقط", duplicate: "سبق تسجيل هذا المجال للطالب اليوم",
+      no_student: "الطالب غير موجود", bad_option: "خيار تقييم غير صالح", no_reason: "السبب مطلوب", no_entry: "التسجيل غير موجود",
+      weak_pin: "الرمز يجب أن يكون 6 خانات على الأقل", pin_taken: "هذا الرمز مستخدم لمعلّم آخر", already_setup: "تم إعداد المدير مسبقاً",
+      cannot_delete_self: "لا يمكنك حذف حسابك", bad_day: "تاريخ غير صالح" };
+    for (const k in map) if (m.indexOf(k) >= 0) return map[k];
+    return "تعذر الاتصال بقاعدة البيانات، حاول مجدداً";
+  };
+  const fail = (e) => { M._emit("error", { message: msg(e) }); };
+  async function rpc(fn, args) {
+    const { data, error } = await sb.rpc(fn, args);
+    if (error) throw error;
+    return data;
+  }
+
+  /* ---------------------------------------------------------- التحميل */
+  function applyConfig(data) {
+    if (!data || typeof data !== "object") return;
+    const db = DB();
+    if (Array.isArray(data.groups) && data.groups.length) db.groups = data.groups;
+    if (Array.isArray(data.criteria) && data.criteria.length) db.criteria = data.criteria;
+    if (data.settings) Object.assign(db.settings, { competitionName: data.settings.competitionName || db.settings.competitionName });
+  }
+  async function loadAll() {
+    const from = M.addDays(M.todayISO(), -(DAYS - 1));
+    const [cfg, st, sc] = await Promise.all([
+      sb.from("app_config").select("data").eq("id", 1).maybeSingle(),
+      sb.from("students").select("*").order("created_at"),
+      sb.from("scores").select("*").gte("day", from).order("created_at").limit(10000),
+    ]);
+    if (cfg.error || st.error || sc.error) throw (cfg.error || st.error || sc.error);
+    const db = DB();
+    applyConfig(cfg.data && cfg.data.data);
+    db.students.length = 0; st.data.forEach((r) => db.students.push(toStudent(r)));
+    db.entries.length = 0; sc.data.forEach((r) => db.entries.push(toEntry(r)));
+    db.day = M.todayISO();
+    api.status = "live";
+    M._emit("sync", { source: "cloud" });
+  }
+
+  /* ---------------------------------------------------- البث اللحظي */
+  function upsertEntry(r) {
+    const db = DB(), e = toEntry(r);
+    // إزالة نسخة متفائلة مؤقتة لنفس الطالب والمجال واليوم
+    for (let i = db.entries.length - 1; i >= 0; i--) {
+      const x = db.entries[i];
+      if (x.id === e.id || (x._tmp && x.studentId === e.studentId && x.criterionId === e.criterionId && x.day === e.day)) db.entries.splice(i, 1);
+    }
+    db.entries.push(e);
+    return e;
+  }
+  function onScore(payload) {
+    const r = payload.new;
+    if (!r || !r.id) return;
+    const known = DB().entries.some((x) => x.id === r.id);
+    if (payload.eventType === "UPDATE" || known || myBatches.has(r.batch)) { upsertEntry(r); M._emit("sync", { source: "cloud" }); return; }
+    // إدراج جديد من جهاز آخر: نجمع عناصر الدفعة ثم نعلن مرة واحدة
+    let b = pendingBatch.get(r.batch);
+    if (!b) { b = { rows: [], t: 0 }; pendingBatch.set(r.batch, b); }
+    b.rows.push(r);
+    clearTimeout(b.t);
+    b.t = setTimeout(() => announce(r.batch), 450);
+  }
+  function announce(batch) {
+    const b = pendingBatch.get(batch); pendingBatch.delete(batch);
+    if (!b) return;
+    const opts = { scope: "day" };
+    const sid = b.rows[0].student_id;
+    // الحالة قبل الدفعة
+    const beforeRank = M.rankOf(sid, opts), beforeLeader = (M.ranking(opts)[0] || {}).id, beforeDay = M.dayPoints(sid);
+    const entries = b.rows.map(upsertEntry);
+    const added = entries.reduce((a, e) => a + e.points, 0);
+    const after = { day: M.dayPoints(sid), total: M.totalPoints(sid), rank: M.rankOf(sid, opts) };
+    const top = M.ranking(opts)[0];
+    after.isLeader = !!top && top.id === sid && top.points > 0;
+    after.newLeader = after.isLeader && beforeLeader !== sid;
+    after.perfect = after.day >= M.dailyMax();
+    // إعلان فقط للتسجيلات الحديثة (لا نعيد إعلان القديم بعد انقطاع)
+    const fresh = Date.now() - new Date(b.rows[0].created_at).getTime() < 90000;
+    if (fresh) M._emit("score", { studentId: sid, entries, added, before: { day: beforeDay, rank: beforeRank, leader: beforeLeader }, after, educator: entries[0].educator, source: "cloud" });
+    else M._emit("sync", { source: "cloud" });
+  }
+  function onStudent(payload) {
+    const r = payload.new; if (!r || !r.id) return;
+    const db = DB(), s = toStudent(r), i = db.students.findIndex((x) => x.id === s.id);
+    if (i >= 0) db.students[i] = s; else db.students.push(s);
+    M._emit("config", { list: "students", source: "cloud" });
+  }
+  function onConfig(payload) { if (payload.new) { applyConfig(payload.new.data); M._emit("config", { list: "all", source: "cloud" }); } }
+  function onCommand(payload) {
+    const r = payload.new; if (!r) return;
+    if (Date.now() - new Date(r.created_at).getTime() > 60000) return;
+    M._emit("display", r.type === "replay" ? { replay: true, source: "cloud" } : { mode: "student", studentId: r.student_id, source: "cloud" });
+  }
+  function subscribe() {
+    sb.channel("maydan-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "scores" }, onScore)
+      .on("postgres_changes", { event: "*", schema: "public", table: "students" }, onStudent)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "app_config" }, onConfig)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "commands" }, onCommand)
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") { if (api.status === "reconnecting") loadAll().catch(fail); api.status = "live"; }
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") api.status = "reconnecting";
+      });
+  }
+
+  /* ------------------------------------------- الكتابة عبر رمز المعلّم */
+  const orig = { score: M.score, amend: M.amend, voidEntry: M.voidEntry, upsert: M.upsert, remove: M.remove, display: M.display, updateSettings: M.updateSettings };
+  const needPin = () => { if (!pin) throw new M.MaydanError("NO_PIN", "أدخل رمز المعلّم أولاً"); };
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+
+  M.score = function (studentId, lines, meta) {
+    needPin();
+    const res = orig.score.call(M, studentId, lines, meta);   // تحقق محلي + عرض فوري
+    res.entries.forEach((e) => { e._tmp = true; });
+    const batch = uuid(); myBatches.add(batch);
+    rpc("submit_score", { p_pin: pin, p_batch: batch, p_day: M.db.day, p_student: studentId,
+      p_items: lines.map((l) => ({ criterionId: l.criterionId, optionId: l.optionId })) })
+      .then((rows) => { (rows || []).forEach(upsertEntry); M._emit("sync", { source: "cloud" }); })
+      .catch((e) => { const db = DB(); res.entries.forEach((x) => { const i = db.entries.indexOf(x); if (i >= 0) db.entries.splice(i, 1); }); fail(e); loadAll().catch(() => {}); });
+    return res;
+  };
+  M.amend = function (entryId, optionId, reason) {
+    needPin();
+    const e = orig.amend.call(M, entryId, optionId, reason);
+    rpc("amend_score", { p_pin: pin, p_id: entryId, p_option: optionId, p_reason: reason }).then(upsertEntry).catch((x) => { fail(x); loadAll().catch(() => {}); });
+    return e;
+  };
+  M.voidEntry = function (entryId, reason) {
+    needPin();
+    orig.voidEntry.call(M, entryId, reason);
+    rpc("void_score", { p_pin: pin, p_id: entryId, p_reason: reason }).then(upsertEntry).catch((x) => { fail(x); loadAll().catch(() => {}); });
+  };
+  M.addStudents = function (groupId, names) {
+    needPin();
+    const norm = (s) => s.replace(/[أإآ]/g, "ا").replace(/ة$/, "ه").trim();
+    const existing = new Set(DB().students.filter((s) => s.groupId === groupId && s.active !== false).map((s) => norm(s.name)));
+    const fresh = [], skipped = [];
+    names.forEach((n) => { if (existing.has(norm(n))) skipped.push(n); else { fresh.push(n); existing.add(norm(n)); } });
+    if (fresh.length) rpc("add_students", { p_pin: pin, p_group: groupId, p_names: fresh })
+      .then((rows) => (rows || []).forEach((r) => onStudent({ new: r }))).catch(fail);
+    return { added: fresh.map((name) => ({ name, groupId })), skipped };
+  };
+  function saveConfig() {
+    const db = DB();
+    return rpc("save_config", { p_pin: pin, p_data: { groups: db.groups, criteria: db.criteria, settings: { competitionName: db.settings.competitionName } } }).catch(fail);
+  }
+  M.upsert = function (list, item, prefix) {
+    needPin();
+    if (list === "students") {
+      rpc("save_student", { p_pin: pin, p_id: item.id && /^[0-9a-f-]{36}$/.test(item.id) ? item.id : null, p_name: item.name || "",
+        p_group: item.groupId || null, p_active: item.active == null ? null : !!item.active }).then((r) => r && onStudent({ new: r })).catch(fail);
+      return item;
+    }
+    const r = orig.upsert.call(M, list, item, prefix);
+    if (list === "groups" || list === "criteria") saveConfig();
+    return r;
+  };
+  M.remove = function (list, id) {
+    needPin();
+    if (list === "students") { rpc("save_student", { p_pin: pin, p_id: id, p_name: "", p_group: null, p_active: false }).then((r) => r && onStudent({ new: r })).catch(fail); return "archived"; }
+    const r = orig.remove.call(M, list, id);
+    saveConfig();
+    return r;
+  };
+  M.updateSettings = function (patch) {
+    const onlyLocal = Object.keys(patch).every((k) => k === "currentEducator");
+    orig.updateSettings.call(M, patch);
+    if (!onlyLocal) { needPin(); saveConfig(); }
+  };
+  M.display = function (cmd) {
+    const ev = orig.display.call(M, cmd);   // للصفحة نفسها
+    if (pin) rpc("send_command", { p_pin: pin, p_type: cmd.replay ? "replay" : "student", p_student: cmd.studentId || null }).catch(fail);
+    return ev;
+  };
+
+  /* ------------------------------------------------- رمز المعلّم */
+  api.signedIn = () => !!api.teacher;
+  api.signOut = () => { pin = null; api.teacher = null; try { localStorage.removeItem(PIN_KEY); } catch (e) {} M._emit("auth", {}); };
+  api.signIn = async (p) => {
+    const t = await rpc("check_pin", { p_pin: p });
+    if (!t) return null;
+    pin = p; api.teacher = t;
+    try { localStorage.setItem(PIN_KEY, p); } catch (e) {}
+    const db = DB(); db.settings.currentEducator = t.name; db.settings.educators = [t.name];
+    M._emit("auth", { teacher: t });
+    return t;
+  };
+  api.needsSetup = () => rpc("needs_setup", {});
+  api.setupAdmin = (name, p) => rpc("setup_admin", { p_name: name, p_pin: p }).then(() => api.signIn(p));
+  api.listTeachers = () => rpc("list_teachers", { p_pin: pin });
+  api.saveTeacher = (id, name, newPin, isAdmin) => rpc("save_teacher", { p_pin: pin, p_id: id || null, p_name: name, p_new_pin: newPin || null, p_is_admin: isAdmin == null ? null : !!isAdmin });
+  api.deleteTeacher = (id) => rpc("delete_teacher", { p_pin: pin, p_id: id });
+  api.errorText = msg;
+
+  /* نافذة الدخول: تظهر للصفحات التي تكتب (التسجيل والإدارة) */
+  api.requireTeacher = async function (opts) {
+    opts = opts || {};
+    if (pin && !api.teacher) { try { await api.signIn(pin); } catch (e) {} }
+    if (api.teacher) return api.teacher;
+    let first = false; try { first = await api.needsSetup(); } catch (e) {}
+    if (first) {
+      const v = await F.dialog({ title: "إعداد المسابقة لأول مرة", sub: "أنشئ حساب المدير. ستضيف بعدها المعلمين ورموزهم من لوحة الإدارة.", ok: "إنشاء",
+        html: '<label class="label" for="su-n">اسم المدير</label><input class="input" id="su-n" name="name" required><div style="height:12px"></div><label class="label" for="su-p">رمز الدخول (6 خانات على الأقل)</label><input class="input" id="su-p" name="pin" type="password" inputmode="numeric" autocomplete="new-password" required minlength="6">',
+        validate: (x) => x.name.trim().length >= 2 && x.pin.length >= 6 });
+      if (!v) return null;
+      try { return await api.setupAdmin(v.name.trim(), v.pin); } catch (e) { F.toast("تعذر الإعداد", msg(e), "err"); return null; }
+    }
+    for (;;) {
+      const v = await F.dialog({ title: "رمز المعلّم", sub: opts.sub || "أدخل رمزك لتسجيل النقاط. يُحفظ على هذا الجهاز.", ok: "دخول",
+        html: '<label class="label" for="pin-in">الرمز</label><input class="input" id="pin-in" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required>',
+        validate: (x) => x.pin.length >= 4 });
+      if (!v) return null;
+      try { const t = await api.signIn(v.pin); if (t) { F.toast("أهلاً " + t.name, t.is_admin ? "صلاحية المدير" : "يمكنك تسجيل النقاط"); return t; } F.toast("الرمز غير صحيح", "تأكد منه وحاول مجدداً", "err"); }
+      catch (e) { F.toast("تعذر الاتصال", msg(e), "err"); }
+    }
+  };
+
+  /* ------------------------------------------------- البدء */
+  api.ready = loadAll().then(() => { subscribe(); return true; }).catch((e) => { api.status = "offline"; fail(e); return false; });
+  if (pin) api.signIn(pin).catch(() => {});
+})();
