@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عجلة الحظ · نجوم نوابغ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/core.css">
+<style>
+/* عجلة الحظ — تكافؤ الفرص: شرائح متساوية + اختيار عشوائي آمن (crypto) + وضع «بدون تكرار» */
+html{font-size:max(9px,min(.92vw,1.64vh))}
+body{background:var(--ivory);color:var(--ink);min-height:100vh;overflow-x:hidden}
+.app{min-height:100vh;display:grid;grid-template-rows:auto 1fr;gap:1.2rem;padding:1.4rem 2.2rem}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1.6rem}
+.top img{height:4.4rem}
+.top .end{justify-self:end}
+.top h1{font-weight:900;font-size:3.2rem;line-height:1.1;text-align:center}
+.top h1 em{font-style:normal;color:var(--coral)}
+.top p{text-align:center;color:var(--teal-700);font-weight:700;font-size:1.3rem}
+.main{display:grid;grid-template-columns:30rem 1fr;gap:2rem;align-items:center;min-height:0}
+/* لوحة التحكم */
+.side{display:flex;flex-direction:column;gap:1rem;align-self:stretch}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.6rem;padding:1.2rem 1.3rem}
+.card h3{font-size:1.15rem;font-weight:900;margin-bottom:.7rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.card h3 button{font-size:.95rem;font-weight:700;color:var(--teal-700)}
+.lists{display:flex;flex-wrap:wrap;gap:.5rem}
+.lists button{padding:.55rem 1rem;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:1rem;color:var(--ink-2)}
+.lists button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.lists button small{font-weight:500;opacity:.8;margin-inline-start:.3rem}
+.toggle{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:1.05rem;cursor:pointer}
+.toggle input{width:1.3rem;height:1.3rem;accent-color:var(--teal)}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:1rem;margin-top:.6rem}
+.meta b{color:var(--ink);font-family:var(--font-num)}
+.spin{width:100%;font-size:1.8rem;font-weight:900;padding:1.1rem;border-radius:1.4rem;background:var(--coral);color:#fff;box-shadow:0 1rem 2rem -1rem var(--coral);transition:transform .2s,opacity .2s}
+.spin:hover{transform:translateY(-2px)}
+.spin:disabled{opacity:.5;pointer-events:none}
+.spin kbd{font-size:.9rem;opacity:.75;font-family:var(--font-num);font-weight:500;margin-inline-start:.5rem}
+.winners{display:flex;flex-direction:column;gap:.45rem;max-height:16rem;overflow:auto}
+.winners div{display:flex;justify-content:space-between;align-items:center;background:var(--ivory);border-radius:.8rem;padding:.5rem .8rem;font-weight:700}
+.winners div small{color:var(--muted);font-weight:500;font-family:var(--font-num)}
+.winners .none{color:var(--muted);font-weight:500;justify-content:center}
+.fair{font-size:.95rem;color:var(--muted);line-height:1.7}
+/* العجلة */
+.stage{position:relative;display:grid;place-items:center;min-height:0}
+.wheel-wrap{position:relative;width:min(70vh,58vw);aspect-ratio:1;max-width:100%}
+canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 2.4rem 5rem -3rem #b4785088,0 0 0 .8rem #fff,0 0 0 .95rem var(--line)}
+.pointer{position:absolute;top:-1.6rem;left:50%;transform:translateX(-50%);width:0;height:0;border-left:1.6rem solid transparent;border-right:1.6rem solid transparent;border-top:3rem solid var(--ink);filter:drop-shadow(0 .4rem .4rem #0003);z-index:2}
+.hub{position:absolute;inset:0;margin:auto;width:20%;height:20%;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 .6rem 1.4rem -.6rem #0005;border:.4rem solid var(--ivory)}
+.hub img{width:72%}
+/* إعلان الفائز */
+.win{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,#fffffff2,#fdf7f0f5 60%)}
+.win.on{display:flex}
+.win .box{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.win .tag{font-size:1.6rem;font-weight:900;color:var(--coral)}
+.win .name{font-size:10rem;font-weight:900;line-height:1.25;color:var(--ink)}
+.win .grp{font-size:1.5rem;font-weight:700;color:#fff;background:var(--teal);padding:.4rem 1.4rem;border-radius:99px}
+.win .btn{font-size:1.3rem;padding:.9rem 2.4rem;border-radius:1rem;margin-top:.6rem}
+@media (max-width:900px){
+  html{font-size:11px}.app{padding:1rem 16px}.main{grid-template-columns:1fr}.wheel-wrap{width:min(92vw,70vh)}
+  .top{grid-template-columns:1fr 1fr}.top>div:nth-child(2){grid-column:1/-1;grid-row:2}.win .name{font-size:5rem}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل">
+    <div><h1>عجلة <em>الحظ</em></h1><p>فرصة متساوية لكل طالب</p></div>
+    <img class="end" src="assets/logos/rasikh.svg" alt="شركة راسخ">
+  </header>
+  <main class="main">
+    <aside class="side">
+      <section class="card"><h3>المشاركون <button id="editBtn" type="button">تعديل الأسماء</button></h3><div class="lists" id="lists"></div>
+        <div class="meta"><span>على العجلة: <b id="cnt">0</b></span><span>فازوا: <b id="won">0</b></span></div></section>
+      <section class="card">
+        <label class="toggle"><input type="checkbox" id="noRepeat" checked> بدون تكرار حتى يفوز الجميع</label>
+        <p class="fair" style="margin-top:.6rem">لكل طالب شريحة متساوية، والاختيار عشوائي آمن يولّده المتصفح. في وضع «بدون تكرار» يخرج الفائز من العجلة حتى يأخذ الجميع دورهم.</p>
+      </section>
+      <button class="spin" id="spinBtn" type="button">أدر العجلة <kbd>Space</kbd></button>
+      <section class="card" style="flex:1;min-height:0"><h3>الفائزون <button id="resetBtn" type="button">بدء جولة جديدة</button></h3><div class="winners" id="winners"></div></section>
+    </aside>
+    <section class="stage">
+      <div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" aria-label="عجلة الحظ"></canvas><div class="hub"><img src="assets/logos/nawabigh.png" alt=""></div></div>
+    </section>
+  </main>
+</div>
+<div class="win" id="win" role="dialog" aria-live="assertive"><div class="box"><div class="tag">🎉 مبروك</div><div class="name" id="winName"></div><div class="grp" id="winGrp"></div><button class="btn btn-primary" id="winOk" type="button">متابعة</button></div></div>
+
+<script src="assets/js/store.js"></script>
+<script src="assets/js/motion.js"></script>
+<script>
+(function(){
+"use strict";
+const M=Maydan, F=MFX, $=(s)=>document.querySelector(s);
+const KEY="maydan-wheel-v1";
+/* القوائم المعتمدة (يمكن تعديلها من «تعديل الأسماء») */
+const DEFAULT_LISTS=[
+  { id:"l1", name:"المجموعة 1", names:"وليد الصافي\nابراهيم منياوي\nمحمد عياش\nيزن السميري\nمعتز المجيدي\nياسر سعد الدين\nعامر ايمن\nعيسى منياوي\nقصي الجوهي\nابراهيم اقبال\nعزام العمودي" },
+  { id:"l2", name:"المجموعة 2", names:"1-البراء بابطين\n2- ياسر القايدي\n3- مهند العزي\n4- اسماعيل الجلاد\n5- عبدالله ايمن نوح\n6- محمد رفيع\n7- سلمان العولقي\n8- ناصر الخليفي\n9- باسم الحارثي\n10- خالد باوزير\n11- مازن السميري" },
+  { id:"l3", name:"المجموعة 3", names:"1. أنس الفوزان\n2. أنس العولقي\n3. أوس الفارسي\n4. ابراهيم الحارثي\n5. عبدالرحمن نشوان\n6. عبدالرحمن باقارش\n7. حماد الفارسي\n8. راشد السلمي" },
+  { id:"l4", name:"المجموعة 4", names:"1- ايهم\n2- عبد الحميد\n3- عبد الله\n4- الوليد\n5- عمر\n6- تميم\n7- حمزة\n8-يزن\n9- سمير\n10- امير" },
+];
+let S={ lists:DEFAULT_LISTS, active:"all", noRepeat:true, winners:{} };
+try{ const v=JSON.parse(localStorage.getItem(KEY)); if(v&&v.lists) S=Object.assign(S,v); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+
+/* المشاركون في القائمة الحالية: {name, list} */
+function pool(){
+  const lists = S.active==="all" ? S.lists : S.lists.filter(l=>l.id===S.active);
+  const all=[]; lists.forEach(l=>M.parseNames(l.names).forEach(n=>all.push({ name:n, list:l.name, key:l.id+"|"+n })));
+  return all;
+}
+const wonSet=()=>new Set((S.winners[S.active]||[]).map(w=>w.key));
+function onWheel(){
+  const all=pool(); if(!S.noRepeat) return all;
+  const w=wonSet(); const left=all.filter(p=>!w.has(p.key));
+  return left.length?left:all;
+}
+
+/* ---------------- الرسم ---------------- */
+const cv=$("#wheel"), ctx=cv.getContext("2d");
+const COLORS=["#ec6a4e","#1c9c8e","#b89b5a","#4f74c4","#8a63c9","#e08a3c","#178276","#c5566e"];
+let rot=0, spinning=false, items=onWheel();
+function fit(){ const d=Math.min(3,devicePixelRatio||1), s=cv.clientWidth; cv.width=Math.round(s*d); cv.height=Math.round(s*d); draw(); }
+function draw(hi){
+  const W=cv.width, r=W/2, n=items.length, seg=2*Math.PI/Math.max(1,n);
+  ctx.clearRect(0,0,W,W); ctx.save(); ctx.translate(r,r);
+  for(let i=0;i<n;i++){
+    const a0=rot+i*seg-Math.PI/2, a1=a0+seg;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r-2,a0,a1); ctx.closePath();
+    ctx.fillStyle=COLORS[(i+(n%COLORS.length===1&&i===n-1?1:0))%COLORS.length]; ctx.globalAlpha=hi===i?1:.94; ctx.fill(); ctx.globalAlpha=1;
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=Math.max(2,W*.003); ctx.stroke();
+    // الاسم على امتداد الشريحة
+    // في النصف الأيسر نقلب الاتجاه حتى لا يظهر الاسم مقلوباً
+    const mid=a0+seg/2, flip=Math.cos(mid)<0;
+    ctx.save(); ctx.rotate(flip?mid+Math.PI:mid); ctx.textAlign=flip?"left":"right"; ctx.textBaseline="middle"; ctx.fillStyle="#fff";
+    const fs=Math.max(10,Math.min(r*.075, r*seg*.5)); ctx.font="700 "+fs+"px 'Thmanyah Sans','IBM Plex Sans Arabic',sans-serif";
+    let t=items[i].name; const maxW=r*.62; while(ctx.measureText(t).width>maxW&&t.length>3) t=t.slice(0,-2)+"…";
+    ctx.fillText(t, flip?-(r-r*.06):(r-r*.06), 0); ctx.restore();
+  }
+  ctx.restore();
+}
+addEventListener("resize",fit);
+
+/* ---------------- الدوران العادل ----------------
+   1) اختيار الفائز أولاً بعشوائية آمنة متساوية: crypto.getRandomValues مع رفض الانحياز
+   2) حساب زاوية التوقف لتقف العجلة داخل شريحته (بموضع عشوائي داخلها)
+   3) حركة متباطئة طبيعية؛ النتيجة لا تتأثر بالحركة */
+function fairIndex(n){
+  const lim=Math.floor(0x100000000/n)*n, b=new Uint32Array(1);
+  do{ crypto.getRandomValues(b); }while(b[0]>=lim);
+  return b[0]%n;
+}
+function fairUnit(){ const b=new Uint32Array(1); crypto.getRandomValues(b); return b[0]/0x100000000; }
+function spin(){
+  if(spinning) return; items=onWheel(); if(!items.length) return F.toast("لا يوجد مشاركون","أضف الأسماء من «تعديل الأسماء»","err");
+  spinning=true; $("#spinBtn").disabled=true;
+  const n=items.length, seg=2*Math.PI/n, idx=fairIndex(n), u=.15+.7*fairUnit();
+  const target=-(idx+u)*seg, full=2*Math.PI;
+  let end=target; while(end>rot-6*full) end-=full;          // 6 دورات على الأقل
+  end-=Math.floor(fairUnit()*3)*full;                        // +0..2 دورات
+  const start=rot, dur=F.reduced()?200:6500, t0=performance.now(); let last=-1;
+  (function frame(now){
+    const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,4);
+    rot=start+(end-start)*e;
+    const under=Math.floor((((-rot)%full)+full)%full/seg)%n;
+    if(under!==last){ last=under; draw(under); } else draw(under);
+    if(p<1) return requestAnimationFrame(frame);
+    rot=((rot%full)+full)%full; spinning=false; $("#spinBtn").disabled=false;
+    announce(items[idx]);
+  })(t0);
+}
+function announce(w){
+  (S.winners[S.active] ||= []).unshift({ key:w.key, name:w.name, list:w.list, at:Date.now() });
+  save(); $("#winName").textContent=w.name; $("#winGrp").textContent=w.list;
+  $("#win").classList.add("on");
+  if(!F.reduced()){ $("#winName").animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.06)",opacity:1,offset:.6},{transform:"none"}],{duration:900,easing:F.SPRING}); }
+  F.confetti({ spread:"sides", count:150, colors:["#ec6a4e","#1c9c8e","#b89b5a","#d9c08a","#fff"] });
+}
+$("#winOk").onclick=()=>{ $("#win").classList.remove("on"); render(); };
+$("#win").onclick=(e)=>{ if(e.target.id==="win"){ $("#win").classList.remove("on"); render(); } };
+
+/* ---------------- الواجهة ---------------- */
+function render(){
+  const total=pool().length;
+  $("#lists").innerHTML='<button data-l="all" class="'+(S.active==="all"?'on':'')+'">كل الطلاب<small>'+S.lists.reduce((a,l)=>a+M.parseNames(l.names).length,0)+'</small></button>'+
+    S.lists.map(l=>'<button data-l="'+l.id+'" class="'+(S.active===l.id?'on':'')+'">'+esc(l.name)+'<small>'+M.parseNames(l.names).length+'</small></button>').join("");
+  items=onWheel(); $("#cnt").textContent=items.length; $("#won").textContent=(S.winners[S.active]||[]).length;
+  $("#noRepeat").checked=S.noRepeat;
+  const w=S.winners[S.active]||[];
+  $("#winners").innerHTML=w.length?w.map((x,i)=>'<div><span>'+(w.length-i)+'. '+esc(x.name)+'</span><small>'+esc(x.list)+'</small></div>').join(""):'<div class="none">لم يفز أحد بعد</div>';
+  if(S.noRepeat && total && wonSet().size>=total) F.toast("فاز الجميع مرة","اضغط «بدء جولة جديدة» لإعادة الجميع إلى العجلة");
+  draw();
+}
+const esc=(s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("#lists").onclick=(e)=>{ const b=e.target.closest("[data-l]"); if(!b||spinning) return; S.active=b.dataset.l; save(); rot=0; render(); };
+$("#noRepeat").onchange=(e)=>{ S.noRepeat=e.target.checked; save(); render(); };
+$("#spinBtn").onclick=spin;
+addEventListener("keydown",(e)=>{ if(e.code==="Space"&&!e.target.closest("input,textarea,button,select")){ e.preventDefault(); if($("#win").classList.contains("on")){ $("#win").classList.remove("on"); render(); } else spin(); } });
+$("#resetBtn").onclick=async()=>{ const v=await F.dialog({title:"بدء جولة جديدة؟",sub:"يعود كل الطلاب إلى العجلة ويُمسح سجل الفائزين لهذه القائمة.",ok:"بدء"}); if(v){ S.winners[S.active]=[]; save(); render(); } };
+$("#editBtn").onclick=async()=>{
+  const v=await F.dialog({ title:"تعديل الأسماء", sub:"اسم في كل سطر، والترقيم يُحذف تلقائياً.", ok:"حفظ",
+    html:S.lists.map(l=>'<label class="label" for="ln-'+l.id+'">اسم القائمة</label><input class="input" id="ln-'+l.id+'" name="n_'+l.id+'" value="'+esc(l.name)+'"><div style="height:6px"></div><textarea class="input" name="t_'+l.id+'" rows="4">'+esc(l.names)+'</textarea><div style="height:14px"></div>').join("") });
+  if(!v) return; S.lists=S.lists.map(l=>({ id:l.id, name:(v["n_"+l.id]||l.name).trim()||l.name, names:v["t_"+l.id]||"" })); save(); render();
+};
+fit(); render();
+})();
+</script>
+</body>
+</html>
