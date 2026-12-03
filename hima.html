@@ -58,7 +58,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:
 .path i.on{background:#f3c94a;border-color:var(--ink);color:var(--ink)}
 .path i.on::before{content:"★";font-size:.9rem}
 .path i.on span{display:none}
-.ctl{display:grid;grid-template-columns:3.2rem 1fr;gap:.5rem}
+.ctl{display:grid;grid-template-columns:3.2rem 1fr 3.2rem;gap:.5rem;align-items:center}
+.reach{display:flex;align-items:center;justify-content:center;gap:.4rem;font-weight:900;font-size:1rem}
+.reach input{width:4.6rem;text-align:center;font:900 1.4rem var(--font-num);border:3px solid var(--ink);border-radius:.8rem;padding:.25rem}
+.prog{position:relative;height:1.6rem;margin:.9rem 0 .8rem;border:3px solid var(--ink);border-radius:99px;background:var(--ivory);overflow:hidden}
+.prog span{position:absolute;inset:0 0 0 auto;background:repeating-linear-gradient(-45deg,#f3c94a 0 .7rem,#f6d76f .7rem 1.4rem);transition:width .5s var(--ease-spring)}
+.prog em{position:relative;display:block;text-align:center;font:900 .95rem var(--font-num);line-height:1.1rem;font-style:normal}
 .ctl button{border:3px solid var(--ink);border-radius:1rem;font-weight:900;font-size:1.3rem;padding:.55rem;box-shadow:0 .25rem 0 var(--ink);transition:transform .1s}
 .ctl button:active{transform:translateY(.25rem);box-shadow:none}
 .ctl .plus{background:var(--teal);color:#fff}
@@ -72,7 +77,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:
 <div class="app">
   <header class="top">
     <img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل">
-    <div class="title"><h1>يوم <em>الهمّة</em> 🚀</h1><p>حفظ المنظومة البيضاء · كل بيت = 10 نقاط</p></div>
+    <div class="title"><h1>يوم <em>الهمّة</em> 🚀</h1><p>حفظ المنظومة البيضاء (89 بيتاً) · كل بيت = 10 نقاط</p></div>
     <img class="end" src="assets/logos/rasikh.svg" alt="شركة راسخ">
   </header>
   <div class="bar">
@@ -102,10 +107,12 @@ function lists(){
   try{ const w=JSON.parse(localStorage.getItem(WHEEL)); if(w&&w.lists&&w.lists.length) return w.lists.map(l=>({name:l.name,names:M.parseNames(l.names)})); }catch(e){}
   return DEF.map(([name,n])=>({name,names:M.parseNames(n)}));
 }
-let S={ verses:20, done:{}, filter:"all" };
+let S={ verses:89, done:{}, filter:"all" };
 try{ Object.assign(S, JSON.parse(localStorage.getItem(KEY))||{}); }catch(e){}
+if(!S.v2){ S.verses=89; S.v2=1; }
+const ONLY=["المجموعة 3","المجموعة 5"];
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
-const kids=()=>{ const out=[]; lists().forEach((l,gi)=>l.names.forEach(n=>out.push({ key:l.name+"|"+n, name:n, group:l.name, c:COLORS[gi%COLORS.length] }))); return out; };
+const kids=()=>{ const out=[]; let L=lists(); const f=L.filter(l=>ONLY.includes(l.name.trim())); if(f.length) L=f; L.forEach((l,gi)=>l.names.forEach(n=>out.push({ key:l.name+"|"+n, name:n, group:l.name, c:COLORS[gi%COLORS.length] }))); return out; };
 const v=(k)=>Math.min(S.verses,S.done[k]||0);
 
 function render(){
@@ -120,8 +127,8 @@ function render(){
   $("#grid").innerHTML=shown.map(k=>{ const d=v(k.key);
     return '<article class="kid" data-k="'+esc(k.key)+'" style="--c:'+k.c+'">'+(d>=S.verses?'<span class="done-badge">👑 أتمّ المنظومة</span>':'')+
       '<div class="row"><div class="av">'+esc(k.name.charAt(0))+'</div><div><div class="nm">'+esc(k.name)+'</div><div class="gp">'+esc(k.group)+' · '+d+' / '+S.verses+' بيت</div></div><div class="pts"><b>'+d*PTS+'</b><small>نقطة</small></div></div>'+
-      '<div class="path" aria-label="الأبيات المحفوظة">'+Array.from({length:S.verses},(_,i)=>'<i class="'+(i<d?"on":"")+'"><span>'+(i+1)+'</span></i>').join("")+'</div>'+
-      '<div class="ctl"><button class="minus" data-a="-" aria-label="إنقاص بيت">−</button><button class="plus" data-a="+">+ بيت محفوظ</button></div></article>'; }).join("");
+      '<div class="prog"><span style="width:'+(d/S.verses*100)+'%"></span><em>'+Math.round(d/S.verses*100)+'%</em></div>'+
+      '<div class="ctl"><button class="minus" data-a="-" aria-label="إنقاص بيت">−</button><label class="reach">وصل <input type="number" min="0" max="'+S.verses+'" value="'+d+'" data-in inputmode="numeric"></label><button class="plus" data-a="+" aria-label="زيادة بيت">+</button></div></article>'; }).join("");
 }
 $("#chips").onclick=(e)=>{ const b=e.target.closest("[data-f]"); if(b){ S.filter=b.dataset.f; save(); render(); } };
 $("#grid").onclick=(e)=>{
@@ -133,6 +140,7 @@ $("#grid").onclick=(e)=>{
 };
 function pop(el,t){ const r=el.getBoundingClientRect(), p=document.createElement("div"); p.className="pop"; p.textContent=t; p.style.left=(r.left+r.width/2-30)+"px"; p.style.top=(r.top-10)+"px"; document.body.appendChild(p);
   p.animate([{transform:"translateY(0) scale(.6)",opacity:0},{transform:"translateY(-30px) scale(1.2)",opacity:1,offset:.3},{transform:"translateY(-90px) scale(1)",opacity:0}],{duration:1100,easing:"ease-out"}).onfinish=()=>p.remove(); }
+$("#grid").addEventListener("change",(e)=>{ const i=e.target.closest("[data-in]"); if(!i) return; const k=i.closest(".kid").dataset.k, old=v(k), n=Math.max(0,Math.min(S.verses,parseInt(i.value,10)||0)); S.done[k]=n; save(); if(n>old){ pop(i,"+"+(n-old)*PTS); if(n>=S.verses) F.confetti({spread:"sides",count:160}); else F.confetti({count:50}); } render(); });
 $("#setBtn").onclick=async()=>{
   const r=await F.dialog({title:"إعدادات يوم الهمّة",sub:"الطلاب يُؤخذون من قوائم «عجلة الحظ» (عدّلها من هناك).",ok:"حفظ",
     html:'<label class="label" for="nv">عدد أبيات المنظومة البيضاء</label><input class="input" id="nv" name="verses" type="number" min="1" max="300" value="'+S.verses+'"><div style="height:12px"></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="reset"> تصفير كل النقاط</label>'});
