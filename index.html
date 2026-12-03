@@ -117,6 +117,7 @@ if(!MFX.reduced()) document.querySelectorAll(".fc").forEach((el,i)=>el.animate([
   document.getElementById("screens").innerHTML=
     card("screens.html#groups","#1c9c8e","التنافس بين المجموعات","ساحة المجموعات الخمس","شاشة كاملة للسباق بين الفصول",true)+
     card("wheel.html","#8a63c9","فرصة متساوية لكل طالب","عجلة الحظ","سحب عادل بلا تكرار حتى يفوز الجميع",true)+
+    card("hima.html","#e08a3c","حفظ المنظومة البيضاء","يوم الهمّة 🚀","كل بيت محفوظ = 10 نقاط",true)+
     card("screens.html","#ec6a4e","الشاشة العامة","نجوم اليوم","أعلى الطلاب وترتيب المجموعات",true)+
     M.db.groups.map(g=>card("screens.html#class-"+g.id.replace(/_/g,"-"),g.color,"شاشة الفصل · "+(g.stage||""),"مجموعة "+g.name,M.activeStudents().filter(s=>s.groupId===g.id).length+" طلاب")).join("");
 })();
