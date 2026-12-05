@@ -60,43 +60,47 @@
     if (SCREEN && document.fullscreenEnabled) h += '<button type="button" data-full>' + I.full + "ملء الشاشة</button>";
     return h;
   }
+  var INK = "#171717", Y = "#ffd24a";
   var css =
     ".md-dock-btn{all:unset;box-sizing:border-box;position:fixed;z-index:2147483000;inset-block-end:16px;inset-inline-start:16px;display:inline-flex;align-items:center;gap:8px;" +
-      "font:800 15px 'Thmanyah Sans','Baloo Bhaijaan 2','IBM Plex Sans Arabic',system-ui,sans-serif;color:#171717;background:#ffd24a;border:2.5px solid #171717;border-radius:99px;" +
-      "padding:8px 16px 8px 14px;box-shadow:0 4px 0 #171717;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .3s}" +
+      "font:800 15px 'Baloo Bhaijaan 2','Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif;color:" + INK + ";background:" + Y + ";border:2.5px solid " + INK + ";border-radius:99px;" +
+      "padding:8px 16px 8px 14px;box-shadow:0 4px 0 " + INK + ";cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .3s}" +
     ".md-dock-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}" +
-    ".md-dock-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #171717}" +
-    ".md-dock-btn.top{inset-block-end:auto;inset-block-start:18px;padding:0;width:52px;height:52px;justify-content:center;background:#fff;border:1px solid #d9ccb7;box-shadow:0 6px 16px -10px rgba(15,40,36,.45);border-radius:14px}" +
-    ".md-dock-btn.top span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.md-dock-btn.top svg{width:24px;height:24px;stroke-width:2}.md-dock-btn.top:active{transform:translateY(1px);box-shadow:none}" +
-    ".md-dock-veil{position:fixed;inset:0;z-index:2147483001;background:rgba(12,28,25,.4);opacity:0;transition:opacity .25s}" +
-    ".md-dock{position:fixed;z-index:2147483002;inset-block:0;inset-inline-start:0;width:min(372px,90vw);display:flex;flex-direction:column;background:#fbf8f2;color:#171717;" +
-      "border-inline-end:1px solid #e3d8c6;box-shadow:0 0 60px -20px rgba(12,28,25,.5);transform:translateX(104%);transition:transform .3s cubic-bezier(.2,.8,.2,1);" +
+    ".md-dock-btn:active{transform:translateY(3px);box-shadow:0 1px 0 " + INK + "}" +
+    ".md-dock-btn.top{inset-block-end:auto;inset-block-start:18px;padding:0;width:52px;height:52px;justify-content:center;background:#fff;border:3px solid " + INK + ";box-shadow:0 4px 0 " + INK + ";border-radius:16px}" +
+    ".md-dock-btn.top span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.md-dock-btn.top svg{width:24px;height:24px;stroke-width:2.4}.md-dock-btn.top:hover{background:" + Y + "}.md-dock-btn.top:active{transform:translateY(3px);box-shadow:0 1px 0 " + INK + "}" +
+    ".md-dock-veil{position:fixed;inset:0;z-index:2147483001;background:rgba(23,23,23,.45);opacity:0;transition:opacity .25s}" +
+    ".md-dock{position:fixed;z-index:2147483002;inset-block:0;inset-inline-start:0;width:min(372px,90vw);display:flex;flex-direction:column;background:#fdf7f0;color:" + INK + ";" +
+      "border-inline-end:3px solid " + INK + ";transform:translateX(104%);transition:transform .32s cubic-bezier(.3,1.25,.5,1);" +
       "direction:rtl;text-align:start;font:500 15px/1.5 'Thmanyah Sans','IBM Plex Sans Arabic',system-ui,sans-serif}" +
     ".md-dock.on{transform:none}.md-dock-veil.on{opacity:1}.md-dock[hidden],.md-dock-veil[hidden]{display:none}" +
-    ".md-dock header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #ebe2d4}" +
+    ".md-dock header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:2px dashed #e3d3c2}" +
     ".md-dock .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;border-radius:10px}" +
-    ".md-dock .brand img{height:36px;width:auto;display:block}.md-dock .brand b{display:block;font-size:16px;font-weight:800;line-height:1.25}.md-dock .brand small{display:block;font-size:12.5px;color:#6f6a63}" +
-    ".md-dock-x{all:unset;box-sizing:border-box;width:38px;height:38px;border-radius:10px;border:1px solid #e3d8c6;background:#fff;display:grid;place-items:center;cursor:pointer;flex:none}" +
-    ".md-dock-x svg{width:18px;height:18px;fill:none;stroke:#171717;stroke-width:2;stroke-linecap:round}" +
-    ".md-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 10px 14px}" +
-    ".md-body h3{margin:16px 10px 6px;font-size:12.5px;font-weight:700;color:#6f6a63}" +
-    ".md-dock .mi{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:11px;color:#171717;text-decoration:none;min-height:44px;box-sizing:border-box}" +
-    ".md-dock .mi:hover{background:#f1ebe0}" +
-    ".md-dock .mi svg{width:21px;height:21px;flex:none;fill:none;stroke:#0f5c54;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}" +
-    ".md-dock .mi b{display:block;font-size:15.5px;font-weight:700;line-height:1.3}.md-dock .mi small{display:block;font-size:12.5px;color:#6f6a63;line-height:1.35}" +
-    ".md-dock .mi[aria-current]{background:#0f5c54;color:#fff}.md-dock .mi[aria-current] svg{stroke:#fff}.md-dock .mi[aria-current] small{color:#cfe6e1}" +
-    ".md-dock .mi.mine{margin-top:10px;background:#e4f1ee;border:1px solid #c5e0da}.md-dock .mi.mine[aria-current]{background:#0f5c54;border-color:#0f5c54}" +
-    ".md-dock .mi.soon b{color:#6f6a63}.md-dock .mi.soon svg{stroke:#9b948a}.md-dock .mi.soon[aria-current] b{color:#fff}.md-dock .mi.soon[aria-current] svg{stroke:#fff}" +
-    ".md-dock .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 8px 2px}" +
-    ".md-dock .chips a{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #e3d8c6;border-radius:9px;background:#fff;color:#171717;text-decoration:none;font-size:13.5px;font-weight:600;line-height:1.3}" +
-    ".md-dock .chips a i{width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}" +
-    ".md-dock .chips a:hover{border-color:#cbbda6}.md-dock .chips a[aria-current]{border-color:#0f5c54;box-shadow:inset 0 0 0 1px #0f5c54}" +
-    ".md-foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #ebe2d4}" +
-    ".md-foot .who{flex:1;min-width:120px;line-height:1.3}.md-foot .who small{display:block;font-size:12px;color:#6f6a63}.md-foot .who b{font-size:14.5px;font-weight:800}" +
-    ".md-foot button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border:1px solid #d9ccb7;border-radius:10px;background:#fff;font-size:14px;font-weight:700;color:#171717;cursor:pointer}" +
-    ".md-foot button svg{width:18px;height:18px;fill:none;stroke:#0f5c54;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
-    ".md-foot button[data-out] svg{stroke:#c2452b}" +
-    ".md-dock-btn:focus-visible,.md-dock a:focus-visible,.md-dock button:focus-visible{outline:3px solid #b89b5a;outline-offset:2px}" +
+    ".md-dock .brand img{height:36px;width:auto;display:block}.md-dock .brand b{display:block;font:800 18px/1.2 'Baloo Bhaijaan 2','Thmanyah Sans',sans-serif}.md-dock .brand small{display:block;font-size:12.5px;color:#6b6560}" +
+    ".md-dock-x{all:unset;box-sizing:border-box;width:40px;height:40px;border-radius:50%;border:3px solid " + INK + ";background:#fff;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 3px 0 " + INK + "}" +
+    ".md-dock-x:active{transform:translateY(3px);box-shadow:none}.md-dock-x svg{width:17px;height:17px;fill:none;stroke:" + INK + ";stroke-width:2.6;stroke-linecap:round}" +
+    ".md-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 12px 16px}" +
+    ".md-body h3{margin:16px 8px 6px;font:800 14px 'Baloo Bhaijaan 2','Thmanyah Sans',sans-serif;color:#6b6560}" +
+    ".md-dock .mi{display:flex;align-items:center;gap:12px;padding:8px 10px;margin-bottom:4px;border:2.5px solid transparent;border-radius:16px;color:" + INK + ";text-decoration:none;min-height:46px;box-sizing:border-box}" +
+    ".md-dock .mi:hover{background:#fff3c4}" +
+    ".md-dock .mi svg{width:21px;height:21px;flex:none;fill:none;stroke:" + INK + ";stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    ".md-dock .mi b{display:block;font:800 16px/1.3 'Baloo Bhaijaan 2','Thmanyah Sans',sans-serif}.md-dock .mi small{display:block;font-size:12.5px;color:#6b6560;line-height:1.35}" +
+    ".md-dock .mi[aria-current]{background:" + Y + ";border-color:" + INK + ";box-shadow:0 3px 0 " + INK + "}.md-dock .mi[aria-current] small{color:#404040}" +
+    ".md-dock .mi.mine{margin-top:10px;background:#178276;color:#fff;border-color:" + INK + ";box-shadow:0 3px 0 " + INK + "}.md-dock .mi.mine svg{stroke:#fff}.md-dock .mi.mine small{color:#e0f3f0}" +
+    ".md-dock .mi.mine:hover{background:#136c62}.md-dock .mi.mine[aria-current]{background:#178276}" +
+    ".md-dock .mi.soon{border:2.5px dashed #e3d3c2}.md-dock .mi.soon b{color:#6b6560}.md-dock .mi.soon svg{stroke:#9b948a}" +
+    ".md-dock .mi.soon[aria-current]{border-style:solid;border-color:" + INK + "}.md-dock .mi.soon[aria-current] b{color:" + INK + "}.md-dock .mi.soon[aria-current] svg{stroke:" + INK + "}" +
+    ".md-dock .chips{display:flex;flex-wrap:wrap;gap:7px;margin:4px 6px 6px}" +
+    ".md-dock .chips a{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border:2px solid " + INK + ";border-radius:99px;background:#fff;color:" + INK + ";text-decoration:none;font-size:13.5px;font-weight:700;line-height:1.3;box-shadow:0 2px 0 " + INK + "}" +
+    ".md-dock .chips a i{width:10px;height:10px;border-radius:50%;background:var(--c);border:1.5px solid " + INK + ";flex:none}" +
+    ".md-dock .chips a:hover,.md-dock .chips a[aria-current]{background:" + Y + "}" +
+    ".md-foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:2px dashed #e3d3c2}" +
+    ".md-foot .who{flex:1;min-width:120px;line-height:1.3}.md-foot .who small{display:block;font-size:12px;color:#6b6560}.md-foot .who b{font:800 15px 'Baloo Bhaijaan 2','Thmanyah Sans',sans-serif}" +
+    ".md-foot button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border:2.5px solid " + INK + ";border-radius:99px;background:#fff;font:800 14.5px 'Baloo Bhaijaan 2','Thmanyah Sans',sans-serif;color:" + INK + ";cursor:pointer;box-shadow:0 3px 0 " + INK + "}" +
+    ".md-foot button:hover{background:#fff3c4}.md-foot button:active{transform:translateY(3px);box-shadow:none}" +
+    ".md-foot button svg{width:18px;height:18px;fill:none;stroke:" + INK + ";stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}" +
+    ".md-foot button[data-in]{background:" + Y + "}.md-foot button[data-out] svg{stroke:#c2452b}" +
+    ".md-dock-btn:focus-visible,.md-dock a:focus-visible,.md-dock button:focus-visible{outline:3px solid #2aa4ff;outline-offset:2px}" +
     "@media (prefers-reduced-motion:reduce){.md-dock,.md-dock-veil{transition:none}}" +
     "@media print{.md-dock-btn{display:none}}" +
     "body.md-dock-hide .md-dock-btn{display:none}" +
