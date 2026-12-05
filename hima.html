@@ -83,7 +83,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:
   <div class="bar">
     <div class="chips" id="chips"></div>
     <div class="tools"><span class="total">مجموع الأبيات: <b id="sumV">0</b> · النقاط: <b id="sumP">0</b></span>
-      <button class="btn btn-ghost btn-sm" id="fsBtn" type="button">⛶ ملء الشاشة</button><button class="btn btn-ghost btn-sm" id="setBtn" type="button">الإعدادات</button></div>
+      <a class="btn btn-ghost btn-sm" href="lamps.html">💡 سباق المصابيح</a><button class="btn btn-ghost btn-sm" id="fsBtn" type="button">⛶ ملء الشاشة</button><button class="btn btn-ghost btn-sm" id="setBtn" type="button">الإعدادات</button></div>
   </div>
   <section class="podium" id="podium" aria-label="الأوائل"></section>
   <section class="grid" id="grid"></section>
@@ -103,7 +103,10 @@ const DEF=[["المجموعة 1","وليد الصافي\nابراهيم منيا
  ["المجموعة 3","أنس الفوزان\nأنس العولقي\nأوس الفارسي\nابراهيم الحارثي\nعبدالرحمن نشوان\nعبدالرحمن باقارش\nحماد الفارسي\nراشد السلمي"],
  ["المجموعة 4","ايهم\nعبد الحميد\nعبد الله\nالوليد\nعمر\nتميم\nحمزة\nيزن\nسمير\nامير"],
  ["المجموعة 5","احمد نشوان ربيع\nاسامة اياد باحسن\nامجد سلمان مطر السلمي\nحمزة منصور عياش\nخالد ماجد ال حامد\nسليمان خالد الفارسي\nصهيب اسماعيل ايمن اقبال\nعزام سعيد الزهراني\nعمار احمد رفيع\nمحمد ابوبكر الجلاد\nيحيى منياوي\nعبدالله محمد المري"]];
-function lists(){
+const TEAMS=[["مجموعة الفرسان","عبدالرحمن نشوان\nأنس العولقي\nإبراهيم الحارثي\nأنس الفوزان\nاوس الفارسي\nحماد الفارسي\nراشد السلمي\nعبدالرحمن باقارش\nعزام الزهراني\nاحمد نشوان\nحمزة منصور عياش"],
+ ["مجموعة الأبطال","يحيى منياوي\nمحمد الجلاد\nعمار رفيع\nصهيب اسماعيل\nعبد الله المري\nأسامة باحسن\nأمجد السلمي\nسليمان الفارسي\nخالد عسيري"]];
+function lists(){ return TEAMS.map(([name,n])=>({name,names:M.parseNames(n)})); }
+function oldLists(){
   try{ const w=JSON.parse(localStorage.getItem(WHEEL)); if(w&&w.lists&&w.lists.length) return w.lists.map(l=>({name:l.name,names:M.parseNames(l.names)})); }catch(e){}
   return DEF.map(([name,n])=>({name,names:M.parseNames(n)}));
 }
@@ -112,7 +115,7 @@ try{ Object.assign(S, JSON.parse(localStorage.getItem(KEY))||{}); }catch(e){}
 if(!S.v2){ S.verses=89; S.v2=1; }
 const ONLY=["المجموعة 3","المجموعة 5"];
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
-const kids=()=>{ const out=[]; let L=lists(); const f=L.filter(l=>ONLY.includes(l.name.trim())); if(f.length) L=f; L.forEach((l,gi)=>l.names.forEach(n=>out.push({ key:l.name+"|"+n, name:n, group:l.name, c:COLORS[gi%COLORS.length] }))); return out; };
+const kids=()=>{ const out=[]; let L=lists(); L.forEach((l,gi)=>l.names.forEach(n=>out.push({ key:l.name+"|"+n, name:n, group:l.name, c:COLORS[gi%COLORS.length] }))); return out; };
 const v=(k)=>Math.min(S.verses,S.done[k]||0);
 
 function render(){
@@ -144,7 +147,7 @@ $("#grid").addEventListener("change",(e)=>{ const i=e.target.closest("[data-in]"
 $("#fsBtn").onclick=()=>{ const d=document; if(d.fullscreenElement) d.exitFullscreen(); else (d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement); };
 document.addEventListener("fullscreenchange",()=>{ $("#fsBtn").textContent=document.fullscreenElement?"✕ خروج من ملء الشاشة":"⛶ ملء الشاشة"; });
 $("#setBtn").onclick=async()=>{
-  const r=await F.dialog({title:"إعدادات يوم الهمّة",sub:"الطلاب يُؤخذون من قوائم «عجلة الحظ» (عدّلها من هناك).",ok:"حفظ",
+  const r=await F.dialog({title:"إعدادات يوم الهمّة",sub:"مجموعتا الفرسان والأبطال.",ok:"حفظ",
     html:'<label class="label" for="nv">عدد أبيات المنظومة البيضاء</label><input class="input" id="nv" name="verses" type="number" min="1" max="300" value="'+S.verses+'"><div style="height:12px"></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="reset"> تصفير كل النقاط</label>'});
   if(!r) return; S.verses=Math.max(1,Math.min(300,parseInt(r.verses,10)||S.verses)); if(r.reset) S.done={}; save(); render();
 };
