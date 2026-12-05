@@ -249,8 +249,20 @@ body.idle{cursor:none}
   #cl{grid-template-rows:none!important;grid-auto-rows:6.4rem}
   #cl .st,.st{grid-template-columns:3.2rem minmax(0,1fr) auto auto;gap:.8rem;padding:0 1rem}
   .st .nm{font-size:1.9rem}.st .pt .roll{font-size:2.6rem}
-  .st .rec{font-size:1.25rem;padding:.7rem 1rem;min-height:44px}
+  .st .rec{font-size:1.2rem;padding:.6rem .9rem;min-height:44px}
+  #cl{grid-auto-rows:minmax(6.6rem,auto)}
+  .st .nm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15;font-size:1.75rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .st .pt small{display:none}.st{padding-block:.6rem!important}
   .class-grid{height:auto}.panel{padding:1rem}
+  /* ساحة المجموعات على الجوال: صف أفقي لكل مجموعة بدل الأعمدة الطويلة */
+  .race{display:flex;flex-direction:column;align-items:stretch;gap:1.2rem;height:auto}
+  .race .lane{height:auto;grid-template-columns:4.4rem minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:.8rem 1.2rem;text-align:start;background:#fff;border:1px solid var(--line);border-radius:1.8rem;padding:1.2rem 1.4rem}
+  .lane .md{width:4.2rem;height:4.2rem;font-size:2rem}
+  .lane .who b{min-height:0;font-size:1.9rem}
+  .lane .col{grid-column:1/-1;width:100%;height:4.6rem;border-radius:1.4rem;align-items:stretch;justify-content:flex-start;direction:rtl}
+  .lane .fill{height:100%!important;width:var(--p,16%);min-width:9rem;min-height:0;flex-direction:row;justify-content:center;align-items:center;gap:.5rem;padding:0 1.2rem;border-radius:1.4rem;transition:width 1.4s var(--ease-out)}
+  .lane .fill .roll{font-size:2.6rem}
+  .race-wait{position:static;margin-top:1.2rem}.race-wait>div{flex-wrap:wrap;justify-content:center;border-radius:1.6rem;text-align:center}
 }
 /* شريط يوم الهمّة — يظهر عند تفعيله من صفحة يوم الهمّة */
 .hima{display:grid;grid-template-columns:auto 1fr;align-items:stretch;background:#ffd24a;border:3px solid var(--ink);border-radius:1.4rem;box-shadow:0 .35rem 0 var(--ink);overflow:hidden;font-family:"Baloo Bhaijaan 2",var(--font-display),sans-serif}
@@ -416,7 +428,7 @@ function viewGroups(){
   keyed($("#race"),gs,()=>{ const el=document.createElement("div"); el.className="lane"; el.innerHTML='<span class="md"></span><div class="who"><small></small><b></b></div><div class="col"><div class="fill"><span class="roll"></span><small>نقطة</small></div></div>'; return el; },
     (el,g)=>{ el.style.setProperty("--c",g.color); el.className="lane"+(g.points>0&&g.rank<=3?" r"+g.rank:"");
       el.querySelector(".md").textContent=g.points>0?g.rank:"–"; el.querySelector(".who small").textContent=g.stage; el.querySelector(".who b").textContent=g.name;
-      el.querySelector(".fill").style.height=Math.max(16,g.points/top*100)+"%"; F.roll(el.querySelector(".roll"),g.points); });
+      const pc=Math.max(16,g.points/top*100)+"%"; el.querySelector(".fill").style.height=pc; el.style.setProperty("--p",pc); F.roll(el.querySelector(".roll"),g.points); });
 }
 
 function render(){ head(); ({main:viewMain,class:viewClass,groups:viewGroups})[SCREEN](); nav(); }
@@ -482,7 +494,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest("[data-full]"); 
   b.classList.add("on"); });
 document.addEventListener("change",e=>{ const i=e.target; if(i.name&&i.name.indexOf("c_")===0){ i.closest(".qo").querySelectorAll("label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked)); }});
 $("#switch").addEventListener("click",e=>{ const a=e.target.closest("a"); if(a&&a.dataset.h===""){ e.preventDefault(); history.replaceState(null,"",location.pathname); location.reload(); } if(e.target.id==="fs"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); } });
-let idleT; const wake=()=>{ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add("idle"),4000); };
+let idleT; const wake=()=>{ document.body.classList.remove("idle"); clearTimeout(idleT); if(!matchMedia("(max-width:900px),(hover:none)").matches) idleT=setTimeout(()=>document.body.classList.add("idle"),4000); };
 const mb=$("#menuBtn"),sw=$("#switch"),vl=$("#veil");
 function menu(o){ sw.classList.toggle("open",o); vl.classList.toggle("on",o); mb.setAttribute("aria-expanded",o); if(o){ const f=sw.querySelector("a.on")||sw.querySelector("a"); f&&f.focus(); } }
 mb.onclick=()=>menu(mb.getAttribute("aria-expanded")!=="true"); vl.onclick=()=>menu(false);
