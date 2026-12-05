@@ -160,6 +160,21 @@ img{image-rendering:auto}
 .veil.on{opacity:1;pointer-events:auto}
 body.idle .menu-btn:not([aria-expanded=true]){opacity:0;pointer-events:none}
 .md-dock-btn{display:none!important}
+#cl .st{grid-template-columns:4.2rem minmax(0,1fr) 10.5rem auto}
+.st .rec{flex:none;font:inherit;font-size:1rem;font-weight:800;padding:.45rem .9rem;border-radius:99px;border:2.5px solid var(--ink);background:var(--coral);color:#fff;box-shadow:0 .2rem 0 var(--ink);cursor:pointer;transition:opacity .3s}
+.st .rec:active{transform:translateY(.2rem);box-shadow:none}
+body.idle .st .rec{opacity:0;pointer-events:none}
+.qs{display:grid;gap:10px;max-height:60vh;overflow:auto}
+.qc{border:2px solid var(--ink);border-radius:16px;padding:8px 10px 10px;margin:0}
+.qc.done{background:var(--teal-50)}
+.qc legend{font-weight:800;padding:0 6px}.qc legend small{font-weight:700;color:var(--muted)}
+.qo{display:flex;flex-wrap:wrap;gap:6px}
+.qo label{display:flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;cursor:pointer;background:#fff;font-size:14px}
+.qo label b{font-family:var(--font-num)}
+.qo input{position:absolute;opacity:0;pointer-events:none}
+.qo label.on,.qo label:has(input:checked){background:var(--teal-700);color:#fff}
+.qo label.del.on,.qo label.del:has(input:checked){background:var(--coral);color:#fff}
+.qo label:focus-within{outline:3px solid #2aa4ff;outline-offset:2px}
 /* ألوان الموقع: عاجي + حبر + فيروزي */
 .switch{background:var(--ivory);color:var(--ink);border:3px solid var(--ink);border-inline-end:0;box-shadow:-.5rem 0 0 #0001}
 .switch .lbl{color:var(--teal-700)}
@@ -314,11 +329,11 @@ function keyed(box, items, make, update){
 const prevRank={};
 function studentRow(withGroup){
   return { make(){ const el=document.createElement("div"); el.className="st";
-      el.innerHTML='<span class="rk"></span><div style="min-width:0"><div class="nm"></div><div class="sub">'+(withGroup?'<span class="gp"></span>':'')+'<span class="bar"><em></em></span></div></div><div class="pt"><span class="roll"></span><small>/'+MAX()+'</small></div>'; return el; },
+      el.innerHTML='<span class="rk"></span><div style="min-width:0"><div class="nm"></div><div class="sub">'+(withGroup?'<span class="gp"></span>':'')+'<span class="bar"><em></em></span></div></div><div class="pt"><span class="roll"></span><small>/'+MAX()+'</small></div>'+(SCREEN==="class"?'<button class="rec" type="button">✍️ سجّل</button>':''); return el; },
     update(el,r){ const g=M.group(r.groupId); el.style.setProperty("--c",g.color);
       el.className="st"+(r.points>0&&r.rank<=3?" r"+r.rank:"");
       el.querySelector(".rk").textContent=r.points>0?r.rank:"–";
-      el.querySelector(".nm").textContent=r.name;
+      el.querySelector(".nm").textContent=r.name; el.dataset.sid=r.id; const rb=el.querySelector(".rec"); if(rb) rb.setAttribute("aria-label","تسجيل نقاط "+r.name);
       const gp=el.querySelector(".gp"); if(gp) gp.textContent=g.name;
       el.querySelector(".bar em").style.width=Math.min(100,r.points/MAX()*100)+"%";
       F.roll(el.querySelector(".roll"),r.points);
@@ -388,6 +403,29 @@ function nav(){
   $("#switch").innerHTML='<div class="grp"><a class="rec" href="control.html" target="_blank" rel="noopener">✍️ تسجيل النقاط</a><span class="lbl">الشاشة</span>'+L("#","العامة",cur===""," data-h=\"\"")+L("#groups","المجموعات",cur==="groups")+'<span class="sep" aria-hidden="true"></span><span class="lbl">الحلقات</span>'+
     M.db.groups.map(g=>L("#"+hashOf(g),g.name,cur===hashOf(g))).join("")+'<span class="sep" aria-hidden="true"></span><span class="lbl">الأقسام</span>'+L("index.html","الرئيسية")+L("hima.html","يوم الهمّة")+L("arena/index.html","الألعاب")+L("wheel.html","عجلة الحظ")+'</div><button id="fs" type="button">⛶ ملء الشاشة</button>';
 }
+/* ---------- تسجيل النقاط من شاشة الحلقة: زر بجانب كل طالب ---------- */
+$("#view").addEventListener("click",e=>{ const b=e.target.closest(".rec"); if(b) recordFor(b.closest(".st").dataset.sid); });
+async function recordFor(sid){
+  const C=window.MaydanCloud, s=M.student(sid); if(!s) return;
+  if(C&&C.enabled){ const t=await C.requireTeacher({sub:"اختر اسمك لتسجيل نقاط طلاب حلقتك."}); if(!t) return; }
+  const esc=(x)=>String(x).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const html='<div class="qs">'+M.db.criteria.map(c=>{ const en=M.dayEntry(sid,c.id);
+    return '<fieldset class="qc'+(en?' done':'')+'"><legend>'+esc(c.label)+(en?' <small>مسجّل: '+en.points+'</small>':' <small>حتى '+M.maxOf(c)+'</small>')+'</legend><div class="qo">'+
+      c.options.map(o=>'<label class="'+(o.tone||'mid')+'"><input type="radio" name="c_'+c.id+'" value="'+o.id+'"'+(en&&en.optionId===o.id?' checked':'')+'><b>'+o.points+'</b><span>'+esc(o.label)+'</span></label>').join("")+
+      (en?'<label class="del"><input type="radio" name="c_'+c.id+'" value="__del"><b>✕</b><span>حذف</span></label>':'')+'</div></fieldset>'; }).join("")+'</div>';
+  const v=await F.dialog({ title:"تسجيل نقاط "+s.name, sub:"اختر المستوى في كل مجال. المسجّل مسبقاً يمكنك تغييره أو حذفه.", ok:"حفظ", html });
+  if(!v) return;
+  const add=[]; let ch=0;
+  try{
+    M.db.criteria.forEach(c=>{ const val=v["c_"+c.id], en=M.dayEntry(sid,c.id); if(!val) return;
+      if(!en) add.push({criterionId:c.id, optionId:val});
+      else if(val==="__del"){ M.voidEntry(en.id,"حذف من شاشة الحلقة"); ch++; }
+      else if(val!==en.optionId){ M.amend(en.id,val,"تعديل من شاشة الحلقة"); ch++; } });
+    if(add.length) M.score(sid,add,{ educator:(C&&C.teacher&&C.teacher.name)||M.db.settings.currentEducator });
+    if(add.length||ch) F.toast("تم الحفظ", s.name+(add.length?" · سُجّل "+add.length+" مجال":"")+(ch?" · عُدّل "+ch:""));
+  }catch(err){ F.toast("تعذر الحفظ", err.message, "err"); }
+}
+document.addEventListener("change",e=>{ const i=e.target; if(i.name&&i.name.indexOf("c_")===0){ i.closest(".qo").querySelectorAll("label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked)); }});
 $("#switch").addEventListener("click",e=>{ const a=e.target.closest("a"); if(a&&a.dataset.h===""){ e.preventDefault(); history.replaceState(null,"",location.pathname); location.reload(); } if(e.target.id==="fs"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); } });
 let idleT; const wake=()=>{ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add("idle"),4000); };
 const mb=$("#menuBtn"),sw=$("#switch"),vl=$("#veil");

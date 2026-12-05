@@ -166,6 +166,8 @@ body{background:var(--ivory);min-height:100vh}
 .masthead select{color:var(--ink)}
 .progress-top{background:var(--line)}
 @media (max-width:820px){ .mbar{display:flex} }
+.rsn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.rsn-chips .chip{cursor:pointer}.rsn-chips .chip.on{background:var(--teal-700);color:#fff}
+.lockrow .del{color:var(--coral-ink)}
 </style>
 </head>
 <body data-step="1">
@@ -278,7 +280,7 @@ function evalArea(animate){
       const e=M.dayEntry(s.id,c.id);
       if(e){ const o=M.option(c.id,e.optionId);
         return '<div class="cr locked" data-c="'+c.id+'"><div class="h"><span class="ic">'+F.icon(c.icon)+'</span><b>'+c.label+'<small>سُجّل '+M.fmt.time(e.at)+' · '+e.educator+(e.revisions.length?' · معدّل':'')+'</small></b><span class="mx">'+M.maxOf(c)+'</span></div>'+
-          '<div class="lockrow"><span>'+F.icon("lock")+(o?o.label:"")+'</span><em>'+e.points+'</em><button class="btn btn-ghost btn-sm" data-amend="'+e.id+'">'+F.icon("edit")+'تعديل</button></div></div>'; }
+          '<div class="lockrow"><span>'+F.icon("lock")+(o?o.label:"")+'</span><em>'+e.points+'</em><button class="btn btn-ghost btn-sm" data-amend="'+e.id+'">'+F.icon("edit")+'تعديل</button><button class="btn btn-ghost btn-sm del" data-void="'+e.id+'" aria-label="حذف تسجيل '+c.short+'">'+F.icon("trash")+'حذف</button></div></div>'; }
       const pick=st.picks[c.id];
       return '<div class="cr '+(pick?'picked':'')+'" data-c="'+c.id+'"><div class="h"><span class="ic">'+F.icon(c.icon)+'</span><b>'+c.label+'<small>'+c.options.length+' مستويات</small></b><span class="mx">حتى '+M.maxOf(c)+'</span></div>'+
         '<div class="opts" role="radiogroup" aria-label="'+c.label+'">'+c.options.map(o=>'<button class="op '+(o.tone||'mid')+(pick===o.id?' on':'')+'" role="radio" aria-checked="'+(pick===o.id)+'" data-c="'+c.id+'" data-o="'+o.id+'"><span class="ck">'+F.icon("check")+'</span><b>'+o.points+'</b><span>'+o.label+'</span></button>').join("")+'</div></div>';
@@ -295,12 +297,28 @@ $("#evalArea").addEventListener("click",async e=>{
     return; }
   const am=e.target.closest("[data-amend]");
   if(am) amendFlow(am.dataset.amend);
+  const vd=e.target.closest("[data-void]");
+  if(vd) voidFlow(vd.dataset.void);
 });
+/* أسباب جاهزة: نقرة تملأ السبب */
+const REASONS=["خطأ في اختيار المستوى","سُجّل لطالب آخر بالخطأ","تصحيح بعد المراجعة"];
+const reasonHTML=(ph)=>'<label class="label" for="rsn">السبب</label><div class="rsn-chips">'+REASONS.map(x=>'<button type="button" class="chip" data-rsn="'+x+'">'+x+'</button>').join("")+'</div><textarea class="input" id="rsn" name="reason" rows="2" placeholder="'+ph+'"></textarea>';
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-rsn]"); if(!b) return; const t=b.closest(".modal").querySelector("#rsn"); t.value=b.dataset.rsn; t.style.borderColor=""; b.parentNode.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b)); });
+async function voidFlow(entryId){
+  const en=M.db.entries.find(x=>x.id===entryId); if(!en) return;
+  const c=M.criterion(en.criterionId), s=M.student(en.studentId);
+  const v=await F.dialog({ title:"حذف «"+c.short+"» — "+s.name, sub:"ستُخصم "+en.points+" نقطة من الطالب، ويُفتح المجال لتسجيله من جديد. يبقى الحذف في السجل مع السبب.", ok:"حذف التسجيل",
+    html:reasonHTML("أو اكتب سبباً آخر"),
+    validate:(v,m)=>{ if(!v.reason||!v.reason.trim()){ m.querySelector("#rsn").style.borderColor="var(--coral)"; m.querySelector("#rsn").focus(); return false; } return true; } });
+  if(!v) return;
+  try{ M.voidEntry(entryId, v.reason); F.toast("تم حذف التسجيل", s.name+" · "+c.short+" — يمكنك تسجيله من جديد"); }
+  catch(err){ F.toast("تعذر الحذف", err.message, "err"); }
+}
 async function amendFlow(entryId){
   const en=M.db.entries.find(x=>x.id===entryId); if(!en) return;
   const c=M.criterion(en.criterionId), s=M.student(en.studentId);
   const v=await F.dialog({ title:"تعديل «"+c.short+"» — "+s.name, sub:"التسجيل الحالي: "+(M.option(c.id,en.optionId)||{}).label+" ("+en.points+"). سيُحفظ التعديل في السجل مع السبب.", ok:"حفظ التعديل",
-    html:'<label class="label">المستوى الجديد</label><div class="opts" style="margin-bottom:14px">'+c.options.map(o=>'<label class="op '+(o.tone||'mid')+'" style="cursor:pointer"><input type="radio" name="optionId" value="'+o.id+'" class="sr" '+(o.id===en.optionId?'checked':'')+'><b>'+o.points+'</b><span>'+o.label+'</span></label>').join("")+'</div><label class="label" for="rsn">سبب التعديل (إلزامي)</label><textarea class="input" id="rsn" name="reason" rows="2" placeholder="مثال: خطأ في اختيار المستوى"></textarea>',
+    html:'<label class="label">المستوى الجديد</label><div class="opts" style="margin-bottom:14px">'+c.options.map(o=>'<label class="op '+(o.tone||'mid')+'" style="cursor:pointer"><input type="radio" name="optionId" value="'+o.id+'" class="sr" '+(o.id===en.optionId?'checked':'')+'><b>'+o.points+'</b><span>'+o.label+'</span></label>').join("")+'</div>'+reasonHTML("أو اكتب سبباً آخر"),
     validate:(v,m)=>{ if(!v.reason||!v.reason.trim()){ m.querySelector("#rsn").style.borderColor="var(--coral)"; m.querySelector("#rsn").focus(); return false; } if(v.optionId===en.optionId){ F.toast("لم يتغير المستوى","اختر مستوى مختلفاً","err"); return false; } return true; } });
   // تمييز الخيار المحدد داخل النافذة
   if(!v) return;
