@@ -200,7 +200,8 @@ function bulkPreview(){
 document.addEventListener("input",e=>{ if(e.target.id==="bulkText") bulkPreview(); });
 function students(){
   const list=M.db.students.filter(s=>canEditGroup(s.groupId)).slice().sort((a,b)=>(a.active===false)-(b.active===false)||a.groupId.localeCompare(b.groupId)||a.name.localeCompare(b.name,"ar"));
-  return bulkPanel()+'<div class="box" style="margin-top:14px"><div class="bh"><h3>'+F.icon("users")+'الطلاب ('+M.activeStudents().length+')</h3><div class="filters"><button class="btn btn-ghost btn-sm" data-act="addStudent">'+F.icon("plus")+'طالب واحد</button></div></div>'+
+  const canAdd=!window.MaydanCloud||!MaydanCloud.canAddStudents||MaydanCloud.canAddStudents();
+  return (canAdd?bulkPanel():'<div class="box"><span class="hist">إضافة الطلاب لهذه الحلقة عند أ. حذيفة أو المدير.</span></div>')+'<div class="box" style="margin-top:14px"><div class="bh"><h3>'+F.icon("users")+'الطلاب ('+M.activeStudents().length+')</h3><div class="filters">'+(canAdd?'<button class="btn btn-ghost btn-sm" data-act="addStudent">'+F.icon("plus")+'طالب واحد</button>':'')+'</div></div>'+
   (list.length?'':'<div class="hist" style="text-align:center;padding:30px">لا يوجد طلاب بعد. اختر المجموعة أعلاه والصق أسماء طلابها.</div>')+
   '<table><thead><tr><th>الطالب</th><th>المجموعة</th><th>نقاط اليوم</th><th>المجموع</th><th>الحالة</th><th></th></tr></thead><tbody>'+
   list.map(s=>'<tr><td><b>'+esc(s.name)+'</b></td><td>'+gTag(s.groupId)+'</td><td class="num">'+M.dayPoints(s.id)+'</td><td class="num">'+M.totalPoints(s.id)+'</td><td>'+(s.active===false?'<span class="tag void">مؤرشف</span>':'<span class="tag ok">نشط</span>')+'</td><td style="text-align:left;white-space:nowrap"><button class="iconbtn" data-act="editStudent" data-id="'+s.id+'" title="تعديل">'+F.icon("edit")+'</button><button class="iconbtn danger" data-act="delStudent" data-id="'+s.id+'" title="حذف/أرشفة">'+F.icon("trash")+'</button></td></tr>').join("")+

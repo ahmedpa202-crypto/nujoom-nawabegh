@@ -167,8 +167,12 @@
     orig.voidEntry.call(M, entryId, reason);
     rpc("void_score", { p_pin: pin, p_id: entryId, p_reason: reason }).then(upsertEntry).catch((x) => { fail(x); loadAll().catch(() => {}); });
   };
+  /* أ. مؤيد يشارك أ. حذيفة الحلقة نفسها: يسجّل النقاط، وإضافة الطلاب لأ. حذيفة والمدير */
+  const NO_ADD = ["أ. مؤيد قائد"];
+  api.canAddStudents = () => !(api.teacher && !api.teacher.is_admin && NO_ADD.includes(api.teacher.name));
   M.addStudents = function (groupId, names) {
     needPin();
+    if (!api.canAddStudents()) throw new M.MaydanError("NO_ADD", "إضافة الطلاب لهذه الحلقة عند أ. حذيفة أو المدير");
     const norm = (s) => s.replace(/[أإآ]/g, "ا").replace(/ة$/, "ه").trim();
     const existing = new Set(DB().students.filter((s) => s.groupId === groupId && s.active !== false).map((s) => norm(s.name)));
     const fresh = [], skipped = [];
