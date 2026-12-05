@@ -4,134 +4,222 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ميدان نوابغ</title>
+<meta name="description" content="ميدان نوابغ: مسابقة يومية لطلاب نوابغ المستقبل، بشاشات عرض لحظية وألعاب تنافسية ويوم الهمّة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/core.css">
 <style>
-body{background:var(--ivory);min-height:100vh;overflow-x:hidden}
-.shell{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-nav .logos{display:flex;align-items:center;gap:16px}
-nav img{height:52px}
-nav .sep{width:1px;height:40px;background:var(--line-2)}
-.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center;margin-top:50px}
-.eb{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--teal);background:var(--teal-50);padding:6px 14px;border-radius:99px;font-size:14px}
-h1{font-family:var(--font-display);font-weight:800;font-size:clamp(46px,7vw,92px);line-height:1;margin:18px 0 14px;letter-spacing:-.01em}
-h1 .c{color:var(--coral)} h1 .t{color:var(--teal)}
-.lead{font-size:19px;color:var(--ink-2);max-width:520px}
-.cta{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
-.fan{position:relative;height:440px;perspective:1600px}
+/* ميدان نوابغ — هوية كرتونية موحّدة: حبر سميك، ظل صلب، أصفر الميدان */
+:root{--y:#ffd24a;--sh:0 5px 0 var(--ink);--sh-sm:0 3px 0 var(--ink);--bd:3px solid var(--ink);--spring:cubic-bezier(.3,1.5,.5,1)}
 html,body{overflow-x:clip}
-.fc{position:absolute;inset-inline-start:50%;bottom:0;width:250px;height:360px;margin-inline-start:-125px;border-radius:28px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;
-  transform-origin:50% 120%;transition:transform .7s var(--ease-spring),box-shadow .4s;box-shadow:0 30px 60px -30px #0d474499;cursor:pointer;color:#fff}
-.fc small{font-size:12px;letter-spacing:.12em;opacity:.8;font-weight:700}
-.fc h3{font-family:var(--font-display);font-size:34px;font-weight:800;line-height:1.05}
-.fc p{font-size:14px;opacity:.9}
-.fc .ic{width:52px;height:52px;border-radius:16px;background:#ffffff26;display:grid;place-items:center}
-.fc .ic svg{width:26px;height:26px}
-.fc.a{background:linear-gradient(160deg,#ef6f50,#d9583a);transform:rotate(-14deg) translateX(-40px)}
-.fc.b{background:linear-gradient(160deg,#1f9e8c,#0d4744);transform:rotate(0deg);z-index:2}
-.fc.c{background:linear-gradient(160deg,#d9c08a,#b89b5a);color:#241b08;transform:rotate(14deg) translateX(40px)}
-.fan:hover .fc.a{transform:rotate(-22deg) translateX(-120px) translateY(-10px)}
-.fan:hover .fc.c{transform:rotate(22deg) translateX(120px) translateY(-10px)}
-.fc:hover{box-shadow:0 40px 80px -30px #0d4744}
-.fan .fc:hover{transform:rotate(0) translateY(-26px) scale(1.04)!important;z-index:5}
-.how{margin-top:70px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.how div{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px}
-.how b{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:6px}
-.how b span{width:30px;height:30px;border-radius:10px;background:var(--petrol);color:#fff;display:grid;place-items:center;font-family:var(--font-num)}
-.how p{color:var(--muted);font-size:14px}
-.rules{margin-top:16px;background:var(--petrol);color:#fff;border-radius:26px;padding:22px 24px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:center}
-.rules div{text-align:center}
-.rules b{display:block;font-family:var(--font-num);font-size:30px;color:var(--gold-300);line-height:1.1}
-.rules small{color:#cfe3df;font-size:13px}
-.rules .tot{background:#ffffff14;border-radius:18px;padding:10px}
-.rules .tot b{color:#fff;font-size:38px}
-.screens{margin-top:36px}
-.screens .sh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-.screens h2{font-size:26px;font-weight:900}
-.screens p{color:var(--muted)}
-.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.sgrid.g4 .sc.wide{grid-column:span 1}
-.sc{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px;overflow:hidden;transition:transform .35s var(--ease-spring),box-shadow .3s}
-.sc:hover{transform:translateY(-4px);box-shadow:0 20px 40px -24px #b47850aa}
-.sc::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
-.sc small{font-weight:700;color:var(--c);font-size:13px}
-.sc b{font-size:19px;line-height:1.3}
-.sc span{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px;margin-top:auto}
-.sc.wide{grid-column:span 2;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 75%,#000));color:#fff;border:0}
-.sc.wide small,.sc.wide span{color:#ffffffd0}
-.sc.wide b{font-size:24px}
-.sgrid.cls{grid-template-columns:repeat(5,1fr)}
-.play .sc{min-height:150px}.play .sc .em{font-size:40px;line-height:1;margin-bottom:4px}
-@media (max-width:900px){.sgrid,.sgrid.cls{grid-template-columns:1fr 1fr}.sc.wide{grid-column:span 2}}
-.who{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.who .w{position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px 26px;overflow:hidden}
-.who .w::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--k)}
-.who .w.t{--k:var(--teal)} .who .w.c{--k:var(--coral)}
-.who small{font-weight:700;font-size:14px;color:var(--k)}
-.who b{display:block;font-size:22px;font-weight:900;line-height:1.35;margin:6px 0}
-.who p{color:var(--ink-2);font-size:16px;line-height:1.8}
-@media (max-width:900px){.who{grid-template-columns:1fr}}
-footer{margin-top:40px;text-align:center;color:var(--muted);font-size:13px}
-@media (max-width:900px){ .hero{grid-template-columns:1fr} .fan{height:400px;transform:scale(.85)} .how{grid-template-columns:1fr} .rules{grid-template-columns:repeat(3,1fr)} nav img{height:40px} }
+body{background:var(--ivory);min-height:100vh}
+.shell{max-width:1180px;margin:0 auto;padding:22px 20px 0}
+.dsp{font-family:"Baloo Bhaijaan 2",var(--font-display),sans-serif}
+
+/* أزرار بنقرة محسوسة */
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 17px/1 "Baloo Bhaijaan 2",sans-serif;color:var(--ink);background:#fff;border:var(--bd);border-radius:99px;padding:13px 22px;box-shadow:var(--sh);text-decoration:none;transition:transform .15s var(--spring),box-shadow .15s}
+.b:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+.b:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink);transition-duration:.06s}
+.b.p{background:var(--y)}.b.t{background:var(--teal-700);color:#fff}
+.b.sm{font-size:15px;padding:9px 16px;box-shadow:var(--sh-sm)}
+.b svg{width:20px;height:20px}
+.b:focus-visible,.card:focus-visible{outline:3px solid #2aa4ff;outline-offset:3px}
+
+/* شريط علوي */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nav .logos{display:flex;align-items:center;gap:14px}.nav img{height:48px}
+.nav .sep{width:3px;height:34px;border-radius:3px;background:var(--line-2)}
+.nav .acts{display:flex;gap:8px}
+
+/* البطل: العنوان + لوحة النتائج الحيّة */
+.hero{display:grid;grid-template-columns:1fr minmax(320px,440px);gap:44px;align-items:center;padding:56px 0 64px}
+.hero h1{font-size:clamp(56px,8.4vw,112px);font-weight:800;line-height:.95;margin:0}
+.hero h1 .l2{display:block;color:var(--teal-700)}
+.hero h1 .flag{display:inline-block;transform:rotate(-10deg);font-size:.6em;vertical-align:.25em}
+.hero .lead{font-size:20px;color:var(--ink-2);max-width:31ch;margin:20px 0 28px;line-height:1.7}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:30px;color:var(--ink-2);font-weight:700}
+.facts b{font:800 30px/1 var(--font-num);color:var(--ink);display:block}
+
+.board{background:#fff;border:var(--bd);border-radius:28px;box-shadow:0 8px 0 var(--ink);overflow:hidden;transform:rotate(1.2deg)}
+.board header{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:14px 20px}
+.board header b{font:800 21px "Baloo Bhaijaan 2",sans-serif}
+.board header span{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--y)}
+.board header i{width:9px;height:9px;border-radius:50%;background:#2fcf6f;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #2fcf6f33}}
+.board ol{list-style:none;margin:0;padding:10px 14px 4px}
+.board li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:10px 6px;border-bottom:2px dashed var(--line)}
+.board li:last-child{border-bottom:0}
+.board .rk{width:34px;height:34px;border-radius:50%;border:var(--bd);display:grid;place-items:center;font:800 16px var(--font-num);background:var(--c,#fff)}
+.board li:nth-child(1) .rk{background:var(--y)}
+.board .nm{font-weight:700;font-size:17px;line-height:1.25}
+.board .nm small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+.board .bar{grid-column:2/4;height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:-4px}
+.board .bar span{display:block;height:100%;border-radius:9px;background:var(--c,var(--teal));transform-origin:right;animation:fill 1s var(--spring) backwards}
+@keyframes fill{from{transform:scaleX(0)}}
+.board .pt{font:800 22px var(--font-num)}
+.board .pt small{font-size:12px;color:var(--muted);font-weight:700}
+.board footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;background:var(--gold-50);border-top:var(--bd);font-weight:700;font-size:14px}
+.board footer a{color:var(--teal-700)}
+.board .none{padding:26px 18px;text-align:center;color:var(--ink-2);font-weight:700}
+
+/* أقسام: لكل قسم فعل واحد واضح */
+.sec{padding:52px 0;border-top:3px dashed var(--line-2)}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sh h2{font-size:clamp(32px,4vw,46px);font-weight:800;line-height:1.05;margin:0}
+.sh p{color:var(--ink-2);font-size:17px;margin-top:6px;max-width:52ch}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;background:#fff;border:var(--bd);border-radius:22px;padding:18px 18px 16px;box-shadow:var(--sh);color:var(--ink);text-decoration:none;transition:transform .18s var(--spring),box-shadow .18s}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 9px 0 var(--ink)}
+.card:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink);transition-duration:.06s}
+.card .em{font-size:38px;line-height:1}
+.card small{font-weight:700;color:var(--muted);font-size:13px}
+.card b{font:800 22px/1.2 "Baloo Bhaijaan 2",sans-serif}
+.card p{color:var(--ink-2);font-size:14.5px;line-height:1.6}
+.card.big{background:var(--c);color:#fff;min-height:190px;justify-content:flex-end}
+.card.big small,.card.big p{color:#ffffffe0}.card.big b{font-size:30px}
+.card.big .em{position:absolute;top:16px;inset-inline-end:18px;font-size:52px}
+.card.cls{border-top:10px solid var(--c);padding-top:14px}
+.card.cls .n{font:800 13px var(--font-num);color:var(--c);filter:brightness(.8)}
+.card.game{background:color-mix(in srgb,var(--c) 14%,#fff)}
+
+/* كيف تُكسب النقاط */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.rule{background:#fff;border:var(--bd);border-radius:20px;padding:14px;text-align:center;box-shadow:var(--sh-sm)}
+.rule b{display:block;font:800 36px/1 var(--font-num);color:var(--teal-700)}
+.rule small{font-weight:700;color:var(--ink-2)}
+.rule.tot{background:var(--y)}.rule.tot b{color:var(--ink)}
+
+/* الدعوة الختامية */
+.final{margin:20px 0 0;background:var(--teal-700);color:#fff;border:var(--bd);border-radius:32px;box-shadow:0 8px 0 var(--ink);padding:46px 34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.final h2{font-size:clamp(32px,4.4vw,52px);font-weight:800;line-height:1.05;margin:0}
+.final p{color:#e3f3f0;font-size:18px;margin-top:10px}
+.final .acts{display:flex;flex-wrap:wrap;gap:12px}
+
+/* التذييل: اسم الميدان يختم الصفحة */
+.foot{margin-top:64px;background:var(--ink);color:#f3ece2;border-radius:36px 36px 0 0;padding:44px 20px 0;overflow:hidden}
+.foot .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:28px}
+.foot .brand p{color:#bdb5aa;font-size:15px;max-width:30ch;margin-top:10px}
+.foot .brand img{height:44px;background:#fff;border-radius:12px;padding:6px 10px}
+.foot h3{font:800 17px "Baloo Bhaijaan 2",sans-serif;color:var(--y);margin:0 0 10px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.foot a{color:#f3ece2;text-decoration:none;font-weight:500}
+.foot a:hover{color:var(--y)}
+.foot .word{font:800 clamp(64px,15.5vw,210px)/.8 "Baloo Bhaijaan 2",sans-serif;text-align:center;color:transparent;-webkit-text-stroke:2px #f3ece255;margin:36px 0 -0.12em;white-space:nowrap;user-select:none}
+.foot .legal{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #ffffff22;padding:14px 0 calc(78px + env(safe-area-inset-bottom));color:#9f978c;font-size:13px}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding:36px 0 44px;gap:34px}.board{transform:none}
+  .g4,.g5{grid-template-columns:1fr 1fr}.final{grid-template-columns:1fr;padding:34px 22px}
+  .foot .in{grid-template-columns:1fr 1fr}.foot .brand{grid-column:1/-1}
+  .nav img{height:38px}.nav .acts .b:not(.p){display:none}
+}
+@media (max-width:520px){.g2{grid-template-columns:1fr}.card.big{min-height:160px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="shell">
-  <nav><div class="logos"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><span class="sep"></span><img src="assets/logos/rasikh.svg" alt="شركة راسخ"></div><a class="btn btn-ghost btn-sm" href="admin.html" id="adm"></a></nav>
+  <nav class="nav" aria-label="الرئيسية">
+    <div class="logos"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><span class="sep" aria-hidden="true"></span><img src="assets/logos/rasikh.svg" alt="شركة راسخ"></div>
+    <div class="acts"><a class="b sm" href="admin.html">الإدارة</a><a class="b sm p" href="control.html">تسجيل النقاط</a></div>
+  </nav>
+
   <section class="hero">
-    <div>
-      <span class="eb"><span class="live-dot"></span> مسابقة نجوم نوابغ</span>
-      <h1><span class="c">ميدان</span> <span class="t">نوابغ</span></h1>
-      <p class="lead">ميدانٌ يومي يتنافس فيه طلاب نوابغ المستقبل في الحضور والحلقة القرآنية والمنظومة والانضباط، وتظهر إنجازاتهم على الشاشة لحظة تحقيقها.</p>
+    <div class="intro">
+      <h1 class="dsp">ميدان<span class="l2">نوابغ <span class="flag" aria-hidden="true">🏁</span></span></h1>
+      <p class="lead">مسابقة يومية لطلاب نوابغ المستقبل. كل نقطة يكسبها الطالب تظهر على شاشة الحلقة لحظة تسجيلها.</p>
+      <div class="acts"><a class="b p" href="screens.html" data-i="tv">افتح شاشة العرض</a><a class="b" href="control.html" data-i="edit">سجّل نقاط طلابك</a></div>
+      <div class="facts" id="facts"></div>
     </div>
-    <div class="fan">
-      <a class="fc a" href="control.html"><div><small>للمربي</small><h3>تسجيل النقاط</h3></div><div><span class="ic" data-i="edit"></span><p>تقييم الطالب في كل مجال خلال ثوانٍ.</p></div></a>
-      <a class="fc c" href="admin.html"><div><small>للإدارة</small><h3>لوحة الإدارة</h3></div><div><span class="ic" data-i="settings"></span><p>الطلاب، والقواعد، والسجل، والتقارير.</p></div></a>
-      <a class="fc b" href="screens.html"><div><small>للطلاب</small><h3>شاشة العرض</h3></div><div><span class="ic" data-i="tv"></span><p>للتلفاز والبروجكتور، تتحدث لحظة التسجيل.</p></div></a>
-    </div>
+    <article class="board" aria-label="نجوم اليوم">
+      <header><b>نجوم اليوم</b><span><i aria-hidden="true"></i>مباشر</span></header>
+      <div id="top"></div>
+      <footer><span id="dayLbl"></span><a href="screens.html">الترتيب كاملاً</a></footer>
+    </article>
   </section>
-  <section class="who">
-    <div class="w t"><small>للمعلّم</small><b>تسجيل في ثوانٍ، ومتابعة لحظية</b><p>يقيّم طلابه من جواله في كل مجال، ويرى ترتيب حلقته ومكان مجموعته بين المجموعات الخمس.</p></div>
-    <div class="w c"><small>للطالب</small><b>اسمك على الشاشة مع كل إنجاز</b><p>تظهر نقاطك لحظة كسبها مع «أحسنت يا بطل»، وتعرف مكانك بين زملائك، وهدفك اليوم الكامل: 110 نقاط.</p></div>
+
+  <section class="sec" aria-labelledby="h-scr">
+    <div class="sh"><div><h2 id="h-scr" class="dsp">على الشاشة</h2><p>شاشة عامة للمدرسة، وساحة للسباق بين المجموعات، وشاشة خاصة لكل حلقة.</p></div><a class="b t sm" href="screens.html">شغّل الشاشة العامة</a></div>
+    <div class="grid g2" id="screens"></div>
+    <div class="grid g5" id="cls" style="margin-top:16px"></div>
   </section>
-  <section class="screens">
-    <div class="sh"><h2>شاشات العرض</h2><p>شاشة لكل حلقة، وساحة للتنافس بين المجموعات الخمس.</p></div>
-    <div class="sgrid" id="screens"></div>
+
+  <section class="sec" aria-labelledby="h-play">
+    <div class="sh"><div><h2 id="h-play" class="dsp">العب ونافس</h2><p>ألعاب ومسابقات للفرق على الشاشة، ويوم الهمّة لحفظ المنظومة البيضاء.</p></div><a class="b t sm" href="arena/index.html">كل الألعاب</a></div>
+    <div class="grid g4" id="games"></div>
   </section>
-  <section class="screens play"><div class="sh"><h2>الألعاب والمسابقات</h2><p>ألعاب كرتونية للتنافس بين الفرسان والأبطال على الشاشة.</p></div><div class="sgrid g4" id="games"></div></section>
-  <section class="rules" id="rules"></section>
-  <footer>ميدان نوابغ · نوابغ المستقبل بإشراف شركة راسخ</footer>
+
+  <section class="sec" aria-labelledby="h-rules">
+    <div class="sh"><div><h2 id="h-rules" class="dsp">كيف تُكسب النقاط</h2><p>يقيّم المعلّم كل طالب في هذه المجالات يومياً، ومجموعها هدف اليوم الكامل.</p></div></div>
+    <div class="rules" id="rules"></div>
+  </section>
+
+  <section class="final" aria-labelledby="h-fin">
+    <div><h2 id="h-fin" class="dsp">ميدان اليوم ينتظر أبطاله</h2><p>سجّل نقاط حلقتك من جوالك، وشغّل الشاشة ليرى الطلاب أسماءهم ترتفع.</p></div>
+    <div class="acts"><a class="b p" href="control.html">ابدأ التسجيل</a><a class="b" href="screens.html">شاشة العرض</a></div>
+  </section>
 </div>
+
+<footer class="foot">
+  <div class="in">
+    <div class="brand"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><p>منصة مسابقة نجوم نوابغ لطلاب نوابغ المستقبل، بإشراف شركة راسخ.</p></div>
+    <nav aria-label="الشاشات"><h3>الشاشات</h3><ul><li><a href="screens.html">نجوم اليوم</a></li><li><a href="screens.html#groups">ساحة المجموعات</a></li><li><a href="hima.html">يوم الهمّة</a></li></ul></nav>
+    <nav aria-label="الألعاب"><h3>الألعاب</h3><ul><li><a href="arena/index.html">منصة الألعاب</a></li><li><a href="arena/games/lamps.html">سباق المصابيح</a></li><li><a href="wheel.html">عجلة الحظ</a></li></ul></nav>
+    <nav aria-label="للمعلّمين"><h3>للمعلّمين</h3><ul><li><a href="control.html">تسجيل النقاط</a></li><li><a href="admin.html">لوحة الإدارة</a></li></ul></nav>
+  </div>
+  <div class="word" aria-hidden="true">ميدان نوابغ</div>
+  <div class="legal"><span>© <span id="yr"></span> نوابغ المستقبل · شركة راسخ</span><span>تُحدَّث النقاط لحظياً من قاعدة البيانات</span></div>
+</footer>
+
 <script src="assets/js/store.js"></script>
 <script src="assets/js/motion.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="assets/js/config.js"></script>
 <script defer src="assets/js/cloud.js"></script>
 <script>
-document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=MFX.icon(e.dataset.i));
-document.getElementById("adm").innerHTML=MFX.icon("settings")+"الإدارة";
-document.getElementById("rules").innerHTML=Maydan.db.criteria.map(c=>'<div><b>'+Maydan.maxOf(c)+'</b><small>'+c.short+'</small></div>').join("")+'<div class="tot"><b>'+Maydan.dailyMax()+'</b><small>الحد اليومي</small></div>';
-MFX.stagger(document.querySelectorAll(".hero > div:first-child > *"),{step:90});
-if(!MFX.reduced()) document.querySelectorAll(".fc").forEach((el,i)=>el.animate([{opacity:0,translate:"0 120px"},{opacity:1,translate:"0 0"}],{duration:1000,delay:250+i*140,easing:MFX.SPRING,fill:"backwards"}));
 (function(){
-  const M=Maydan, ic=MFX.icon;
-  const card=(href,c,sm,b,sp,wide)=>'<a class="sc'+(wide?' wide':'')+'" style="--c:'+c+'" href="'+href+'"><small>'+sm+'</small><b>'+b+'</b><span>'+ic("tv")+sp+'</span></a>';
-  document.getElementById("screens").innerHTML=
-    card("screens.html#groups","#1c9c8e","التنافس بين المجموعات","ساحة المجموعات الخمس","شاشة كاملة للسباق بين الفصول",true)+
-    card("screens.html","#ec6a4e","الشاشة العامة","نجوم اليوم","أعلى الطلاب وترتيب المجموعات",true);
-  const g=(href,c,em,sm,b,sp)=>'<a class="sc wide" style="--c:'+c+'" href="'+href+'"><span class="em">'+em+'</span><small>'+sm+'</small><b>'+b+'</b><span>'+sp+'</span></a>';
-  document.getElementById("games").innerHTML=
-    g("arena/index.html","#ff6b4a","🎮","16 لعبة وأداة","الألعاب التنافسية والثقافية","حروف، إكس أو، الملعب، الذاكرة، اللغز…")+
-    g("arena/games/lamps.html","#4f74c4","💡","مسابقة ثقافية","سباق المصابيح","صورة تكشفها المصابيح، وأسرع فريق يفوز")+
-    g("hima.html","#e08a3c","🚀","المنظومة البيضاء","يوم الهمّة","كل بيت محفوظ بعشر نقاط")+
-    g("wheel.html","#8a63c9","🎡","سحب عادل","عجلة الحظ","بلا تكرار حتى يفوز الجميع");
-  document.getElementById("screens").insertAdjacentHTML("afterend",'<div class="sgrid cls" id="cls" style="margin-top:12px"></div>');
-  document.getElementById("cls").innerHTML=M.db.groups.map(g=>card("screens.html#class-"+g.id.replace(/_/g,"-"),g.color,"شاشة الفصل · "+(g.stage||""),"مجموعة "+g.name,M.activeStudents().filter(s=>s.groupId===g.id).length+" طلاب")).join("");
+"use strict";
+const M = Maydan, F = MFX, $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.querySelectorAll("[data-i]").forEach((e) => e.insertAdjacentHTML("afterbegin", F.icon(e.dataset.i)));
+$("#yr").textContent = new Date().getFullYear();
+
+function board(){
+  let max = M.dailyMax(), rows = M.ranking().filter((r) => r.points > 0).slice(0, 5), today = true;
+  if (!rows.length) { rows = M.ranking({ scope:"all" }).filter((r) => r.points > 0).slice(0, 5); today = false; if (rows.length) max = Math.max(max, rows[0].points); }
+  $(".board header b").textContent = today ? "نجوم اليوم" : "أبطال المسابقة";
+  $("#top").innerHTML = rows.length ? "<ol>" + rows.map((r) => { const g = M.group(r.groupId) || {};
+    return '<li style="--c:' + (g.color || "#1c9c8e") + '"><span class="rk">' + r.rank + '</span><span class="nm">' + esc(r.name) + '<small>مجموعة ' + esc(g.name || "") + '</small></span><span class="pt">' + r.points + (today ? '<small> /' + max + '</small>' : '<small> نقطة</small>') + '</span><span class="bar"><span style="width:' + Math.min(100, r.points / max * 100) + '%"></span></span></li>'; }).join("") + "</ol>"
+    : '<p class="none">لم تُسجَّل نقاط اليوم بعد.<br>أول نقطة تُسجَّل تظهر هنا مباشرة.</p>';
+  $("#dayLbl").textContent = today ? "الحد اليومي " + M.dailyMax() + " نقطة" : "لا نقاط اليوم بعد · المجموع الكلي";
+  $("#facts").innerHTML = '<span><b>' + M.activeStudents().length + '</b>طالباً</span><span><b>' + M.db.groups.length + '</b>مجموعات</span><span><b>' + max + '</b>نقطة هدف اليوم</span>';
+}
+function sections(){
+  const card = (href, c, em, sm, b, p, cls) => '<a class="card ' + cls + '" style="--c:' + c + '" href="' + href + '">' + (em ? '<span class="em" aria-hidden="true">' + em + '</span>' : "") + '<small>' + sm + '</small><b>' + b + '</b>' + (p ? '<p>' + p + '</p>' : "") + '</a>';
+  $("#screens").innerHTML =
+    card("screens.html", "#ec6a4e", "⭐", "الشاشة العامة", "نجوم اليوم", "أعلى الطلاب وترتيب المجموعات، للتلفاز والبروجكتور.", "big") +
+    card("screens.html#groups", "#178276", "🏆", "التنافس بين الفصول", "ساحة المجموعات", "سباق مباشر بين المجموعات الخمس.", "big");
+  $("#cls").innerHTML = M.db.groups.map((g) => card("screens.html#class-" + g.id.replace(/_/g, "-"), g.color, "", "شاشة الحلقة · " + esc(g.stage || ""), "مجموعة " + esc(g.name), '<span class="n">' + M.activeStudents().filter((s) => s.groupId === g.id).length + " طلاب</span>", "cls")).join("");
+  $("#games").innerHTML =
+    card("arena/index.html", "#ff6b4a", "🎮", "16 لعبة وأداة", "منصة الألعاب", "حروف، إكس أو، الملعب، الذاكرة، واللغز.", "game") +
+    card("arena/games/lamps.html", "#4f74c4", "💡", "مسابقة ثقافية", "سباق المصابيح", "صورة تكشفها المصابيح، وأسرع فريق يفوز.", "game") +
+    card("hima.html", "#e08a3c", "🚀", "المرحلة الأولية", "يوم الهمّة", "ترتيب الطلاب في حفظ المنظومة البيضاء.", "game") +
+    card("wheel.html", "#8a63c9", "🎡", "سحب عادل", "عجلة الحظ", "بلا تكرار حتى يأخذ الجميع دوره.", "game");
+  $("#rules").innerHTML = M.db.criteria.map((c) => '<div class="rule"><b>' + M.maxOf(c) + '</b><small>' + esc(c.short) + '</small></div>').join("") + '<div class="rule tot"><b>' + M.dailyMax() + '</b><small>هدف اليوم</small></div>';
+}
+board(); sections();
+M.on(() => { board(); });
+
+/* لحظة دخول واحدة: العنوان أولاً ثم اللوحة تهبط بنابض */
+if (!F.reduced()) {
+  const ease = "cubic-bezier(.3,1.4,.5,1)";
+  [...document.querySelectorAll(".intro > *")].forEach((el, i) => el.animate([{ opacity:0, transform:"translateY(18px)" }, { opacity:1, transform:"none" }], { duration:520, delay:i * 80, easing:ease, fill:"backwards" }));
+  $(".board").animate([{ opacity:0, transform:"translateY(-40px) rotate(-4deg)" }, { opacity:1, transform:"rotate(1.2deg)" }], { duration:800, delay:280, easing:ease, fill:"backwards" });
+}
 })();
-MFX.stagger(document.querySelectorAll(".who .w,.screens .sc,.rules"),{delay:500});
 </script>
 <script src="assets/js/dock.js" defer></script>
 </body>

@@ -100,3 +100,8 @@ svg.i{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
+
+/* نقرة محسوسة موحّدة (مرجع 60fps): ضغط فوري ثم ارتداد نابض */
+.btn{transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .2s,box-shadow .2s}
+.btn:active{transform:scale(.95);transition-duration:.06s}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
