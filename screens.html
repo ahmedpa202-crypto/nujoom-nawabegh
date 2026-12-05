@@ -257,6 +257,7 @@ body.idle{cursor:none}
 .hima .it small{font-family:var(--font-num);font-weight:900;color:var(--coral-ink);font-size:1.3rem}
 @keyframes himaRun{from{transform:translateX(0)}to{transform:translateX(50%)}}
 @media (prefers-reduced-motion:reduce){.hima .track{animation:none;flex-wrap:wrap;white-space:normal}}
+.footbar .note.day-rule{display:block!important;color:var(--coral-ink);font-weight:800;font-size:1.2rem}
 </style>
 </head>
 <body>
@@ -331,6 +332,7 @@ function head(){
   $("#dayName").textContent = M.fmt.date(M.db.day,{weekday:"long"});
   $("#dateG").textContent = M.fmt.date(M.db.day,{day:"numeric",month:"long",year:"numeric"});
   $("#dateH").textContent = M.fmt.hijri(M.db.day);
+  const dn=M.DAY_NOTE[M.dayKind()], nt=document.querySelector(".footbar .note"); nt.textContent = dn || "تُحدَّث النقاط مباشرة من منصة نوابغ"; nt.classList.toggle("day-rule", !!dn);
 }
 const tick=()=>{ const d=new Date(); $("#clock").textContent=String(d.getHours()%12||12)+":"+String(d.getMinutes()).padStart(2,"0"); $("#ampm").textContent=d.getHours()<12?"ص":"م"; };
 tick(); setInterval(tick,15000);
@@ -427,7 +429,7 @@ async function bulkRecord(){
   const C=window.MaydanCloud; if(C&&C.enabled){ const t=await C.requireTeacher({sub:"اختر اسمك لتسجيل نقاط حلقتك."}); if(!t) return; }
   const esc=(x)=>String(x).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const kids=M.activeStudents().filter(x=>x.groupId===GID).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
-  const html='<label class="label">المجال والمستوى</label><div class="qs bk">'+M.db.criteria.map(c=>'<fieldset class="qc"><legend>'+esc(c.label)+'</legend><div class="qo">'+c.options.map(o=>'<label class="'+(o.tone||'mid')+'"><input type="radio" name="opt" value="'+c.id+'|'+o.id+'"><b>'+o.points+'</b><span>'+esc(o.label)+'</span></label>').join("")+'</div></fieldset>').join("")+'</div>'+
+  const html='<label class="label">المجال والمستوى</label><div class="qs bk">'+M.dayCriteria().map(c=>'<fieldset class="qc"><legend>'+esc(c.label)+'</legend><div class="qo">'+c.options.map(o=>'<label class="'+(o.tone||'mid')+'"><input type="radio" name="opt" value="'+c.id+'|'+o.id+'"><b>'+o.points+'</b><span>'+esc(o.label)+'</span></label>').join("")+'</div></fieldset>').join("")+'</div>'+
     '<div class="bk-h"><label class="label" style="margin:0">الطلاب</label><span><button type="button" class="chip" data-all="1">الكل</button> <button type="button" class="chip" data-all="0">لا أحد</button></span></div>'+
     '<div class="bk-k" id="bkK">'+kids.map(k=>'<label><input type="checkbox" name="s_'+k.id+'" checked><span>'+esc(k.name)+'</span><em data-sid="'+k.id+'"></em></label>').join("")+'</div><p class="bk-n" id="bkN"></p>';
   setTimeout(bkSync,0);
@@ -450,17 +452,18 @@ document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-all]"); if(!b) return; b.closest(".modal").querySelectorAll("#bkK input").forEach(i=>i.checked=b.dataset.all==="1"); bkSync(); });
 async function recordFor(sid){
   const C=window.MaydanCloud, s=M.student(sid); if(!s) return;
+  if(!M.dayCriteria().length){ F.toast("لا تسجيل اليوم", M.DAY_NOTE.off, "err"); return; }
   if(C&&C.enabled){ const t=await C.requireTeacher({sub:"اختر اسمك لتسجيل نقاط طلاب حلقتك."}); if(!t) return; }
   const esc=(x)=>String(x).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const html='<button type="button" class="fullmk" data-full="1"><b>'+M.dailyMax()+'</b><span>الدرجة الكاملة<small>يختار أعلى مستوى في كل المجالات</small></span></button><div class="qs">'+M.db.criteria.map(c=>{ const en=M.dayEntry(sid,c.id);
+  const html='<button type="button" class="fullmk" data-full="1"><b>'+M.dailyMax()+'</b><span>الدرجة الكاملة<small>'+(M.dayKind()==="attendance"?"الحضور المبكر":"يختار أعلى مستوى في كل المجالات")+'</small></span></button><div class="qs">'+M.dayCriteria().map(c=>{ const en=M.dayEntry(sid,c.id);
     return '<fieldset class="qc'+(en?' done':'')+'"><legend>'+esc(c.label)+(en?' <small>مسجّل: '+en.points+'</small>':' <small>حتى '+M.maxOf(c)+'</small>')+'</legend><div class="qo">'+
       c.options.map(o=>'<label class="'+(o.tone||'mid')+'"><input type="radio" name="c_'+c.id+'" value="'+o.id+'"'+(en&&en.optionId===o.id?' checked':'')+'><b>'+o.points+'</b><span>'+esc(o.label)+'</span></label>').join("")+
       (en?'<label class="del"><input type="radio" name="c_'+c.id+'" value="__del"><b>✕</b><span>حذف</span></label>':'')+'</div></fieldset>'; }).join("")+'</div>';
-  const v=await F.dialog({ title:"تسجيل نقاط "+s.name, sub:"اختر المستوى في كل مجال. المسجّل مسبقاً يمكنك تغييره أو حذفه.", ok:"حفظ", html });
+  const v=await F.dialog({ title:"تسجيل نقاط "+s.name, sub:(M.dayKind()==="attendance"?M.DAY_NOTE.attendance+". ":"")+"المسجّل مسبقاً يمكنك تغييره أو حذفه.", ok:"حفظ", html });
   if(!v) return;
   const add=[]; let ch=0;
   try{
-    M.db.criteria.forEach(c=>{ const val=v["c_"+c.id], en=M.dayEntry(sid,c.id); if(!val) return;
+    M.dayCriteria().forEach(c=>{ const val=v["c_"+c.id], en=M.dayEntry(sid,c.id); if(!val) return;
       if(!en) add.push({criterionId:c.id, optionId:val});
       else if(val==="__del"){ M.voidEntry(en.id,"حذف من شاشة الحلقة"); ch++; }
       else if(val!==en.optionId){ M.amend(en.id,val,"تعديل من شاشة الحلقة"); ch++; } });
@@ -469,7 +472,7 @@ async function recordFor(sid){
   }catch(err){ F.toast("تعذر الحفظ", err.message, "err"); }
 }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-full]"); if(!b) return; const m=b.closest(".modal");
-  M.db.criteria.forEach(c=>{ const best=c.options.reduce((a,o)=>o.points>a.points?o:a); const i=m.querySelector('input[name="c_'+c.id+'"][value="'+best.id+'"]'); if(i){ i.checked=true; i.dispatchEvent(new Event("change",{bubbles:true})); } });
+  M.dayCriteria().forEach(c=>{ const best=c.options.reduce((a,o)=>o.points>a.points?o:a); const i=m.querySelector('input[name="c_'+c.id+'"][value="'+best.id+'"]'); if(i){ i.checked=true; i.dispatchEvent(new Event("change",{bubbles:true})); } });
   b.classList.add("on"); });
 document.addEventListener("change",e=>{ const i=e.target; if(i.name&&i.name.indexOf("c_")===0){ i.closest(".qo").querySelectorAll("label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked)); }});
 $("#switch").addEventListener("click",e=>{ const a=e.target.closest("a"); if(a&&a.dataset.h===""){ e.preventDefault(); history.replaceState(null,"",location.pathname); location.reload(); } if(e.target.id==="fs"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); } });
@@ -555,10 +558,10 @@ function startDemo(){
   M.db.students.forEach((s,i)=>{ if(i%2===0) M.db.entries.push({id:"x"+i,day:M.db.day,studentId:s.id,criterionId:"attendance",optionId:i%4?"early":"late",points:i%4?20:10,educator:"",at:new Date(Date.now()-6e5).toISOString(),status:"active",revisions:[]}); });
   document.querySelector(".view").innerHTML=""; render();
   const step=()=>{
-    const pool=M.activeStudents().filter(s=>(SCREEN!=="class"||s.groupId===GID)&&M.db.criteria.some(c=>!M.dayEntry(s.id,c.id)));
+    const pool=M.activeStudents().filter(s=>(SCREEN!=="class"||s.groupId===GID)&&M.dayCriteria().some(c=>!M.dayEntry(s.id,c.id)));
     if(!pool.length){ clearInterval(demoT); return; }
     const s=pool[Math.floor(Math.random()*pool.length)];
-    const open=M.db.criteria.filter(c=>!M.dayEntry(s.id,c.id));
+    const open=M.dayCriteria().filter(c=>!M.dayEntry(s.id,c.id));
     const take=open.slice(0,1+Math.floor(Math.random()*Math.min(3,open.length)));
     M.ingest({ student:{id:s.id}, entries:take.map(c=>{ const o=Math.random()<.65?c.options[0]:c.options[Math.min(1,c.options.length-1)]; return {criterionId:c.id,optionId:o.id,educator:M.group(s.groupId).name}; }) });
   };

@@ -168,6 +168,7 @@ body{background:var(--ivory);min-height:100vh}
 @media (max-width:820px){ .mbar{display:flex} }
 .rsn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.rsn-chips .chip{cursor:pointer}.rsn-chips .chip.on{background:var(--teal-700);color:#fff}
 .lockrow .del{color:var(--coral-ink)}
+.day-rule{margin:10px 0;padding:10px 14px;border:2.5px solid var(--ink);border-radius:14px;background:#ffd24a;font-weight:800}
 </style>
 </head>
 <body data-step="1">
@@ -233,8 +234,8 @@ $("#iAdm").innerHTML=F.icon("settings"); $("#iSearch").innerHTML=F.icon("search"
 function head(){
   $("#dayLbl").textContent="واجهة المربي · "+M.fmt.date(M.db.day,{weekday:"long",day:"numeric",month:"long"});
   const sel=$("#educator"); sel.innerHTML=M.db.settings.educators.map(e=>"<option"+(e===M.db.settings.currentEducator?" selected":"")+">"+e+"</option>").join("");
-  const all=M.activeStudents(), nC=M.db.criteria.length;
-  const full=all.filter(s=>M.db.criteria.every(c=>M.dayEntry(s.id,c.id))).length;
+  const all=M.activeStudents(), nC=M.dayCriteria().length;
+  const full=all.filter(s=>M.dayCriteria().every(c=>M.dayEntry(s.id,c.id))).length;
   $("#doneCount").textContent=full+" / "+all.length;
   $("#topProg").style.width=(all.length? M.entries({day:M.db.day}).length/(all.length*nC)*100 : 0)+"%";
 }
@@ -250,13 +251,13 @@ function students(){
   const q=st.q.trim();
   const list=M.activeStudents().filter(s=>(!st.groupId||s.groupId===st.groupId)&&(!q||s.name.includes(q)));
   // غير المكتملين أولاً، ثم بالاسم
-  const doneN=(s)=>M.db.criteria.filter(c=>M.dayEntry(s.id,c.id)).length;
-  list.sort((a,b)=>(doneN(a)===M.db.criteria.length)-(doneN(b)===M.db.criteria.length)||a.name.localeCompare(b.name,"ar"));
+  const doneN=(s)=>M.dayCriteria().filter(c=>M.dayEntry(s.id,c.id)).length;
+  list.sort((a,b)=>(doneN(a)===M.dayCriteria().length)-(doneN(b)===M.dayCriteria().length)||a.name.localeCompare(b.name,"ar"));
   const before=F.flipCapture($("#slist"),".st");
   $("#slist").innerHTML = list.length ? list.map(s=>{ const g=M.group(s.groupId);
-    const full=doneN(s)===M.db.criteria.length;
+    const full=doneN(s)===M.dayCriteria().length;
     return '<button class="st '+(s.id===st.studentId?'on ':'')+(full?'full':'')+'" data-key="'+s.id+'" data-id="'+s.id+'"><span class="avatar" style="--c:'+g.color+'">'+(s.photo?'<img src="'+s.photo+'" alt="">':M.fmt.initial(s.name))+'</span>'+
-      '<span><span class="nm">'+s.name+'</span><span class="dots">'+M.db.criteria.map(c=>{ const e=M.dayEntry(s.id,c.id), o=e&&M.option(c.id,e.optionId); return '<i class="'+(e?(e.points===0?'zero':(o&&o.tone==="top"?'top':'mid')):'')+'" title="'+c.short+'"></i>'; }).join("")+'</span></span>'+
+      '<span><span class="nm">'+s.name+'</span><span class="dots">'+M.dayCriteria().map(c=>{ const e=M.dayEntry(s.id,c.id), o=e&&M.option(c.id,e.optionId); return '<i class="'+(e?(e.points===0?'zero':(o&&o.tone==="top"?'top':'mid')):'')+'" title="'+c.short+'"></i>'; }).join("")+'</span></span>'+
       '<span class="pt">'+M.dayPoints(s.id)+'<small>اليوم</small></span></button>'; }).join("") : '<div class="nosel" style="min-height:160px">لا نتائج</div>';
   F.flipPlay($("#slist"),".st",before,{duration:600});
 }
@@ -273,10 +274,11 @@ function evalArea(animate){
   const s=st.studentId && M.student(st.studentId);
   if(!s){ $("#evalArea").innerHTML='<div class="nosel"><div>'+F.icon("user")+'<b style="display:block;color:var(--ink);font-size:18px">اختر طالباً للبدء</b>ستظهر هنا مجالات التقييم الخمسة وخياراتها</div></div>'; return; }
   const g=M.group(s.groupId);
-  const open=M.db.criteria.filter(c=>!M.dayEntry(s.id,c.id));
+  if(!M.dayCriteria().length){ $("#evalArea").innerHTML='<div class="nosel"><div>'+F.icon("clock")+'<b style="display:block;color:var(--ink);font-size:18px">'+M.DAY_NOTE.off+'</b>تعود المسابقة يوم الأحد</div></div>'; return; }
+  const open=M.dayCriteria().filter(c=>!M.dayEntry(s.id,c.id));
   $("#evalArea").innerHTML='<div class="who"><span class="avatar" style="--c:'+g.color+'">'+M.fmt.initial(s.name)+'</span><div><h3>'+s.name+'</h3><p>'+g.name+' · اليوم '+M.dayPoints(s.id)+' من '+M.dailyMax()+' · المجموع '+M.totalPoints(s.id)+'</p></div>'+
     (open.length?'<button class="btn btn-soft btn-sm quick" id="fullMark">'+F.icon("star")+' الدرجة الكاملة</button>':'')+'</div>'+
-    '<div class="crits">'+M.db.criteria.map(c=>{
+    (M.dayKind()==="attendance"?'<p class="day-rule">'+M.DAY_NOTE.attendance+'</p>':'')+'<div class="crits">'+M.dayCriteria().map(c=>{
       const e=M.dayEntry(s.id,c.id);
       if(e){ const o=M.option(c.id,e.optionId);
         return '<div class="cr locked" data-c="'+c.id+'"><div class="h"><span class="ic">'+F.icon(c.icon)+'</span><b>'+c.label+'<small>سُجّل '+M.fmt.time(e.at)+' · '+e.educator+(e.revisions.length?' · معدّل':'')+'</small></b><span class="mx">'+M.maxOf(c)+'</span></div>'+
@@ -377,8 +379,8 @@ function approve(){
 }
 function nextStudent(){
   const list=M.activeStudents().filter(s=>(!st.groupId||s.groupId===st.groupId)&&s.id!==st.studentId).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
-  const pending=list.filter(s=>M.db.criteria.some(c=>!M.dayEntry(s.id,c.id)));
-  const cur=M.student(st.studentId); const cnt=M.db.criteria.some(c=>!M.dayEntry(cur.id,c.id));
+  const pending=list.filter(s=>M.dayCriteria().some(c=>!M.dayEntry(s.id,c.id)));
+  const cur=M.student(st.studentId); const cnt=M.dayCriteria().some(c=>!M.dayEntry(cur.id,c.id));
   if(cnt) return cur.id;            // ما زال لهذا الطالب مجالات
   return (pending[0]||{}).id||null; // انتقل لطالب لم يكتمل
 }

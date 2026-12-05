@@ -113,7 +113,11 @@
   const criterion = (id) => DB.criteria.find((c) => c.id === id);
   const option = (cid, oid) => { const c = criterion(cid); return c && c.options.find((o) => o.id === oid); };
   const maxOf = (c) => Math.max(0, ...c.options.map((o) => +o.points || 0));
-  const dailyMax = () => DB.criteria.reduce((a, c) => a + maxOf(c), 0);
+  /* أسبوع المسابقة: الأحد–الأربعاء كل المجالات، الخميس الحضور فقط، الجمعة والسبت إجازة */
+  const dayKind = (day) => { const d = new Date((day || DB.day) + "T12:00:00").getDay(); return d <= 3 ? "full" : d === 4 ? "attendance" : "off"; };
+  const DAY_NOTE = { full: "", attendance: "الخميس: نقاط الحضور فقط", off: "الجمعة والسبت إجازة، لا تسجيل" };
+  const dayCriteria = (day) => { const k = dayKind(day); return k === "full" ? DB.criteria : k === "attendance" ? DB.criteria.filter((c) => c.id === "attendance") : []; };
+  const dailyMax = (day) => { const list = dayKind(day) === "off" ? DB.criteria : dayCriteria(day); return list.reduce((a, c) => a + maxOf(c), 0); };
   const activeStudents = () => DB.students.filter((s) => s.active !== false);
 
   function entries(f) {
@@ -182,6 +186,7 @@
       if (seenC.has(l.criterionId)) throw new MaydanError("DUP_LINE", "المجال مكرر في نفس العملية");
       seenC.add(l.criterionId);
       if (!option(l.criterionId, l.optionId)) throw new MaydanError("BAD_OPTION", "خيار تقييم غير صالح");
+      if (!dayCriteria().some((c) => c.id === l.criterionId)) throw new MaydanError("DAY_RULE", DAY_NOTE[dayKind()] || "هذا المجال غير متاح اليوم");
       if (dayEntry(studentId, l.criterionId)) throw new MaydanError("DUPLICATE", "سبق تسجيل «" + criterion(l.criterionId).short + "» لهذا الطالب اليوم");
     });
     const opts = { scope: "day" };
@@ -340,7 +345,7 @@
     get db() { return DB; }, useMemory,
     get cloud() { return CLOUD; }, setCloud(v) { CLOUD = !!v; }, _emit: emit, _uid: uid,
     reload: load, on(cb) { listeners.add(cb); return () => listeners.delete(cb); },
-    student, group, groupLabel, criterion, option, maxOf, dailyMax, activeStudents,
+    student, group, groupLabel, criterion, option, maxOf, dailyMax, dayKind, dayCriteria, DAY_NOTE, activeStudents,
     entries, dayPoints, totalPoints, dayEntry, ranking, groupStandings, rankOf,
     score, ingest, amend, voidEntry, upsert, remove, parseNames, addStudents, updateSettings, setDay, display,
     downloadCSV, fmt, todayISO, addDays, uid, MaydanError,
