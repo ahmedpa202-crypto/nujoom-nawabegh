@@ -83,7 +83,7 @@ img{image-rendering:auto}
 
 /* ---------- شاشة الحلقة ---------- */
 .class-grid{display:grid;grid-template-rows:auto 1fr;gap:1.4rem;height:100%}
-.hero{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:2.4rem;background:var(--gc);color:#fff;border-radius:2rem;padding:1.4rem 2.2rem;position:relative;overflow:hidden}
+.hero{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2.4rem;background:var(--gc);color:#fff;border-radius:2rem;padding:1.4rem 2.2rem;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;width:18rem;height:18rem;border-radius:50%;border:2.6rem solid #ffffff1f;left:-6rem;top:-9rem}
 .hero small{font-size:1.2rem;font-weight:700;opacity:.9}
 .hero h2{font-size:3rem;font-weight:900;line-height:1.15}
@@ -384,7 +384,7 @@ function viewMain(){
 function viewClass(){
   const v=$("#view"), g=M.group(GID);
   const rows=M.ranking({scope:"day",groupId:GID}).map(r=>Object.assign(r,{key:r.id}));
-  if(!v.querySelector(".class-grid")) v.innerHTML='<div class="class-grid"><div class="hero"><div><small id="hStage"></small><h2 id="hName"></h2></div><div class="k"><b id="hRank"></b><em>ترتيب المجموعة</em></div><div class="k"><span class="roll" id="hPts"></span><em>نقاط المجموعة اليوم</em></div><button class="bulk" id="bulkBtn" type="button">⚡ تسجيل جماعي</button></div><section class="panel"><div class="list" id="cl"></div></section></div>';
+  if(!v.querySelector(".class-grid")) v.innerHTML='<div class="class-grid"><div class="hero"><div><small id="hStage"></small><h2 id="hName"></h2></div><div class="k"><b id="hRank"></b><em>ترتيب المجموعة</em></div><div class="k"><span class="roll" id="hPts"></span><em>نقاط المجموعة اليوم</em></div></div><section class="panel"><div class="list" id="cl"></div></section></div>';
   const gs=M.groupStandings({scope:"day"}), me=gs.find(x=>x.id===GID);
   $("#hStage").textContent=g.stage||""; $("#hName").textContent="مجموعة "+g.name;
   $("#hRank").textContent=me&&me.points>0?me.rank+" من "+gs.length:"–"; F.roll($("#hPts"),me?me.points:0);
