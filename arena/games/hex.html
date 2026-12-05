@@ -256,8 +256,8 @@ button:focus-visible{outline:4px solid #f2b84b;outline-offset:4px}
     <button id="dJoin"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>انضمام الجوالات</button>
     <button id="dUndo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>تراجع</button>
     <button id="dShuf"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>حروف جديدة</button>
-    <button id="dSnd"><svg viewBox="0 0 24 24" id="sndI"></svg></button>
-    <button id="dFull"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+    <button id="dSnd" aria-label="الصوت" title="الصوت"><svg viewBox="0 0 24 24" id="sndI"></svg></button>
+    <button id="dFull" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     <button id="dHome"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg>الألعاب</button>
   </div>
 
@@ -441,6 +441,6 @@ $("inGo").onclick=()=>{ac();sfx.open();$("intro").classList.add("off");
 buildEdges();L=shuffle(LET.slice()).slice(0,N*N);G=Array(N*N).fill(-1);players();startRoom();
 setTimeout(()=>mascotSay($("inM"),"أهلاً بكم في نوابغ المستقبل! 👋",3000),1200);
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>

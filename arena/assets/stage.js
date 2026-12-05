@@ -211,7 +211,7 @@ ST.dock=function(items){const d=$("dock");d.innerHTML="";
       b.querySelector("#vOn").onchange=upd;b.querySelector("#vVol").oninput=upd;b.querySelector("#vVol").onchange=()=>ST.sfx.click();b.querySelector("#vOk").onclick=ST.close})}},
    {icon:"full",fn:()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}},
    {icon:"home",label:"الألعاب",fn:()=>location.href=BASE+"../index.html"}].forEach(it=>{
-    const b=document.createElement("button");if(it.id)b.id=it.id;b.innerHTML=ST.svg(it.icon)+(it.label?`<span>${it.label}</span>`:"");b.onclick=()=>{ST.sfx.click();it.fn()};d.append(b)})};
+    const b=document.createElement("button");if(it.id)b.id=it.id;{const AL={snd:"الصوت",mute:"الصوت",full:"ملء الشاشة",home:"الألعاب"},t=it.tip||it.label||AL[it.icon];if(t&&!it.label){b.setAttribute("aria-label",t);b.title=t}}b.innerHTML=ST.svg(it.icon)+(it.label?`<span>${it.label}</span>`:"");b.onclick=()=>{ST.sfx.click();it.fn()};d.append(b)})};
 /* حركة دخول لا تعطّل الحركات اللاحقة */
 document.addEventListener("animationend",e=>{if(e.animationName==="st-in"&&e.target.style&&e.target.style.animation)e.target.style.animation=""},true);
 ST.local=e=>{const r=$("stage").getBoundingClientRect();return[(e.clientX-r.left)/ST.scale,(e.clientY-r.top)/ST.scale]};

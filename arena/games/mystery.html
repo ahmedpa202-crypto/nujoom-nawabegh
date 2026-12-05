@@ -557,6 +557,6 @@ load().then(()=>{try{const s=JSON.parse(sessionStorage.getItem("nw_mys")||"null"
   const st=R.mode==="story";show("vGame");$("mapW").classList.toggle("hidden",st);$("story").classList.toggle("hidden",!st);$("gSkip").classList.toggle("hidden",st);$("gTimeC").classList.toggle("hidden",st);
   refresh().then(()=>{if(st)R.final?finale():chapter()});toast("تم استرجاع الجولة الجارية ✓")}}catch(e){}});
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>

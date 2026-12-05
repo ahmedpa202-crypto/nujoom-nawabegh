@@ -17,7 +17,7 @@ body{background:var(--ivory);color:var(--ink);min-height:100vh;overflow-x:hidden
 .top img{height:4.4rem}
 .top .end{justify-self:end}
 .top h1{font-weight:900;font-size:3.2rem;line-height:1.1;text-align:center}
-.top h1 em{font-style:normal;color:var(--coral)}
+.top h1 em{font-style:normal;color:var(--coral-ink)}
 .top p{text-align:center;color:var(--teal-700);font-weight:700;font-size:1.3rem}
 .main{display:grid;grid-template-columns:30rem 1fr;gap:2rem;align-items:center;min-height:0}
 /* لوحة التحكم */
@@ -27,7 +27,7 @@ body{background:var(--ivory);color:var(--ink);min-height:100vh;overflow-x:hidden
 .card h3 button{font-size:.95rem;font-weight:700;color:var(--teal-700)}
 .lists{display:flex;flex-wrap:wrap;gap:.5rem}
 .lists button{padding:.55rem 1rem;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:1rem;color:var(--ink-2)}
-.lists button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.lists button.on{background:var(--teal-700);border-color:var(--teal-700);color:#fff}.on small{color:#fff!important;opacity:1!important}
 .lists button small{font-weight:500;opacity:.8;margin-inline-start:.3rem}
 .toggle{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:1.05rem;cursor:pointer}
 .toggle input{width:1.3rem;height:1.3rem;accent-color:var(--teal)}
@@ -36,7 +36,7 @@ body{background:var(--ivory);color:var(--ink);min-height:100vh;overflow-x:hidden
 .spin{width:100%;font-size:1.8rem;font-weight:900;padding:1.1rem;border-radius:1.4rem;background:var(--coral);color:#fff;box-shadow:0 1rem 2rem -1rem var(--coral);transition:transform .2s,opacity .2s}
 .spin:hover{transform:translateY(-2px)}
 .spin:disabled{opacity:.5;pointer-events:none}
-.spin kbd{font-size:.9rem;opacity:.75;font-family:var(--font-num);font-weight:500;margin-inline-start:.5rem}
+.spin kbd{color:var(--coral-ink);background:#fff;border-radius:.4rem;padding:0 .4rem;font-size:.9rem;opacity:1;font-family:var(--font-num);font-weight:500;margin-inline-start:.5rem}
 .winners{display:flex;flex-direction:column;gap:.45rem;max-height:16rem;overflow:auto}
 .winners div{display:flex;justify-content:space-between;align-items:center;background:var(--ivory);border-radius:.8rem;padding:.5rem .8rem;font-weight:700}
 .winners div small{color:var(--muted);font-weight:500;font-family:var(--font-num)}
@@ -230,5 +230,6 @@ $("#editBtn").onclick=async()=>{
 fit(); render();
 })();
 </script>
+<script src="assets/js/dock.js" defer></script>
 </body>
 </html>

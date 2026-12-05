@@ -51,6 +51,6 @@ async function pickOne(){const L=list();if(!L.length)return;const el=$("pickN"),
   for(let k=0;k<22;k++){s.textContent=L[Math.random()*L.length|0];ST.sfx.tick();await ST.wait(50+k*12)}
   el.style.display="none";ST.win({label:"🎯 الطالب المختار",name:s.textContent,crown:"⭐",color:"#e8c27a",actions:[{label:"تمام",cls:"gold"}]})}
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>

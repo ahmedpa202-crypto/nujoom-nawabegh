@@ -58,6 +58,6 @@ function pick(i){if(stage!=="guess")return;stage="done";tries++;$("cup"+i).class
   else{$("msg").innerHTML=`<span style="color:#ff9c9c">❌ لا… كانت هنا</span>`;ST.sfx.no();setTimeout(()=>$("cup"+ball).classList.add("up"),600)}
   score();$("go").disabled=false;$("go").textContent="جولة جديدة 🔀"}
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>

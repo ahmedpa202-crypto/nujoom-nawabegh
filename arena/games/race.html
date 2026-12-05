@@ -70,6 +70,6 @@ function finish(w){if(!S)return;S0.del("game");const again=()=>{S.pos=S.pos.map(
   ST.win({label:"🏁 بطل السباق",name:S.T[w].name,color:ST.TC[w].c,crown:"🏆",rank:S.T.map((t,i)=>({name:t.name,color:ST.TC[i].c,s:S.pos[i]})).sort((a,b)=>b.s-a.s),
     actions:[{label:"سباق جديد",cls:"gold",fn:again},{label:"إغلاق",cls:"glass"}]})}
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>

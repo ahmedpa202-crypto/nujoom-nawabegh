@@ -74,6 +74,6 @@ function reveal(){if(shown||!L.length)return;clearInterval(tI);shown=true;const 
 function next(){if(!L.length)return;if(!shown){reveal();return}if(k+1<L.length){k++;ST.sfx.whoosh();show()}else finish()}
 function finish(){clearInterval(tI);if(!L.length)return;ST.rankWin(T,sc,()=>{L=QB.pick({stage:STG,cat:CAT,n:N});sc=T.map(()=>0);k=0;show()})}
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>

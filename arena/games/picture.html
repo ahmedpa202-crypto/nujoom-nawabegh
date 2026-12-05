@@ -36,7 +36,7 @@ $("arena").innerHTML=`<div id="fr" style="display:none"><div id="pic"><img id="i
 $("pick").onclick=settings;
 function settings(){ST.dialog(`<h2>الصورة المخفية</h2><div class="g2"><div class="full"><div class="lb">الصورة</div>
   <label class="bt glass" style="width:100%;cursor:pointer">📷 اختر صورة من جهازك<input type="file" id="fl" accept="image/*" style="display:none"></label>
-  <img id="pv" style="display:${src?"block":"none"};max-height:260px;margin:18px auto 0;border-radius:18px" src="${src||""}"></div>
+  <img id="pv" style="display:${src?"block":"none"};max-height:260px;margin:18px auto 0;border-radius:18px" ${src?`src="${src}"`:""}></div>
   <div class="full"><div class="lb">عدد المربعات</div><div id="gs"></div></div></div><div class="acts"><button class="bt coral" id="go">ابدأ</button><button class="bt glass" id="cx">إغلاق</button></div>`,b=>{
   let tmp=src;const gs=ST.opt(b.querySelector("#gs"),[3,4,5,6],R,v=>v*v+" مربع");
   b.querySelector("#fl").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{tmp=r.result;const p=b.querySelector("#pv");p.src=tmp;p.style.display="block"};r.readAsDataURL(f)};
@@ -52,6 +52,6 @@ function count(){const n=document.querySelectorAll(".tl:not(.open)").length;$("c
 function rand(){const c=[...document.querySelectorAll(".tl:not(.open)")];if(c.length)open(c[Math.random()*c.length|0])}
 function all(){const c=[...document.querySelectorAll(".tl:not(.open)")];c.forEach((t,i)=>setTimeout(()=>open(t),i*50));setTimeout(()=>{ST.sfx.fanfare();ST.celebrate("#e8c27a")},c.length*50+300)}
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>

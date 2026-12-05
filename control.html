@@ -173,10 +173,10 @@ body{background:var(--ivory);min-height:100vh}
   <div class="logos"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><img src="assets/logos/rasikh.svg" alt="شركة راسخ"></div>
   <h1>ميدان نوابغ<small id="dayLbl"></small></h1>
   <div class="sp"></div>
-  <div class="pill hide-sm" title="الطلاب المكتمل تسجيلهم اليوم"><span id="iDone"></span><b id="doneCount">0</b></div>
+  <div class="pill hide-sm" title="الطلاب المكتمل تسجيلهم اليوم"><span id="iDone"></span><b id="doneCount" style="color:var(--coral-ink)">0</b></div>
   <label class="pill"><span id="iEdu"></span><select id="educator" aria-label="المربي"></select></label>
   <a class="pill hide-sm" href="screens.html"><span id="iTv"></span> شاشة العرض</a>
-  <a class="pill hide-sm" href="admin.html"><span id="iAdm"></span></a>
+  <a class="pill hide-sm" href="admin.html" aria-label="لوحة الإدارة" title="لوحة الإدارة"><span id="iAdm" aria-hidden="true"></span></a>
 </header>
 <div class="progress-top"><i id="topProg"></i></div>
 
@@ -394,5 +394,6 @@ document.addEventListener("DOMContentLoaded",()=>{ if(window.MaydanCloud && Mayd
 F.stagger(document.querySelectorAll(".col"),{step:90});
 })();
 </script>
+<script src="assets/js/dock.js" defer></script>
 </body>
 </html>

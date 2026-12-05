@@ -76,6 +76,6 @@ function finish(){clearInterval(tI);const w=sc[0]===sc[1]?-1:sc[0]>sc[1]?0:1;
   ST.win({label:w<0?"انتهت المباراة":"🏆 بطل المباراة",name:w<0?"تعادل!":T[w].name,color:w<0?"#e8c27a":ST.TC[w].c,sub:`${T[0].name}  ${sc[0]} - ${sc[1]}  ${T[1].name}`,
     actions:[{label:"مباراة جديدة",cls:"gold",fn:()=>{sc=[0,0];round()}},{label:"إغلاق",cls:"glass"}]})}
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>

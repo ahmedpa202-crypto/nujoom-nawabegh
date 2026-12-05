@@ -106,6 +106,6 @@ function state(d){const b=$("bz");b.classList.remove("ready");
 $("bz").onclick=()=>{if($("bz").classList.contains("off"))return;J.send({t:"buzz",at:Date.now()});$("bz").classList.add("off");$("st").textContent="تم! ⏳";buzz(80)};
 ["code","name"].forEach(k=>$(k).onkeydown=e=>{if(e.key==="Enter")$("go").click()});
 </script>
-<a class="toon-home" href="../index.html">⟵ ميدان نوابغ</a>
+<script src="../assets/js/dock.js" data-base="../" defer></script>
 </body>
 </html>

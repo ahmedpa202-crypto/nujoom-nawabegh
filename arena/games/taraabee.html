@@ -73,6 +73,6 @@ function take(i){if(!canPick)return;canPick=false;hist.push({grid:grid.slice(),c
 function undo(){const h=hist.pop();if(!h)return ST.toast("لا يوجد ما يمكن التراجع عنه");grid=h.grid;cur=h.cur;setPick();ST.toast("تم التراجع — اختاروا مربعاً")}
 function finish(){if(!T.length)return;S0.del("game");ST.rankWin(T,T.map((_,i)=>grid.filter(x=>x===i).length),settings,{sub:"عدد المربعات المستحوذ عليها"})}
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>

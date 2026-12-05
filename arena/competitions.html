@@ -97,6 +97,6 @@ const t=SEASON.table().slice(0,5);
 $("top").innerHTML=t.length?t.map((r,i)=>`<li><i>${i+1}</i><b>${esc(r.name)}</b><span>${r.pts} نقطة <small>· ${r.tier.name}</small></span></li>`).join("")
   :`<li><b>لم تُسجَّل نتائج بعد. العبوا أي لعبة فرق لتظهر الفرق هنا.</b></li>`;
 </script>
-<a class="toon-home" href="../index.html">⟵ ميدان نوابغ</a>
+<script src="../assets/js/dock.js" data-base="../" defer></script>
 </body>
 </html>

@@ -84,6 +84,6 @@ function finish(){if(!S)return;S0.del("game");const[a,b]=S.g,w=a===b?-1:a>b?0:1;
   ST.win({label:w<0?"انتهت المباراة":"🏆 الفائز بالمباراة",name:w<0?"تعادل!":S.T[w].name,color:w<0?"#e8c27a":ST.TC[w].c,sub:`${S.T[0].name}  ${a} - ${b}  ${S.T[1].name}`,
     actions:[{label:"مباراة جديدة",cls:"gold",fn:()=>{S.g=[0,0];S.pos=0;hist=[];draw()}},{label:"إغلاق",cls:"glass"}]})}
 </script>
-<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+<script src="../../assets/js/dock.js" data-base="../../" defer></script>
 </body>
 </html>
