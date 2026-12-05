@@ -102,6 +102,13 @@ td .num{font-weight:800;font-size:16px}
 .side .out a{background:var(--ivory)}
 @media (max-width:1100px){ .stats,.kpis{grid-template-columns:repeat(2,1fr)} .grid2{grid-template-columns:1fr} }
 @media (max-width:800px){ .app{grid-template-columns:1fr} .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;overflow-x:auto} .side .brand,.side .t,.side .sec,.side .sp{display:none} main{padding:14px} .critcard .r{grid-template-columns:1fr 1fr 80px 36px} }
+.stg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 6px;font-weight:700;font-size:14px}
+.stg label{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer;background:#fff}
+.stg label:has(input:checked){background:var(--teal-50)}
+.stg input{accent-color:var(--teal-700)}
+.stg-tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.stg-tot div{border:2.5px solid var(--ink);border-radius:14px;padding:8px;text-align:center;background:#ffd24a}
+.stg-tot b{display:block;font:800 26px var(--font-num)}
 </style>
 </head>
 <body>
@@ -138,7 +145,7 @@ const esc=(s)=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;
 function side(){
   $("#side").innerHTML='<div class="brand"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><img src="assets/logos/rasikh.svg" alt="شركة راسخ"></div><div class="t">ميدان نوابغ<small>لوحة إدارة المسابقة</small></div>'+
     navFor().map(n=>n[0]==="sec"?'<div class="sec">'+n[1]+'</div>':'<a href="#'+n[0]+'" class="'+(route===n[0]?'on':'')+'">'+F.icon(n[1])+n[2]+'</a>').join("")+
-    '<div class="sp"></div><div class="out"><a href="control.html">'+F.icon("edit")+'واجهة المربي</a></div><div class="out"><a href="screens.html">'+F.icon("tv")+'شاشة العرض</a></div>'+
+    '<div class="sp"></div><div class="out"><a href="screens.html">'+F.icon("tv")+'شاشة العرض</a></div>'+
     (window.MaydanCloud&&MaydanCloud.teacher?'<div class="out"><a href="#" data-act="signOut">'+F.icon("x")+'خروج · '+esc(MaydanCloud.teacher.name)+'</a></div>':'');
 }
 addEventListener("hashchange",()=>{ route=location.hash.slice(1)||"overview"; render(); });
@@ -153,7 +160,7 @@ function overview(){
   const scored=all.filter(s=>M.db.criteria.every(c=>M.dayEntry(s.id,c.id))).length;
   const rank=M.ranking({scope:"day"}).slice(0,8);
   const recent=M.entries({all:true}).slice().sort((a,b)=>b.at.localeCompare(a.at)).slice(0,8);
-  return '<div class="hero"><div><h1>'+esc(M.db.settings.competitionName)+'</h1><p>'+M.fmt.date(day)+' · '+M.fmt.hijri(day)+'</p></div><div style="display:flex;gap:10px"><a class="btn btn-coral" href="control.html">'+F.icon("plus")+'تسجيل نقاط</a><a class="btn btn-ghost" href="screens.html">'+F.icon("tv")+'شاشة العرض</a></div></div>'+
+  return '<div class="hero"><div><h1>'+esc(M.db.settings.competitionName)+'</h1><p>'+M.fmt.date(day)+' · '+M.fmt.hijri(day)+'</p></div><div style="display:flex;gap:10px"><a class="btn btn-ghost" href="screens.html">'+F.icon("tv")+'شاشة العرض</a></div></div>'+
   '<div class="stats">'+
     stat("الطلاب",all.length,"في "+M.db.groups.length+" مجموعات","users","#e2f4f1","#1f9e8c")+
     stat("اكتمل تسجيلهم اليوم",scored+" / "+all.length,es.length+" عملية تسجيل","check","#f6f0e2","#8e7438")+
@@ -223,6 +230,7 @@ async function groupForm(g){
 
 /* ============ قواعد التقييم ============ */
 let draft=null;
+const STAGES=()=>{ const order=["الأولية","المتوسطة","العليا"], have=[...new Set(M.db.groups.map(g=>g.stage).filter(Boolean))]; return order.filter(x=>have.includes(x)).concat(have.filter(x=>!order.includes(x))); };
 function rules(){
   if(!draft) draft=JSON.parse(JSON.stringify(M.db.criteria));
   const max=draft.reduce((a,c)=>a+Math.max(0,...c.options.map(o=>+o.points||0)),0);
@@ -230,12 +238,17 @@ function rules(){
   return '<div class="box"><div class="bh"><h3>'+F.icon("star")+'مجالات التقييم ومستويات الأداء</h3><div class="filters"><button class="btn btn-ghost btn-sm" data-act="addCrit">'+F.icon("plus")+'مجال جديد</button><button class="btn btn-soft btn-sm" data-act="resetRules">تراجع</button><button class="btn btn-primary btn-sm" data-act="saveRules">'+F.icon("check")+'حفظ القواعد</button></div></div>'+
   '<p class="hist" style="margin-bottom:12px">التعديل لا يغيّر النقاط المسجلة سابقاً؛ يُطبَّق على التسجيلات الجديدة فقط. النبرة: «أعلى» ذهبي، «متوسط» فيروزي، «صفر» مرجاني.</p>'+
   draft.map((c,ci)=>'<div class="critcard"><div class="hd"><input class="input" data-f="label" data-c="'+ci+'" value="'+esc(c.label)+'" placeholder="اسم المجال"><input class="input" data-f="short" data-c="'+ci+'" value="'+esc(c.short)+'" placeholder="اسم مختصر"><div style="display:flex;gap:4px"><select class="input" data-f="icon" data-c="'+ci+'" style="width:110px">'+icons.map(i=>'<option '+(i===c.icon?'selected':'')+'>'+i+'</option>').join("")+'</select><button class="iconbtn danger" data-act="delCrit" data-c="'+ci+'">'+F.icon("trash")+'</button></div></div>'+
+    '<div class="stg"><span>يُقيَّم في:</span>'+STAGES().map(st=>'<label><input type="checkbox" data-f="stage" data-c="'+ci+'" value="'+esc(st)+'"'+((!c.stages||!c.stages.length||c.stages.includes(st))?' checked':'')+'> المرحلة '+esc(st)+'</label>').join("")+'</div>'+
     c.options.map((o,oi)=>'<div class="r"><input class="input" data-f="olabel" data-c="'+ci+'" data-o="'+oi+'" value="'+esc(o.label)+'" placeholder="المستوى"><select class="input" data-f="tone" data-c="'+ci+'" data-o="'+oi+'"><option value="top" '+(o.tone==="top"?'selected':'')+'>أعلى</option><option value="mid" '+(o.tone==="mid"?'selected':'')+'>متوسط</option><option value="zero" '+(o.tone==="zero"?'selected':'')+'>صفر</option></select><input class="input num" type="number" min="0" data-f="points" data-c="'+ci+'" data-o="'+oi+'" value="'+o.points+'"><button class="iconbtn danger" data-act="delOpt" data-c="'+ci+'" data-o="'+oi+'">'+F.icon("x")+'</button></div>').join("")+
     '<button class="btn btn-soft btn-sm" style="margin-top:8px" data-act="addOpt" data-c="'+ci+'">'+F.icon("plus")+'مستوى</button></div>').join("")+
-  '<div class="total-line"><span>الحد الأعلى اليومي للطالب</span><b>'+max+'</b></div></div>';
+  '<div class="total-line"><span>الحد الأعلى اليومي للطالب</span><b>'+max+'</b></div>'+
+  '<div class="stg-tot">'+STAGES().map(st=>'<div><small>المرحلة '+esc(st)+'</small><b>'+draft.filter(c=>!c.stages||!c.stages.length||c.stages.includes(st)).reduce((a,c)=>a+Math.max(0,...c.options.map(o=>+o.points||0)),0)+'</b></div>').join("")+'</div></div>';
 }
 document.addEventListener("input",e=>{
   const f=e.target.dataset.f; if(!f||!draft) return; const c=draft[+e.target.dataset.c];
+  if(f==="stage"){ const all=STAGES(), on=[...document.querySelectorAll('[data-f="stage"][data-c="'+e.target.dataset.c+'"]')].filter(x=>x.checked).map(x=>x.value);
+    if(!on.length){ e.target.checked=true; return F.toast("اختر مرحلة واحدة على الأقل","","err"); }
+    c.stages = on.length===all.length ? [] : on; render(); return; }
   if(f==="label"||f==="short"||f==="icon") c[f]=e.target.value;
   else { const o=c.options[+e.target.dataset.o]; if(f==="olabel") o.label=e.target.value; else if(f==="tone") o.tone=e.target.value; else { o.points=Math.max(0,+e.target.value||0); const max=draft.reduce((a,c)=>a+Math.max(0,...c.options.map(o=>+o.points||0)),0); $(".total-line b").textContent=max; } }
 });

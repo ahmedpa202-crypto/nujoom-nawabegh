@@ -116,8 +116,12 @@
   /* أسبوع المسابقة: الأحد–الأربعاء كل المجالات، الخميس الحضور فقط، الجمعة والسبت إجازة */
   const dayKind = (day) => { const d = new Date((day || DB.day) + "T12:00:00").getDay(); return d <= 3 ? "full" : d === 4 ? "attendance" : "off"; };
   const DAY_NOTE = { full: "", attendance: "الخميس: نقاط الحضور فقط", off: "الجمعة والسبت إجازة، لا تسجيل" };
-  const dayCriteria = (day) => { const k = dayKind(day); return k === "full" ? DB.criteria : k === "attendance" ? DB.criteria.filter((c) => c.id === "attendance") : []; };
-  const dailyMax = (day) => { const list = dayKind(day) === "off" ? DB.criteria : dayCriteria(day); return list.reduce((a, c) => a + maxOf(c), 0); };
+  /* تقييم لكل مرحلة: المجال بلا مراحل محددة يشمل الجميع */
+  const stageOf = (sid) => { const s = student(sid); return s ? group(s.groupId).stage || "" : ""; };
+  const criteriaFor = (stage) => DB.criteria.filter((c) => !stage || !c.stages || !c.stages.length || c.stages.includes(stage));
+  const dayCriteria = (day, stage) => { const k = dayKind(day), base = criteriaFor(stage); return k === "full" ? base : k === "attendance" ? base.filter((c) => c.id === "attendance") : []; };
+  const dailyMax = (day, stage) => { const list = dayKind(day) === "off" ? criteriaFor(stage) : dayCriteria(day, stage); return list.reduce((a, c) => a + maxOf(c), 0); };
+  const studentMax = (sid, day) => dailyMax(day, stageOf(sid));
   const activeStudents = () => DB.students.filter((s) => s.active !== false);
 
   function entries(f) {
@@ -186,7 +190,7 @@
       if (seenC.has(l.criterionId)) throw new MaydanError("DUP_LINE", "المجال مكرر في نفس العملية");
       seenC.add(l.criterionId);
       if (!option(l.criterionId, l.optionId)) throw new MaydanError("BAD_OPTION", "خيار تقييم غير صالح");
-      if (!dayCriteria().some((c) => c.id === l.criterionId)) throw new MaydanError("DAY_RULE", DAY_NOTE[dayKind()] || "هذا المجال غير متاح اليوم");
+      if (!dayCriteria(null, stageOf(studentId)).some((c) => c.id === l.criterionId)) throw new MaydanError("DAY_RULE", DAY_NOTE[dayKind()] || "هذا المجال غير مخصص لمرحلة الطالب");
       if (dayEntry(studentId, l.criterionId)) throw new MaydanError("DUPLICATE", "سبق تسجيل «" + criterion(l.criterionId).short + "» لهذا الطالب اليوم");
     });
     const opts = { scope: "day" };
@@ -203,7 +207,7 @@
     const top = ranking(opts)[0];
     after.isLeader = !!top && top.id === studentId && top.points > 0;
     after.newLeader = after.isLeader && before.leader !== studentId;
-    after.perfect = after.day >= dailyMax();
+    after.perfect = after.day >= studentMax(studentId);
     audit("score", { studentId, entries: created.map((e) => e.id), points: sum(created) });
     persist();
     emit("score", { studentId, entries: created, added: sum(created), before, after, educator });
@@ -239,7 +243,7 @@
     const top = ranking(opts)[0];
     after.isLeader = !!top && top.id === s.id && top.points > 0;
     after.newLeader = after.isLeader && before.leader !== s.id;
-    after.perfect = after.day >= dailyMax();
+    after.perfect = after.day >= studentMax(studentId);
     persist();
     return emit("score", { studentId: s.id, entries: created, added: sum(created), before, after, educator: created[0].educator, source: "platform" });
   }
@@ -345,7 +349,7 @@
     get db() { return DB; }, useMemory,
     get cloud() { return CLOUD; }, setCloud(v) { CLOUD = !!v; }, _emit: emit, _uid: uid,
     reload: load, on(cb) { listeners.add(cb); return () => listeners.delete(cb); },
-    student, group, groupLabel, criterion, option, maxOf, dailyMax, dayKind, dayCriteria, DAY_NOTE, activeStudents,
+    student, group, groupLabel, criterion, option, maxOf, dailyMax, dayKind, dayCriteria, DAY_NOTE, stageOf, criteriaFor, studentMax, activeStudents,
     entries, dayPoints, totalPoints, dayEntry, ranking, groupStandings, rankOf,
     score, ingest, amend, voidEntry, upsert, remove, parseNames, addStudents, updateSettings, setDay, display,
     downloadCSV, fmt, todayISO, addDays, uid, MaydanError,
