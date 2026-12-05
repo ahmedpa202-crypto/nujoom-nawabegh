@@ -5,7 +5,7 @@ const BASE=(document.currentScript&&document.currentScript.src||"").replace(/[^/
 const FILES=["click","hover","tick","open","pluck","drop","flip","swish","chime","chime2","chime3","chime4","err","thud","bong","ding","ring","low","coins","shuffle","dice","hit","hit2","build","up","down","pizup","trill","wah","two","lick"];
 const st=n=>Math.pow(2,n/12),PENTA=[0,2,4,7,9];
 let on=true;try{const v=localStorage.getItem("nw_global_snd");if(v!=null)on=JSON.parse(v)}catch(e){}
-let vol=.8;try{const v=localStorage.getItem("nw_global_vol");if(v!=null)vol=Math.max(0,Math.min(1,+v))}catch(e){}
+let vol=.4;try{const v=localStorage.getItem("nw_global_vol2");if(v!=null)vol=Math.max(0,Math.min(1,+v))}catch(e){}
 let AC,master,wet,raw={},buf={},last={};
 
 function ctx(){
@@ -16,7 +16,7 @@ function ctx(){
   /* صدى قاعة قصير مولَّد */
   const len=AC.sampleRate*1.7|0,ir=AC.createBuffer(2,len,AC.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const n=(Math.random()*2-1)*Math.pow(1-i/len,2.6);lp+=(n-lp)*.35;d[i]=lp}}
-  const conv=AC.createConvolver();conv.buffer=ir;wet=AC.createGain();wet.gain.value=.9;wet.connect(conv).connect(master);
+  const conv=AC.createConvolver();conv.buffer=ir;wet=AC.createGain();wet.gain.value=.35;wet.connect(conv).connect(master);
   for(const k in raw)decode(k);
   return AC}
 function decode(k){if(!AC||buf[k]||!raw[k])return;const a=raw[k];raw[k]=null;
@@ -36,24 +36,24 @@ function cue(name,list,gap=45){return()=>{const n=performance.now();if(n-(last[n
 
 const triad=(t,g,rev,up=0)=>[["hit",{t,g,rev,r:st(up)}],["hit",{t,g:g*.8,r:st(up+4)}],["hit",{t,g:g*.8,r:st(up+7)}]];
 const sfx={
-  click:cue("click",[["click",{v:.04}]]),
-  hover:cue("hover",[["hover",{v:.05}]]),
-  tick:cue("tick",[["tick",{v:.02}]],20),
+  click:cue("click",[["click",{v:.04,g:.45}]],90),
+  hover:()=>{},
+  tick:cue("tick",[["tick",{v:.02,g:.3}]],250),
   open:cue("open",[["open",{rev:.15}]]),
   whoosh:cue("whoosh",[["swish",{v:.06}]]),
   flip:cue("flip",[["flip",{v:.08}]]),
   deal:cue("deal",[["shuffle",{g:.8}]]),
   dice:cue("dice",[["dice"]]),
   ok:cue("ok",[["up",{rev:.25}],["chime",{t:.3,g:.7,rev:.3}]]),
-  no:cue("no",[["err"],["two",{t:.04,g:.6,r:st(-5),rev:.1}]]),
+  no:cue("no",[["err",{g:.5}]]),
   claim:cue("claim",[["pizup",{rev:.2}],["chime2",{t:.26,g:.8,rev:.3}]]),
-  boom:cue("boom",[["hit",{r:.8,rev:.35}],["thud",{g:.9}],["bong"]]),
+  boom:cue("boom",[["thud",{g:.6}]]),
   bell:cue("bell",[["ding",{rev:.4}],["ring",{t:.12,g:.6,rev:.4}]]),
-  buzz:cue("buzz",[["hit2",{rev:.2}],["low",{g:.8}]]),
+  buzz:cue("buzz",[["hit2",{g:.6,rev:.1}]]),
   join:cue("join",[["chime3",{rev:.15}]]),
   riser:cue("riser",[["build",{rev:.35}]]),
-  alarm:cue("alarm",[["trill",{rev:.15}],["bong"],["bong",{t:.45}],["bong",{t:.9}]]),
-  lose:cue("lose",[["wah",{rev:.2}]]),
+  alarm:cue("alarm",[["bong",{g:.6}]]),
+  lose:cue("lose",[["low",{g:.5}]]),
   pick:cue("pick",[...triad(0,.8,.4),["chime2",{t:.05,rev:.3}],["coins",{t:.1,g:.5}]]),
   goal:cue("goal",[["build",{rev:.3}],["lick",{t:.78,rev:.3}],["coins",{t:.9,g:.6}],...triad(1.5,.8,.5)]),
   fanfare:cue("fanfare",[["up",{rev:.2}],["up",{t:.46,r:st(7),rev:.2}],...triad(.8,.9,.4),...triad(1.04,.6,.2),...triad(1.16,.6,.2),...triad(1.46,1,.6),
@@ -67,7 +67,7 @@ const safe=new Proxy(sfx,{get:(t,k)=>t[k]||(()=>{})});
 
 window.NWA={sfx:safe,unlock,one,get on(){return on},set on(v){on=!!v;try{localStorage.setItem("nw_global_snd",JSON.stringify(on))}catch(e){}},
   /* مستوى الصوت 0..1 — يُحفظ على الجهاز */
-  get vol(){return vol},set vol(v){vol=Math.max(0,Math.min(1,+v||0));if(master)master.gain.value=.9*vol;try{localStorage.setItem("nw_global_vol",vol)}catch(e){}},
+  get vol(){return vol},set vol(v){vol=Math.max(0,Math.min(1,+v||0));if(master)master.gain.value=.9*vol;try{localStorage.setItem("nw_global_vol2",vol)}catch(e){}},
   /* قائمة للتجربة في «غرفة الصوت» */
   LIST:[["riser","بداية اللعبة"],["click","نقرة"],["open","فتح سؤال"],["bell","الجرس مفتوح"],["buzz","ضغطة الجرس"],["ok","إجابة صحيحة"],["no","إجابة خاطئة"],["claim","الاستحواذ على خلية"],
     ["boom","ارتطام"],["flip","قلب بطاقة"],["whoosh","انتقال"],["tick","دقّة المؤقت"],["alarm","انتهى الوقت"],["goal","هدف"],["pick","إعلان الاختيار"],["fanfare","الفوز"],["lose","خسارة"]]};
