@@ -243,7 +243,7 @@
     const top = ranking(opts)[0];
     after.isLeader = !!top && top.id === s.id && top.points > 0;
     after.newLeader = after.isLeader && before.leader !== s.id;
-    after.perfect = after.day >= studentMax(studentId);
+    after.perfect = after.day >= studentMax(s.id);
     persist();
     return emit("score", { studentId: s.id, entries: created, added: sum(created), before, after, educator: created[0].educator, source: "platform" });
   }
