@@ -229,6 +229,29 @@
   api.deleteTeacher = (id) => rpc("delete_teacher", { p_pin: pin, p_id: id });
   api.errorText = msg;
 
+  /* ------------------------------------------- يوم الهمّة (supabase/004_hima.sql) */
+  const himaSubs = new Set(); let himaCh = null;
+  api.hima = {
+    async load() {
+      const [p, s] = await Promise.all([sb.from("hima_progress").select("student_id,verses,updated_at"), sb.from("hima_state").select("*").eq("id", 1).maybeSingle()]);
+      if (p.error) throw p.error; if (s.error) throw s.error;
+      const map = {}; (p.data || []).forEach((r) => { map[r.student_id] = r.verses; });
+      return { progress: map, state: s.data || { active: false, total: 89 } };
+    },
+    set: (studentId, verses) => rpc("set_hima", { p_pin: pin, p_student: studentId, p_verses: verses }),
+    setState: (active, total) => rpc("set_hima_state", { p_pin: pin, p_active: active, p_total: total == null ? null : total }),
+    reset: () => rpc("reset_hima", { p_pin: pin }),
+    // يستدعي cb({type:"progress", row}) أو cb({type:"state", row}) عند أي تغيير من أي جهاز
+    subscribe(cb) {
+      himaSubs.add(cb);
+      if (!himaCh) himaCh = sb.channel("maydan-hima")
+        .on("postgres_changes", { event: "*", schema: "public", table: "hima_progress" }, (x) => himaSubs.forEach((f) => f({ type: "progress", row: x.new && x.new.student_id ? x.new : null, old: x.old })))
+        .on("postgres_changes", { event: "*", schema: "public", table: "hima_state" }, (x) => himaSubs.forEach((f) => f({ type: "state", row: x.new })))
+        .subscribe();
+      return () => himaSubs.delete(cb);
+    }
+  };
+
   function injectPickerStyle() {
     if (document.getElementById("who-pick-css")) return;
     const s = document.createElement("style"); s.id = "who-pick-css";
