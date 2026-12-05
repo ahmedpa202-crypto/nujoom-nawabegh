@@ -145,7 +145,31 @@ img{image-rendering:auto}
 .switch a.on{background:#ffd24a;border-color:#ffd24a;color:var(--ink)}
 .switch #fs{margin-top:.4rem;text-align:center;background:#ffd24a;border-color:#ffd24a;color:var(--ink)}
 .switch a:focus-visible,.switch button:focus-visible{outline:3px solid #2aa4ff;outline-offset:2px}
-body.idle .switch{transform:translate(110%,-50%);opacity:0;pointer-events:none}
+.switch{top:0;bottom:0;transform:translateX(110%);max-height:none;border-radius:1.6rem 0 0 1.6rem;padding-top:5rem;opacity:1}
+.switch.open{transform:none}
+.menu-btn{position:fixed;top:1.2rem;right:1.2rem;z-index:21;width:3.6rem;height:3.6rem;border-radius:1.1rem;border:3px solid var(--ink);background:#ffd24a;box-shadow:0 .3rem 0 var(--ink);display:grid;place-items:center;cursor:pointer;transition:opacity .3s,transform .15s}
+.menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:1.6rem;height:.22rem;border-radius:.2rem;background:var(--ink);position:relative;transition:transform .25s,background .2s}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;inset-inline:0}
+.menu-btn span::before{top:-.5rem}.menu-btn span::after{top:.5rem}
+.menu-btn[aria-expanded=true] span{background:transparent}
+.menu-btn[aria-expanded=true] span::before{transform:translateY(.5rem) rotate(45deg)}
+.menu-btn[aria-expanded=true] span::after{transform:translateY(-.5rem) rotate(-45deg)}
+.menu-btn:active{transform:translateY(.3rem);box-shadow:none}
+.menu-btn:focus-visible{outline:3px solid #2aa4ff;outline-offset:3px}
+.veil{position:fixed;inset:0;z-index:19;background:#0006;opacity:0;pointer-events:none;transition:opacity .3s}
+.veil.on{opacity:1;pointer-events:auto}
+body.idle .menu-btn:not([aria-expanded=true]){opacity:0;pointer-events:none}
+.md-dock-btn{display:none!important}
+/* ألوان الموقع: عاجي + حبر + فيروزي */
+.switch{background:var(--ivory);color:var(--ink);border:3px solid var(--ink);border-inline-end:0;box-shadow:-.5rem 0 0 #0001}
+.switch .lbl{color:var(--teal-700)}
+.switch .sep{background:var(--line-2)}
+.switch a,.switch button{color:var(--ink);background:#fff;border:2.5px solid var(--ink);box-shadow:0 .2rem 0 var(--ink)}
+.switch a:hover,.switch button:hover{background:var(--teal-50)}
+.switch a.on{background:var(--teal-700);border-color:var(--ink);color:#fff}
+.switch #fs{background:#ffd24a;border-color:var(--ink);color:var(--ink)}
+.menu-btn{background:#fff}
+.top .brand:first-child{margin-inline-start:4.6rem}
 body.idle .md-dock-btn{opacity:0;pointer-events:none}
 .md-dock-btn{transition:opacity .3s}
 
@@ -218,6 +242,8 @@ body.idle{cursor:none}
     <div class="time"><b id="clock"></b><small id="ampm"></small></div>
   </footer>
 </div>
+<button class="menu-btn" id="menuBtn" type="button" aria-label="القائمة" aria-expanded="false" aria-controls="switch"><span></span></button>
+<div class="veil" id="veil"></div>
 <nav class="switch" id="switch" aria-label="الشاشات"></nav>
 <div class="reveal" id="reveal" aria-live="assertive"></div>
 
@@ -359,10 +385,14 @@ function nav(){
   const cur=SCREEN==="groups"?"groups":SCREEN==="class"?hashOf(M.group(GID)):"";
   const L=(h,t,on,x)=>'<a href="'+h+'"'+(x||"")+(on?' class="on" aria-current="page"':"")+'>'+t+'</a>';
   $("#switch").innerHTML='<div class="grp"><span class="lbl">الشاشة</span>'+L("#","العامة",cur===""," data-h=\"\"")+L("#groups","المجموعات",cur==="groups")+'<span class="sep" aria-hidden="true"></span><span class="lbl">الحلقات</span>'+
-    M.db.groups.map(g=>L("#"+hashOf(g),g.name,cur===hashOf(g))).join("")+'</div><button id="fs" type="button">⛶ ملء الشاشة</button>';
+    M.db.groups.map(g=>L("#"+hashOf(g),g.name,cur===hashOf(g))).join("")+'<span class="sep" aria-hidden="true"></span><span class="lbl">الأقسام</span>'+L("index.html","الرئيسية")+L("hima.html","يوم الهمّة")+L("arena/index.html","الألعاب")+L("wheel.html","عجلة الحظ")+L("control.html","تسجيل النقاط")+'</div><button id="fs" type="button">⛶ ملء الشاشة</button>';
 }
 $("#switch").addEventListener("click",e=>{ const a=e.target.closest("a"); if(a&&a.dataset.h===""){ e.preventDefault(); history.replaceState(null,"",location.pathname); location.reload(); } if(e.target.id==="fs"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); } });
 let idleT; const wake=()=>{ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add("idle"),4000); };
+const mb=$("#menuBtn"),sw=$("#switch"),vl=$("#veil");
+function menu(o){ sw.classList.toggle("open",o); vl.classList.toggle("on",o); mb.setAttribute("aria-expanded",o); if(o){ const f=sw.querySelector("a.on")||sw.querySelector("a"); f&&f.focus(); } }
+mb.onclick=()=>menu(mb.getAttribute("aria-expanded")!=="true"); vl.onclick=()=>menu(false);
+addEventListener("keydown",e=>{ if(e.key==="Escape") menu(false); });
 addEventListener("mousemove",wake); addEventListener("touchstart",wake); wake();
 
 /* ======================= إعلان اسم الطالب مع كل تسجيل ======================= */
