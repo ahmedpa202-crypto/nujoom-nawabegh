@@ -311,7 +311,7 @@ function render(){ head(); ({main:viewMain,class:viewClass,groups:viewGroups})[S
 /* ---------- مبدّل الشاشات ---------- */
 function nav(){
   const cur=SCREEN==="groups"?"groups":SCREEN==="class"?hashOf(M.group(GID)):"";
-  $("#switch").innerHTML='<a href="index.html">الرئيسية</a><a href="wheel.html">عجلة الحظ</a><a href="#" data-h="" class="'+(cur===""?"on":"")+'">العامة</a><a href="#groups" class="'+(cur==="groups"?"on":"")+'">المجموعات</a>'+
+  $("#switch").innerHTML='<a href="index.html">الرئيسية</a><a href="wheel.html">عجلة الحظ</a><a href="hima.html">يوم الهمّة</a><a href="lamps.html">سباق المصابيح</a><a href="arena/index.html">الألعاب</a><a href="#" data-h="" class="'+(cur===""?"on":"")+'">العامة</a><a href="#groups" class="'+(cur==="groups"?"on":"")+'">المجموعات</a>'+
     M.db.groups.map(g=>'<a href="#'+hashOf(g)+'" class="'+(cur===hashOf(g)?"on":"")+'">'+g.name+'</a>').join("")+'<button id="fs">ملء الشاشة</button>';
 }
 $("#switch").addEventListener("click",e=>{ const a=e.target.closest("a"); if(a&&a.dataset.h===""){ e.preventDefault(); history.replaceState(null,"",location.pathname); location.reload(); } if(e.target.id==="fs"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); } });
