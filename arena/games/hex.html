@@ -335,7 +335,7 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clear
 const LET="ابتثجحخدذرزسشصضطظعغفقكلمنهوي".split("");
 const N=5,R=80,W=Math.sqrt(3)*R,VS=1.5*R,BW=N*W+W/2,BH=2*R+(N-1)*VS,OX=960-BW/2+W/2,OY=540-BH/2+R;
 const C={A:"#ff7a59",B:"#22c3ad"},TEAMS=()=>[{name:S.names[0],c:"#ff7a59",d:"#e2512f",l:"#ffb29b"},{name:S.names[1],c:"#22c3ad",d:"#0f8f7e",l:"#7ff0de"}];
-let S=store.get("state",null)||{names:["الفريق المرجاني","الفريق الفيروزي"],best:2,time:30,wins:[0,0],round:1,custom:""};
+let S=store.get("state",null)||{names:["الفرسان","الأبطال"],best:2,time:30,wins:[0,0],round:1,custom:""};
 let G=[],L=[],hist=[],over=false,sel=-1,used={},Q=null,buzzed=null,blocked=[];
 const save=()=>store.set("state",{...S,G,L});
 
@@ -434,7 +434,7 @@ let tmp={};
 function openSet(){tmp={best:S.best,time:S.time};$("iA").value=S.names[0];$("iB").value=S.names[1];$("iQ").value=S.custom||"";
   opt("oBest",[1,2,3],S.best,v=>v===1?"جولة واحدة":v===2?"الأفضل من 3":"الأفضل من 5",v=>tmp.best=v);opt("oTime",[0,15,30,60],S.time,v=>v?v+" ثانية":"بدون وقت",v=>tmp.time=v);$("set").classList.add("on")}
 $("dSet").onclick=openSet;$("sClose").onclick=()=>$("set").classList.remove("on");
-$("sGo").onclick=()=>{S.names=[$("iA").value.trim()||"الفريق المرجاني",$("iB").value.trim()||"الفريق الفيروزي"];S.best=tmp.best;S.time=tmp.time;S.custom=$("iQ").value;S.wins=[0,0];S.round=1;
+$("sGo").onclick=()=>{S.names=[$("iA").value.trim()||"الفرسان",$("iB").value.trim()||"الأبطال"];S.best=tmp.best;S.time=tmp.time;S.custom=$("iQ").value;S.wins=[0,0];S.round=1;
   $("set").classList.remove("on");newBoard();if(H)H.all({t:"teams",teams:TEAMS()});setTimeout(()=>$("joinBig").classList.add("on"),900)};
 $("inGo").onclick=()=>{ac();sfx.open();$("intro").classList.add("off");
   setTimeout(()=>{const st=store.get("state",null);if(st&&st.G&&st.L&&st.G.some(x=>x>=0)){G=st.G;L=st.L;buildCells(true);toast("تم استرجاع آخر مباراة ✓")}else{openSet();newBoard()}},500)};

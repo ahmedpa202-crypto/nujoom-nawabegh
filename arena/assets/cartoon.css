@@ -29,3 +29,10 @@ img{border-radius:inherit}
   padding:6px 14px;box-shadow:0 5px 0 #0b0e15;text-decoration:none}
 .toon-home:active{transform:translateY(4px);box-shadow:0 1px 0 #0b0e15}
 @media (prefers-reduced-motion:reduce){button,.btn{transition:none !important}}
+/* بطاقات فهرس الألعاب */
+.gc{border:3px solid #0b0e15 !important;border-radius:26px !important;box-shadow:0 7px 0 #0b0e15 !important;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s !important}
+.gc:hover{transform:translateY(-6px) rotate(-.8deg) !important;box-shadow:0 12px 0 #0b0e15 !important}
+.gc .poster{border-bottom:3px solid #0b0e15}
+.gc .tag{font-family:"Baloo Bhaijaan 2","Tajawal",sans-serif;border:2px solid #0b0e15;transform:rotate(-6deg)}
+.gc h3{font-size:1.35em}
+.nav a{font-weight:800}

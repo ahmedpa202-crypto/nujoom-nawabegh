@@ -181,7 +181,7 @@ footer .lgs{display:flex;gap:10px}footer img{height:44px;background:#fff;border-
 <header class="top"><div class="wrap">
   <a class="plate" href="index.html" aria-label="الرئيسية"><img src="assets/nawabegh.png" alt="نوابغ المستقبل"></a>
   <b>الألعاب التنافسية والثقافية</b>
-  <nav class="nav"><a href="#games">الألعاب</a><a href="competitions.html">المسابقات</a><a href="bank.html">بنك الأسئلة</a><a href="#league">دوري الفصل</a><a href="#tools">الأدوات</a><a class="join" href="join.html">انضم بكود</a></nav>
+  <nav class="nav"><a href="../index.html">ميدان نوابغ</a><a href="#games">الألعاب</a><a href="competitions.html">المسابقات</a><a href="bank.html">بنك الأسئلة</a><a href="#league">دوري الفصل</a><a href="#tools">الأدوات</a><a class="join" href="join.html">انضم بكود</a></nav>
 </div></header>
 
 <main>
@@ -265,7 +265,7 @@ footer .lgs{display:flex;gap:10px}footer img{height:44px;background:#fff;border-
 <script>
 document.documentElement.lang="ar";document.documentElement.dir="rtl";
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const GAMES=[["quiz","تحدي المعرفة","أسئلة اختيار من متعدد من بنك نوابغ، تختار المرحلة والمجال وعدد الأسئلة.","٢–٦ فرق",1],["hex","حروف نوابغ","وصّل خلايا الحروف بلون فريقك من طرف لطرف، مع جرس من الجوال.","فريقان",1],
+const GAMES=[["lamps","سباق المصابيح","الصورة مخفية في الظلام والمصابيح تكشفها شيئاً فشيئاً؛ أول فريق يعرفها يتقدم.","٢–٣ فرق",1,"../lamps.html"],["hima","يوم الهمّة","حفظ المنظومة البيضاء: سجّل البيت الذي وصل إليه كل طالب، وكل بيت بعشر نقاط.","الفرسان · الأبطال",1,"../hima.html"],["quiz","تحدي المعرفة","أسئلة اختيار من متعدد من بنك نوابغ، تختار المرحلة والمجال وعدد الأسئلة.","٢–٦ فرق",1],["hex","حروف نوابغ","وصّل خلايا الحروف بلون فريقك من طرف لطرف، مع جرس من الجوال.","فريقان",1],
  ["mystery","لغز نوابغ","حادثة غامضة في المدرسة: زوروا المرافق، أجيبوا عن تحديات القيم، اجمعوا الأدلة، واكشفوا المتسبب ومكان الإخفاء.","٢–٦ فرق",1],
  ["taraabee","ترابيع","استحوذ على المربع وما حوله، وانتزع مربعات المنافسين.","٢–٦ فرق"],
  ["football","الملعب","كل إجابة صحيحة تقرّب الكرة من مرمى الخصم حتى الهدف.","فريقان"],
@@ -275,10 +275,10 @@ const GAMES=[["quiz","تحدي المعرفة","أسئلة اختيار من م�
 const TOOLS=[["picture","الصورة المخفية","اكشف المربعات وخمّن الصورة التي خلفها."],["cups","وين الكرة؟","الأكواب تتحرك، ركّز وخمّن مكان الكرة."],
  ["cipher","الشيفرة","فكّ الكلمة السرية من رموز الحروف."],["wheel","عجلة الاختيار","اختيار عشوائي لطالب أو سؤال أو تحدٍّ."],
  ["timer","المؤقتات","مؤقت سباق متحرك ومؤقت بثلاث مراحل."],["draw","القرعة","قسّم الطلاب إلى فرق بشكل عشوائي وعادل."]];
-const LV={quiz:"pum",hex:"pum",mystery:"pu",taraabee:"pum",football:"pum",race:"pum",xo:"pum",memory:"pu",picture:"pum",cups:"pu",cipher:"pum",wheel:"pum",timer:"pum",draw:"pum"};
+const LV={lamps:"pum",hima:"pum",quiz:"pum",hex:"pum",mystery:"pu",taraabee:"pum",football:"pum",race:"pum",xo:"pum",memory:"pu",picture:"pum",cups:"pu",cipher:"pum",wheel:"pum",timer:"pum",draw:"pum"};
 const SN={p:"الأولية",u:"العليا",m:"المتوسطة"};
 const stages=id=>{const l=LV[id]||"";return l.length===3?"كل المراحل":[...l].map(c=>SN[c]).join(" · ")};
-const card=g=>`<a class="gc" data-id="${g[0]}" href="games/${g[0]}.html" style="${PICTO_VARS(g[0])}"><div class="poster">${PICTO(g[0])}${g[4]?'<span class="tag">جديد</span>':""}</div>
+const card=g=>`<a class="gc" data-id="${g[0]}" href="${g[5]||"games/"+g[0]+".html"}" style="${PICTO_VARS(g[0])}"><div class="poster">${PICTO(g[0])}${g[4]?'<span class="tag">جديد</span>':""}</div>
  <div class="gb"><h3>${g[1]}</h3><p>${g[2]}</p><div class="meta">${g[3]?`<span>${g[3]}</span>`:""}<span>${stages(g[0])}</span></div></div></a>`;
 $("g1").innerHTML=GAMES.map(card).join("");$("g2").innerHTML=TOOLS.map(card).join("");
 document.querySelectorAll(".gc").forEach(a=>{a.addEventListener("pointerenter",()=>NWA.sfx.hover());a.addEventListener("click",()=>NWA.sfx.click())});

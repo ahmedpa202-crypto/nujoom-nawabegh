@@ -149,7 +149,7 @@ const $=id=>document.getElementById(id);
 const ST=window.ST={BASE,$};
 ST.TC=[{c:"#ff7a59",d:"#d9472a",l:"#ffab92"},{c:"#22c3ad",d:"#0f7a6c",l:"#6ff0dc"},{c:"#f2b84b",d:"#b07a16",l:"#ffe09a"},
        {c:"#9b7bff",d:"#5b3fd0",l:"#c9b8ff"},{c:"#4aa8ff",d:"#1f63c8",l:"#a6d4ff"},{c:"#ff6fae",d:"#c7357a",l:"#ffb3d4"}];
-ST.TN=["الفريق المرجاني","الفريق الفيروزي","الفريق الذهبي","الفريق البنفسجي","الفريق الأزرق","الفريق الوردي"];
+ST.TN=["الفرسان","الأبطال","الفريق الذهبي","الفريق البنفسجي","الفريق الأزرق","الفريق الوردي"];
 ST.esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 ST.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 ST.wait=ms=>new Promise(r=>setTimeout(r,ms));

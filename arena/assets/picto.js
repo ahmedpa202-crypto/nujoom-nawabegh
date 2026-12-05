@@ -33,13 +33,15 @@ P.draw=()=>{let s=`<path d="M100 20v100" stroke="${C}" stroke-width="3" stroke-d
   [[44,40,A],[70,64,A],[38,84,A],[66,106,A],[134,36,B],[160,62,B],[130,84,B],[158,108,B]].forEach(([x,y,f])=>s+=`<circle cx="${x}" cy="${y}" r="12" fill="${f}"/>`);return wrap(s)};
 P.quiz=()=>wrap(`<rect x="40" y="14" width="120" height="44" rx="12" fill="#fff"/><path d="M92 26a9 9 0 1 1 12 8c-3 1-4 3-4 6" stroke="${B}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="50" r="3.500" fill="${B}"/>
   <rect x="26" y="70" width="70" height="24" rx="8" fill="${A}"/><rect x="104" y="70" width="70" height="24" rx="8" fill="none" stroke="${C}" stroke-width="3"/><rect x="26" y="102" width="70" height="24" rx="8" fill="none" stroke="${C}" stroke-width="3"/><rect x="104" y="102" width="70" height="24" rx="8" fill="none" stroke="${C}" stroke-width="3"/>`);
+P.lamps=()=>wrap(`<circle cx="100" cy="58" r="34" fill="${A}"/><rect x="86" y="88" width="28" height="22" rx="5" fill="${B}"/><path d="M90 116h20" stroke="${B}" stroke-width="6" stroke-linecap="round"/><path d="M100 10v-4M52 30l-6-5M148 30l6-5M40 62h-8M160 62h8" stroke="${C}" stroke-width="6" stroke-linecap="round"/><path d="M90 66l10-14 10 14" fill="none" stroke="${B}" stroke-width="5" stroke-linejoin="round"/>`);
+P.hima=()=>wrap(`<path d="M100 14l12 25 27 4-20 19 5 27-24-13-24 13 5-27-20-19 27-4z" fill="${A}"/><rect x="36" y="104" width="128" height="16" rx="8" fill="${C}"/><rect x="36" y="104" width="84" height="16" rx="8" fill="${B}"/>`);
 P.none=()=>wrap(`<circle cx="100" cy="70" r="30" fill="${A}"/>`);
 window.PICTO=k=>(P[k]||P.none)();
 /* ألوان الملصقات لكل لعبة: [خلفية, أ, ب, ج] */
 window.PICTO_COL={quiz:["#123f3a","#ef6c4d","#0f3b38","#ffffff70"],hex:["#0f3b38","#ef6c4d","#35c2ae","#ffffff55"],mystery:["#2a2350","#f2b84b","#ef6c4d","#ffffff66"],taraabee:["#ef6c4d","#0f3b38","#ffe3a3","#0f3b3855"],
   football:["#1f8a5b","#ffffff","#f2b84b","#ffffff80"],race:["#1c4fa3","#f2b84b","#ef6c4d","#ffffff66"],xo:["#f2b84b","#0f3b38","#d94e2e","#0f3b3840"],memory:["#1f9a8a","#ef6c4d","#0f3b38","#ffffff80"],
   picture:["#b8456b","#f2b84b","#1f9a8a","#3d1526"],cups:["#0f3b38","#f2b84b","#ef6c4d","#ffffff55"],cipher:["#3a3f8f","#f2b84b","#35c2ae","#ffffff70"],wheel:["#d94e2e","#0f3b38","#f2b84b","#ffe9c7"],
-  timer:["#12303f","#35c2ae","#ef6c4d","#ffffff30"],draw:["#e9e4d6","#ef6c4d","#1f9a8a","#0f3b3855"]};
+  timer:["#12303f","#35c2ae","#ef6c4d","#ffffff30"],lamps:["#151a25","#ffd24a","#f4f0e4","#ff6b4a"],hima:["#fde7d8","#f3c94a","#1c9c8e","#0f3b3833"],draw:["#e9e4d6","#ef6c4d","#1f9a8a","#0f3b3855"]};
 window.PICTO_VARS=k=>{const c=window.PICTO_COL[k]||["#0f3b38","#ef6c4d","#35c2ae","#ffffff55"],h=c[0],l=(parseInt(h.slice(1,3),16)*299+parseInt(h.slice(3,5),16)*587+parseInt(h.slice(5,7),16)*114)/1000;
   return`--pbg:${c[0]};--pa:${c[1]};--pb:${c[2]};--pc:${c[3]};--ptx:${l>150?"#0f3b38":"#fff"}`};
 /* أيقونات الواجهة */

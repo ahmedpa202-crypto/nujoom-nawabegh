@@ -22,6 +22,7 @@ h1 .c{color:var(--coral)} h1 .t{color:var(--teal)}
 .lead{font-size:19px;color:var(--ink-2);max-width:520px}
 .cta{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
 .fan{position:relative;height:440px;perspective:1600px}
+html,body{overflow-x:clip}
 .fc{position:absolute;inset-inline-start:50%;bottom:0;width:250px;height:360px;margin-inline-start:-125px;border-radius:28px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;
   transform-origin:50% 120%;transition:transform .7s var(--ease-spring),box-shadow .4s;box-shadow:0 30px 60px -30px #0d474499;cursor:pointer;color:#fff}
 .fc small{font-size:12px;letter-spacing:.12em;opacity:.8;font-weight:700}
@@ -52,6 +53,7 @@ h1 .c{color:var(--coral)} h1 .t{color:var(--teal)}
 .screens h2{font-size:26px;font-weight:900}
 .screens p{color:var(--muted)}
 .sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.sgrid.g4 .sc.wide{grid-column:span 1}
 .sc{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px;overflow:hidden;transition:transform .35s var(--ease-spring),box-shadow .3s}
 .sc:hover{transform:translateY(-4px);box-shadow:0 20px 40px -24px #b47850aa}
 .sc::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
@@ -61,7 +63,9 @@ h1 .c{color:var(--coral)} h1 .t{color:var(--teal)}
 .sc.wide{grid-column:span 2;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 75%,#000));color:#fff;border:0}
 .sc.wide small,.sc.wide span{color:#ffffffd0}
 .sc.wide b{font-size:24px}
-@media (max-width:900px){.sgrid{grid-template-columns:1fr 1fr}.sc.wide{grid-column:span 2}}
+.sgrid.cls{grid-template-columns:repeat(5,1fr)}
+.play .sc{min-height:150px}.play .sc .em{font-size:40px;line-height:1;margin-bottom:4px}
+@media (max-width:900px){.sgrid,.sgrid.cls{grid-template-columns:1fr 1fr}.sc.wide{grid-column:span 2}}
 .who{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .who .w{position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px 26px;overflow:hidden}
 .who .w::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--k)}
@@ -97,6 +101,7 @@ footer{margin-top:40px;text-align:center;color:var(--muted);font-size:13px}
     <div class="sh"><h2>شاشات العرض</h2><p>شاشة لكل حلقة، وساحة للتنافس بين المجموعات الخمس.</p></div>
     <div class="sgrid" id="screens"></div>
   </section>
+  <section class="screens play"><div class="sh"><h2>الألعاب والمسابقات</h2><p>ألعاب كرتونية للتنافس بين الفرسان والأبطال على الشاشة.</p></div><div class="sgrid g4" id="games"></div></section>
   <section class="rules" id="rules"></section>
   <footer>ميدان نوابغ · نوابغ المستقبل بإشراف شركة راسخ</footer>
 </div>
@@ -116,12 +121,15 @@ if(!MFX.reduced()) document.querySelectorAll(".fc").forEach((el,i)=>el.animate([
   const card=(href,c,sm,b,sp,wide)=>'<a class="sc'+(wide?' wide':'')+'" style="--c:'+c+'" href="'+href+'"><small>'+sm+'</small><b>'+b+'</b><span>'+ic("tv")+sp+'</span></a>';
   document.getElementById("screens").innerHTML=
     card("screens.html#groups","#1c9c8e","التنافس بين المجموعات","ساحة المجموعات الخمس","شاشة كاملة للسباق بين الفصول",true)+
-    card("wheel.html","#8a63c9","فرصة متساوية لكل طالب","عجلة الحظ","سحب عادل بلا تكرار حتى يفوز الجميع",true)+
-    card("arena/index.html","#ff6b4a","14 لعبة كرتونية","الألعاب التنافسية والثقافية 🎮","إكس أو، الحروف، كرة القدم، الذاكرة، اللغز وغيرها",true)+
-    card("lamps.html","#4f74c4","مسابقة ثقافية بين الفرق","سباق المصابيح 💡","أسئلة وتنافس كرتوني على الشاشة",true)+
-    card("hima.html","#e08a3c","حفظ المنظومة البيضاء","يوم الهمّة 🚀","كل بيت محفوظ = 10 نقاط",true)+
-    card("screens.html","#ec6a4e","الشاشة العامة","نجوم اليوم","أعلى الطلاب وترتيب المجموعات",true)+
-    M.db.groups.map(g=>card("screens.html#class-"+g.id.replace(/_/g,"-"),g.color,"شاشة الفصل · "+(g.stage||""),"مجموعة "+g.name,M.activeStudents().filter(s=>s.groupId===g.id).length+" طلاب")).join("");
+    card("screens.html","#ec6a4e","الشاشة العامة","نجوم اليوم","أعلى الطلاب وترتيب المجموعات",true);
+  const g=(href,c,em,sm,b,sp)=>'<a class="sc wide" style="--c:'+c+'" href="'+href+'"><span class="em">'+em+'</span><small>'+sm+'</small><b>'+b+'</b><span>'+sp+'</span></a>';
+  document.getElementById("games").innerHTML=
+    g("arena/index.html","#ff6b4a","🎮","16 لعبة وأداة","الألعاب التنافسية والثقافية","حروف، إكس أو، الملعب، الذاكرة، اللغز…")+
+    g("lamps.html","#4f74c4","💡","مسابقة ثقافية","سباق المصابيح","صورة تكشفها المصابيح، وأسرع فريق يفوز")+
+    g("hima.html","#e08a3c","🚀","المنظومة البيضاء","يوم الهمّة","كل بيت محفوظ بعشر نقاط")+
+    g("wheel.html","#8a63c9","🎡","سحب عادل","عجلة الحظ","بلا تكرار حتى يفوز الجميع");
+  document.getElementById("screens").insertAdjacentHTML("afterend",'<div class="sgrid cls" id="cls" style="margin-top:12px"></div>');
+  document.getElementById("cls").innerHTML=M.db.groups.map(g=>card("screens.html#class-"+g.id.replace(/_/g,"-"),g.color,"شاشة الفصل · "+(g.stage||""),"مجموعة "+g.name,M.activeStudents().filter(s=>s.groupId===g.id).length+" طلاب")).join("");
 })();
 MFX.stagger(document.querySelectorAll(".who .w,.screens .sc,.rules"),{delay:500});
 </script>

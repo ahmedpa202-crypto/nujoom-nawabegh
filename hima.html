@@ -70,7 +70,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:
 .ctl .minus{background:#fff}
 .done-badge{position:absolute;top:-.9rem;left:-.6rem;background:#f3c94a;border:3px solid var(--ink);border-radius:99px;padding:.15rem .7rem;font-weight:900;font-size:.9rem;transform:rotate(-8deg)}
 .pop{position:fixed;pointer-events:none;z-index:60;font-family:var(--font-num);font-weight:900;font-size:3rem;color:var(--coral);-webkit-text-stroke:2px var(--ink)}
-@media (max-width:700px){.top{grid-template-columns:1fr 1fr}.title{grid-column:1/-1;grid-row:2}.podium{gap:.5rem}}
+.tools{flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:700px){.bar{flex-direction:column;align-items:stretch}.tools{justify-content:center}.tools .btn{flex:1 1 auto}.grid{grid-template-columns:1fr}.title h1{font-size:2.6rem}.top{grid-template-columns:1fr 1fr}.title{grid-column:1/-1;grid-row:2}.podium{gap:.5rem}}
 </style>
 </head>
 <body>
@@ -83,7 +84,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:
   <div class="bar">
     <div class="chips" id="chips"></div>
     <div class="tools"><span class="total">مجموع الأبيات: <b id="sumV">0</b> · النقاط: <b id="sumP">0</b></span>
-      <a class="btn btn-ghost btn-sm" href="lamps.html">💡 سباق المصابيح</a><a class="btn btn-ghost btn-sm" href="arena/index.html">🎮 الألعاب</a><button class="btn btn-ghost btn-sm" id="fsBtn" type="button">⛶ ملء الشاشة</button><button class="btn btn-ghost btn-sm" id="setBtn" type="button">الإعدادات</button></div>
+      <a class="btn btn-ghost btn-sm" href="index.html">🏠 الرئيسية</a><a class="btn btn-ghost btn-sm" href="lamps.html">💡 سباق المصابيح</a><a class="btn btn-ghost btn-sm" href="arena/index.html">🎮 الألعاب</a><button class="btn btn-ghost btn-sm" id="fsBtn" type="button">⛶ ملء الشاشة</button><button class="btn btn-ghost btn-sm" id="setBtn" type="button">الإعدادات</button></div>
   </div>
   <section class="podium" id="podium" aria-label="الأوائل"></section>
   <section class="grid" id="grid"></section>

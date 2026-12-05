@@ -43,7 +43,7 @@
 const $=ST.$,S0=ST.store("xo");
 const XS=`<svg viewBox="0 0 100 100" class="x"><line x1="18" y1="18" x2="82" y2="82"/><line x1="82" y1="18" x2="18" y2="82"/></svg>`,OS=`<svg viewBox="0 0 100 100" class="o"><circle cx="50" cy="50" r="34"/></svg>`;
 const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let T=[{name:"الفريق المرجاني"},{name:"الفريق الفيروزي"}],TM=0,Q=false,B,cur=0,first=0,sc=[0,0],can=false,over=true,tI;
+let T=[{name:"الفرسان"},{name:"الأبطال"}],TM=0,Q=false,B,cur=0,first=0,sc=[0,0],can=false,over=true,tI;
 ST.init({title:"إكس أو",desc:"المواجهة الكلاسيكية بين فريقين… ثلاث علامات في خط واحد تكسب الجولة.",
   dock:[{icon:"set",label:"الإعدادات",fn:settings},{icon:"redo",label:"جولة جديدة",fn:round},{icon:"flag",label:"إنهاء المباراة",fn:finish}],onStart:settings});
 $("arena").innerHTML=`<div class="pl panel A" id="pA"><div class="sym">${XS}</div><div class="nm" id="nA"></div><div class="sc"><span id="sA">0</span><small>جولات</small></div></div>
