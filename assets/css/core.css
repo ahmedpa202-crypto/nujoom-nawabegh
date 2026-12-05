@@ -105,3 +105,25 @@ svg.i{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-
 .btn{transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .2s,box-shadow .2s}
 .btn:active{transform:scale(.95);transition-duration:.06s}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+
+/* ================= هوية الشاشة التفاعلية: طبقة كرتونية موحّدة لكل الصفحات الداخلية =================
+   حبر سميك + ظل صلب + ضغطة محسوسة — نفس لغة الرئيسية والألعاب */
+:root{--ink-bd:2.5px solid var(--ink);--ink-sh:0 4px 0 var(--ink);--yel:#ffd24a}
+.btn{border:var(--ink-bd);border-radius:99px;box-shadow:var(--ink-sh);font-family:"Baloo Bhaijaan 2",var(--font-body),sans-serif;font-weight:800;min-height:44px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.btn-primary,.btn-primary:hover{background:var(--teal-700);color:#fff}
+.btn-coral,.btn-coral:hover{background:var(--coral);color:#fff}
+.btn-gold{background:var(--yel);color:var(--ink)}
+.btn-ghost,.btn-ghost:hover{background:#fff;border:var(--ink-bd);color:var(--ink)}
+.btn-soft{background:var(--gold-50);color:var(--ink)}
+.btn-sm{min-height:36px;padding:6px 14px;box-shadow:0 3px 0 var(--ink)}
+.card{border:var(--ink-bd);box-shadow:var(--ink-sh);border-radius:22px}
+.input{border:var(--ink-bd);border-radius:14px}
+.input:focus{border-color:var(--teal-700);box-shadow:0 0 0 4px var(--teal-50)}
+.chip{border:2px solid var(--ink);font-weight:700}
+.modal{border:3px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:28px}
+.modal h3{font-family:"Baloo Bhaijaan 2",var(--font-body),sans-serif;font-size:24px}
+.toast{border:2.5px solid var(--ink);box-shadow:0 5px 0 var(--ink);background:var(--ink)}
+.avatar{border:2px solid var(--ink)}
+@media (prefers-reduced-motion:reduce){.btn:hover,.btn:active{transform:none}}

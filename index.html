@@ -36,6 +36,10 @@ body{background:var(--ivory);min-height:100vh}
 .hero{display:grid;grid-template-columns:1fr minmax(320px,440px);gap:44px;align-items:center;padding:56px 0 64px}
 .hero h1{font-size:clamp(56px,8.4vw,112px);font-weight:800;line-height:.95;margin:0}
 .hero h1 .l2{display:block;color:var(--teal-700)}
+.faces{display:inline-flex;vertical-align:.12em;margin-inline:.08em}
+.faces i{width:clamp(46px,5.6vw,76px);height:clamp(46px,5.6vw,76px);border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center;font:800 clamp(20px,2.4vw,32px) "Baloo Bhaijaan 2",sans-serif;font-style:normal;color:#fff;background:var(--c);margin-inline-start:-14px;box-shadow:0 4px 0 var(--ink)}
+.faces i:first-child{margin-inline-start:0}
+.faces i.more{background:var(--y);color:var(--ink)}
 .hero h1 .flag{display:inline-block;font-size:.6em;vertical-align:.25em}
 .hero .lead{font-size:20px;color:var(--ink-2);max-width:31ch;margin:20px 0 28px;line-height:1.7}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px}
@@ -58,6 +62,8 @@ body{background:var(--ivory);min-height:100vh}
 .board .nm{font-weight:700;font-size:17px;line-height:1.25}
 .board .nm small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
 .board .bar{grid-column:2/4;height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:-4px}
+.board li{animation:row .5s cubic-bezier(.3,1.4,.5,1) backwards}.board li:nth-child(2){animation-delay:.08s}.board li:nth-child(3){animation-delay:.16s}.board li:nth-child(4){animation-delay:.24s}.board li:nth-child(5){animation-delay:.32s}
+@keyframes row{from{opacity:0;transform:translateX(-24px)}}
 .board .bar span{display:block;height:100%;border-radius:9px;background:var(--c,var(--teal));transform-origin:right;animation:fill 1s var(--spring) backwards}
 @keyframes fill{from{transform:scaleX(0)}}
 .board .pt{font:800 22px var(--font-num)}
@@ -102,21 +108,27 @@ body{background:var(--ivory);min-height:100vh}
 @media (max-width:520px){.hero .acts .b,.final .acts .b{flex:1 1 100%}}
 
 /* التذييل: اسم الميدان يختم الصفحة */
-.foot{margin-top:64px;background:var(--ink);color:#f3ece2;border-radius:36px 36px 0 0;padding:44px 20px 0;overflow:hidden}
-.foot .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:28px}
-.foot .brand p{color:#bdb5aa;font-size:15px;max-width:30ch;margin-top:10px}
-.foot .brand img{height:44px;background:#fff;border-radius:12px;padding:6px 10px}
-.foot h3{font:800 17px "Baloo Bhaijaan 2",sans-serif;color:var(--y);margin:0 0 10px}
-.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.foot a{color:#f3ece2;text-decoration:none;font-weight:500}
-.foot a:hover{color:var(--y)}
-.foot .word{font:800 clamp(64px,15.5vw,210px)/.8 "Baloo Bhaijaan 2",sans-serif;text-align:center;color:transparent;-webkit-text-stroke:2px #f3ece255;margin:36px 0 -0.12em;white-space:nowrap;user-select:none}
-.foot .legal{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #ffffff22;padding:14px 0 calc(78px + env(safe-area-inset-bottom));color:#9f978c;font-size:13px}
+.sfoot{margin-top:64px;background:var(--y);color:var(--ink);border-top:var(--bd);overflow:hidden;position:relative}
+.sfoot .in{max-width:1180px;margin:0 auto;padding:44px 20px 0;display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:28px;position:relative;z-index:2}
+.sfoot .brand b{display:block;font:800 30px/1.1 "Baloo Bhaijaan 2",sans-serif}
+.sfoot .brand p{color:var(--ink-2);font-size:15px;max-width:30ch;margin-top:8px}
+.sfoot h3{font:800 17px "Baloo Bhaijaan 2",sans-serif;margin:0 0 10px}
+.sfoot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sfoot a{color:var(--ink);text-decoration:none;font-weight:700;border-bottom:2px solid transparent}
+.sfoot a:hover{border-color:var(--ink)}
+.pile{position:relative;height:90px;margin:30px 0 clamp(14px,2.6vw,40px);z-index:1}
+.pile i{position:absolute;bottom:0;width:var(--s);height:var(--s);border-radius:50%;border:3px solid var(--ink);background:var(--c);display:grid;place-items:center;font:800 calc(var(--s)*.42) "Baloo Bhaijaan 2",sans-serif;font-style:normal;color:#fff;box-shadow:inset -6px -6px 0 #0002}
+.pile.go i{animation:drop .9s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:var(--d)}
+@keyframes drop{from{transform:translateY(-260px)}}
+.sfoot .word{font:800 clamp(70px,16vw,230px)/.78 "Baloo Bhaijaan 2",sans-serif;text-align:center;white-space:nowrap;margin:0 -2vw -0.16em;position:relative;z-index:0;user-select:none;color:var(--ink)}
+.sfoot .legal{background:var(--ink);color:#d9d1c6;position:relative;z-index:3}
+.sfoot .legal div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 20px calc(78px + env(safe-area-inset-bottom));font-size:13px}
 
 @media (max-width:900px){
+  .sfoot .in{grid-template-columns:1fr 1fr}.sfoot .brand{grid-column:1/-1}
   .hero{grid-template-columns:1fr;padding:36px 0 44px;gap:34px}.board{transform:none}
   .g4,.g5{grid-template-columns:1fr 1fr}.final{grid-template-columns:1fr;padding:34px 22px}
-  .foot .in{grid-template-columns:1fr 1fr}.foot .brand{grid-column:1/-1}
+  .sfoot .in{grid-template-columns:1fr 1fr}.sfoot .brand{grid-column:1/-1}
   .nav img{height:38px}.nav .acts .b:not(.p){display:none}
 }
 @media (max-width:520px){.g2{grid-template-columns:1fr}.card.big{min-height:160px}}
@@ -133,7 +145,7 @@ body{background:var(--ivory);min-height:100vh}
   <section class="hero">
     <div class="intro">
       <span class="tag">ميدان نوابغ · المسابقة العامة</span>
-      <h1 class="dsp">الشاشة<span class="l2">التفاعلية <span class="flag" aria-hidden="true">🏁</span></span></h1>
+      <h1 class="dsp">الشاشة <span class="faces" id="faces" aria-hidden="true"></span><span class="l2">التفاعلية</span></h1>
       <p class="lead">في ميدان نوابغ يتنافس طلاب نوابغ المستقبل يومياً، وكل نقطة يكسبها الطالب تظهر على شاشة الحلقة لحظة تسجيلها.</p>
       <div class="acts"><a class="b p" href="screens.html" data-i="tv">افتح شاشة العرض</a><a class="b" href="control.html" data-i="edit">سجّل نقاط طلابك</a></div>
       <div class="facts" id="facts"></div>
@@ -167,15 +179,16 @@ body{background:var(--ivory);min-height:100vh}
   </section>
 </div>
 
-<footer class="foot">
+<footer class="sfoot">
   <div class="in">
-    <div class="brand"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><p>الشاشة التفاعلية لطلاب نوابغ المستقبل، بإشراف شركة راسخ.</p></div>
+    <div class="brand"><b>الشاشة التفاعلية</b><p>منصة ميدان نوابغ، المسابقة العامة لطلاب نوابغ المستقبل بإشراف شركة راسخ.</p></div>
     <nav aria-label="الشاشات"><h3>الشاشات</h3><ul><li><a href="screens.html">نجوم اليوم</a></li><li><a href="screens.html#groups">ساحة المجموعات</a></li><li><a href="hima.html">يوم الهمّة</a></li></ul></nav>
     <nav aria-label="الألعاب"><h3>الألعاب</h3><ul><li><a href="arena/index.html">منصة الألعاب</a></li><li><a href="arena/games/lamps.html">سباق المصابيح</a></li><li><a href="wheel.html">عجلة الحظ</a></li></ul></nav>
     <nav aria-label="للمعلّمين"><h3>للمعلّمين</h3><ul><li><a href="control.html">تسجيل النقاط</a></li><li><a href="admin.html">لوحة الإدارة</a></li></ul></nav>
   </div>
+  <div class="pile" id="pile" aria-hidden="true"></div>
   <div class="word" aria-hidden="true">الشاشة التفاعلية</div>
-  <div class="legal"><span>© <span id="yr"></span> نوابغ المستقبل · شركة راسخ</span><span>تُحدَّث النقاط لحظياً من قاعدة البيانات</span></div>
+  <div class="legal"><div><span>© <span id="yr"></span> نوابغ المستقبل · شركة راسخ</span><span>كل كرة طالبٌ في الميدان</span></div></div>
 </footer>
 
 <script src="assets/js/store.js"></script>
@@ -214,8 +227,23 @@ function sections(){
     card("wheel.html", "#8a63c9", "🎡", "سحب عادل", "عجلة الحظ", "بلا تكرار حتى يأخذ الجميع دوره.", "game");
   $("#rules").innerHTML = M.db.criteria.map((c) => '<div class="rule"><b>' + M.maxOf(c) + '</b><small>' + esc(c.short) + '</small></div>').join("") + '<div class="rule tot"><b>' + M.dailyMax() + '</b><small>هدف اليوم</small></div>';
 }
-board(); sections();
-M.on(() => { board(); });
+board(); sections(); faces(); pile();
+function faces(){ const st = M.activeStudents(), sh = st.slice(0, 3);
+  $("#faces").innerHTML = sh.map((x) => '<i style="--c:' + ((M.group(x.groupId) || {}).color || "#1c9c8e") + '">' + esc(x.name.charAt(0)) + '</i>').join("") + (st.length > 3 ? '<i class="more">+' + (st.length - 3) + '</i>' : ""); }
+function pile(){ const el = $("#pile"), st = M.activeStudents(); if (!st.length) return; const W = el.clientWidth || 1000;
+  /* كومة متمركزة: صف سفلي ثم صفوف فوقه في الفراغات */
+  const sz = W < 600 ? 46 : 84, step = sz * .9, per = Math.max(3, Math.min(st.length, Math.floor((W * .8) / step))), out = [];
+  let row = 0, k = 0;
+  while (k < st.length) { const n = Math.min(Math.max(1, per - row), st.length - k), x0 = (W - n * step) / 2;
+    for (let c = 0; c < n; c++, k++) { const x = st[k], s2 = sz - ((k * 7) % 3) * 6;
+      out.push('<i style="--c:' + ((M.group(x.groupId) || {}).color || "#1c9c8e") + ';--s:' + s2 + 'px;left:' + (x0 + c * step + (sz - s2) / 2) + 'px;bottom:' + (row * sz * .8) + 'px;--d:' + (k * 60) + 'ms" title="' + esc(x.name) + '">' + esc(x.name.charAt(0)) + '</i>'); }
+    row++; }
+  el.style.height = (row * sz * .8 + sz * .25) + "px"; el.innerHTML = out.join("");
+  if (!F.reduced() && "IntersectionObserver" in window) { el.classList.remove("go"); const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { el.classList.add("go"); io.disconnect(); } }); io.observe(el); } }
+addEventListener("resize", () => { clearTimeout(window.__pt); window.__pt = setTimeout(pile, 200); });
+function count(){ if (F.reduced()) return; document.querySelectorAll(".facts b,.board .pt").forEach((el) => { const n = el.firstChild, t = parseInt(n.textContent, 10); if (!(t > 0)) return; const t0 = performance.now(); (function f(now){ const p = Math.min(1, (now - t0) / 900); n.textContent = Math.round(t * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0); }); }
+count();
+let lastN = -1; M.on(() => { board(); faces(); const n = M.activeStudents().length; if (n !== lastN) { lastN = n; pile(); } });
 
 /* لحظة دخول واحدة: العنوان أولاً ثم اللوحة تهبط بنابض */
 if (!F.reduced()) {
