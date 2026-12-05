@@ -167,6 +167,7 @@ body.idle .menu-btn:not([aria-expanded=true]){opacity:0;pointer-events:none}
 .switch a,.switch button{color:var(--ink);background:#fff;border:2.5px solid var(--ink);box-shadow:0 .2rem 0 var(--ink)}
 .switch a:hover,.switch button:hover{background:var(--teal-50)}
 .switch a.on{background:var(--teal-700);border-color:var(--ink);color:#fff}
+.switch a.rec{background:var(--coral);color:#fff;text-align:center;font-size:1.1rem;padding:.75rem .9rem;margin-bottom:.4rem}
 .switch #fs{background:#ffd24a;border-color:var(--ink);color:var(--ink)}
 .menu-btn{background:#fff}
 .top .brand:first-child{margin-inline-start:4.6rem}
@@ -384,8 +385,8 @@ function render(){ head(); ({main:viewMain,class:viewClass,groups:viewGroups})[S
 function nav(){
   const cur=SCREEN==="groups"?"groups":SCREEN==="class"?hashOf(M.group(GID)):"";
   const L=(h,t,on,x)=>'<a href="'+h+'"'+(x||"")+(on?' class="on" aria-current="page"':"")+'>'+t+'</a>';
-  $("#switch").innerHTML='<div class="grp"><span class="lbl">الشاشة</span>'+L("#","العامة",cur===""," data-h=\"\"")+L("#groups","المجموعات",cur==="groups")+'<span class="sep" aria-hidden="true"></span><span class="lbl">الحلقات</span>'+
-    M.db.groups.map(g=>L("#"+hashOf(g),g.name,cur===hashOf(g))).join("")+'<span class="sep" aria-hidden="true"></span><span class="lbl">الأقسام</span>'+L("index.html","الرئيسية")+L("hima.html","يوم الهمّة")+L("arena/index.html","الألعاب")+L("wheel.html","عجلة الحظ")+L("control.html","تسجيل النقاط")+'</div><button id="fs" type="button">⛶ ملء الشاشة</button>';
+  $("#switch").innerHTML='<div class="grp"><a class="rec" href="control.html" target="_blank" rel="noopener">✍️ تسجيل النقاط</a><span class="lbl">الشاشة</span>'+L("#","العامة",cur===""," data-h=\"\"")+L("#groups","المجموعات",cur==="groups")+'<span class="sep" aria-hidden="true"></span><span class="lbl">الحلقات</span>'+
+    M.db.groups.map(g=>L("#"+hashOf(g),g.name,cur===hashOf(g))).join("")+'<span class="sep" aria-hidden="true"></span><span class="lbl">الأقسام</span>'+L("index.html","الرئيسية")+L("hima.html","يوم الهمّة")+L("arena/index.html","الألعاب")+L("wheel.html","عجلة الحظ")+'</div><button id="fs" type="button">⛶ ملء الشاشة</button>';
 }
 $("#switch").addEventListener("click",e=>{ const a=e.target.closest("a"); if(a&&a.dataset.h===""){ e.preventDefault(); history.replaceState(null,"",location.pathname); location.reload(); } if(e.target.id==="fs"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); } });
 let idleT; const wake=()=>{ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add("idle"),4000); };
