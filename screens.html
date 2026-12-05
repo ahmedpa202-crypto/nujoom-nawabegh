@@ -165,6 +165,11 @@ body.idle .menu-btn:not([aria-expanded=true]){opacity:0;pointer-events:none}
 .st .rec:active{transform:translateY(.2rem);box-shadow:none}
 body.idle .st .rec{opacity:0;pointer-events:none}
 .qs{display:grid;gap:10px;max-height:60vh;overflow:auto}
+.fullmk{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:12px;padding:10px 14px;border:3px solid var(--ink);border-radius:18px;background:#ffd24a;color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;font:inherit;text-align:start}
+.fullmk b{font:800 34px/1 var(--font-num)}
+.fullmk span{font-weight:800;font-size:17px}.fullmk small{display:block;font-weight:600;font-size:13px;color:var(--ink-2)}
+.fullmk:active{transform:translateY(4px);box-shadow:none}
+.fullmk.on{background:var(--teal-700);color:#fff}.fullmk.on small{color:#e3f3f0}
 .qs.bk{max-height:34vh;margin-bottom:12px}
 .bk-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.bk-h .chip{cursor:pointer}
 .bk-k{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:26vh;overflow:auto}
@@ -447,7 +452,7 @@ async function recordFor(sid){
   const C=window.MaydanCloud, s=M.student(sid); if(!s) return;
   if(C&&C.enabled){ const t=await C.requireTeacher({sub:"اختر اسمك لتسجيل نقاط طلاب حلقتك."}); if(!t) return; }
   const esc=(x)=>String(x).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const html='<div class="qs">'+M.db.criteria.map(c=>{ const en=M.dayEntry(sid,c.id);
+  const html='<button type="button" class="fullmk" data-full="1"><b>'+M.dailyMax()+'</b><span>الدرجة الكاملة<small>يختار أعلى مستوى في كل المجالات</small></span></button><div class="qs">'+M.db.criteria.map(c=>{ const en=M.dayEntry(sid,c.id);
     return '<fieldset class="qc'+(en?' done':'')+'"><legend>'+esc(c.label)+(en?' <small>مسجّل: '+en.points+'</small>':' <small>حتى '+M.maxOf(c)+'</small>')+'</legend><div class="qo">'+
       c.options.map(o=>'<label class="'+(o.tone||'mid')+'"><input type="radio" name="c_'+c.id+'" value="'+o.id+'"'+(en&&en.optionId===o.id?' checked':'')+'><b>'+o.points+'</b><span>'+esc(o.label)+'</span></label>').join("")+
       (en?'<label class="del"><input type="radio" name="c_'+c.id+'" value="__del"><b>✕</b><span>حذف</span></label>':'')+'</div></fieldset>'; }).join("")+'</div>';
@@ -463,6 +468,9 @@ async function recordFor(sid){
     if(add.length||ch) F.toast("تم الحفظ", s.name+(add.length?" · سُجّل "+add.length+" مجال":"")+(ch?" · عُدّل "+ch:""));
   }catch(err){ F.toast("تعذر الحفظ", err.message, "err"); }
 }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-full]"); if(!b) return; const m=b.closest(".modal");
+  M.db.criteria.forEach(c=>{ const best=c.options.reduce((a,o)=>o.points>a.points?o:a); const i=m.querySelector('input[name="c_'+c.id+'"][value="'+best.id+'"]'); if(i){ i.checked=true; i.dispatchEvent(new Event("change",{bubbles:true})); } });
+  b.classList.add("on"); });
 document.addEventListener("change",e=>{ const i=e.target; if(i.name&&i.name.indexOf("c_")===0){ i.closest(".qo").querySelectorAll("label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked)); }});
 $("#switch").addEventListener("click",e=>{ const a=e.target.closest("a"); if(a&&a.dataset.h===""){ e.preventDefault(); history.replaceState(null,"",location.pathname); location.reload(); } if(e.target.id==="fs"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); } });
 let idleT; const wake=()=>{ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add("idle"),4000); };
