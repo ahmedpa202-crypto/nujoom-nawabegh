@@ -122,6 +122,12 @@ body{background:var(--ivory);min-height:100vh}
 .pile.go i{animation:drop .9s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:var(--d)}
 @keyframes drop{from{transform:translateY(-260px)}}
 .sfoot .word{font:800 clamp(70px,16vw,230px)/.78 "Baloo Bhaijaan 2",sans-serif;text-align:center;white-space:nowrap;margin:0 -2vw -0.16em;position:relative;z-index:0;user-select:none;color:var(--ink)}
+@media (max-width:600px){
+  .hero h1 .faces{display:flex;justify-content:flex-start;margin:.14em 0 .2em}
+  .hero h1 .faces i{width:54px;height:54px;font-size:26px;margin-inline-start:-8px}
+  .hero h1 .faces i:first-child{margin-inline-start:0}
+  .sfoot .word{font-size:13.2vw;margin:0 0 -.14em;letter-spacing:-.5px}
+}
 .sfoot .legal{background:var(--ink);color:#d9d1c6;position:relative;z-index:3}
 .sfoot .legal div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 20px calc(78px + env(safe-area-inset-bottom));font-size:13px}
 
@@ -189,7 +195,7 @@ body{background:var(--ivory);min-height:100vh}
   </div>
   <div class="pile" id="pile" aria-hidden="true"></div>
   <div class="word" aria-hidden="true">الشاشة التفاعلية</div>
-  <div class="legal"><div><span>© <span id="yr"></span> نوابغ المستقبل · شركة راسخ</span><span>معاً نصنع النوابغ</span></div></div>
+  <div class="legal"><div><span>© <span id="yr"></span> نوابغ المستقبل · شركة راسخ</span></div></div>
 </footer>
 
 <script src="assets/js/store.js"></script>
@@ -246,10 +252,12 @@ function pal(i){ return ["#e8553d","#1c9c8e","#f2a516","#6b5bd6","#2f86d6","#d94
 function faces(){ $("#faces").innerHTML = [..."نوابغ"].map((ch, i) => '<i style="--c:' + pal(i) + '">' + ch + '</i>').join(""); }
 function pile(){ const el = $("#pile"), W = el.clientWidth || 1000, words = ["نوابغ", "المستقبل"];
   /* صف واحد يُقرأ من اليمين: حروف «نوابغ المستقبل» */
-  const n = words.join("").length + 1, step = Math.min(84, (W * .96) / n), sz = step * .96, out = []; let k = 0, pos = 0;
-  words.forEach((w, wi) => { if (wi) pos++; [...w].forEach((ch) => { const s2 = sz - ((k * 7) % 3) * (sz * .07);
-    out.push('<i style="--c:' + pal(k) + ';--s:' + s2 + 'px;right:' + ((W - n * step) / 2 + pos * step + (sz - s2) / 2) + 'px;--d:' + (k * 60) + 'ms">' + ch + '</i>'); k++; pos++; }); });
-  el.style.height = (sz * 1.05) + "px"; el.innerHTML = out.join("");
+  const two = W < 600, lines = two ? words : [words.join(" ")], longest = Math.max(...lines.map((l) => l.length)),
+    step = Math.min(84, (W * .96) / longest), sz = step * .96, out = []; let k = 0;
+  lines.forEach((line, li) => { const chars = [...line], x0 = (W - chars.length * step) / 2;
+    chars.forEach((ch, p) => { if (ch === " ") return; const s2 = sz - ((k * 7) % 3) * (sz * .07);
+      out.push('<i style="--c:' + pal(k) + ';--s:' + s2 + 'px;right:' + (x0 + p * step + (sz - s2) / 2) + 'px;bottom:' + ((lines.length - 1 - li) * sz * 1.02) + 'px;--d:' + (k * 60) + 'ms">' + ch + '</i>'); k++; }); });
+  el.style.height = (sz * 1.05 * lines.length) + "px"; el.innerHTML = out.join("");
   if (!F.reduced() && "IntersectionObserver" in window) { el.classList.remove("go"); const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { el.classList.add("go"); io.disconnect(); } }); io.observe(el); } }
 addEventListener("resize", () => { clearTimeout(window.__pt); window.__pt = setTimeout(pile, 200); });
 function count(){ if (F.reduced()) return; document.querySelectorAll(".facts b,.board .pt").forEach((el) => { const n = el.firstChild, t = parseInt(n.textContent, 10); if (!(t > 0)) return; const t0 = performance.now(); (function f(now){ const p = Math.min(1, (now - t0) / 900); n.textContent = Math.round(t * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0); }); }
