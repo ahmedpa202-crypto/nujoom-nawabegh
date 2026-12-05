@@ -228,22 +228,19 @@ function sections(){
   $("#rules").innerHTML = M.db.criteria.map((c) => '<div class="rule"><b>' + M.maxOf(c) + '</b><small>' + esc(c.short) + '</small></div>').join("") + '<div class="rule tot"><b>' + M.dailyMax() + '</b><small>هدف اليوم</small></div>';
 }
 board(); sections(); faces(); pile();
-function faces(){ const st = M.activeStudents(), sh = st.slice(0, 3);
-  $("#faces").innerHTML = sh.map((x) => '<i style="--c:' + ((M.group(x.groupId) || {}).color || "#1c9c8e") + '">' + esc(x.name.charAt(0)) + '</i>').join("") + (st.length > 3 ? '<i class="more">+' + (st.length - 3) + '</i>' : ""); }
-function pile(){ const el = $("#pile"), st = M.activeStudents(); if (!st.length) return; const W = el.clientWidth || 1000;
-  /* كومة متمركزة: صف سفلي ثم صفوف فوقه في الفراغات */
-  const sz = W < 600 ? 46 : 84, step = sz * .9, per = Math.max(3, Math.min(st.length, Math.floor((W * .8) / step))), out = [];
-  let row = 0, k = 0;
-  while (k < st.length) { const n = Math.min(Math.max(1, per - row), st.length - k), x0 = (W - n * step) / 2;
-    for (let c = 0; c < n; c++, k++) { const x = st[k], s2 = sz - ((k * 7) % 3) * 6;
-      out.push('<i style="--c:' + ((M.group(x.groupId) || {}).color || "#1c9c8e") + ';--s:' + s2 + 'px;left:' + (x0 + c * step + (sz - s2) / 2) + 'px;bottom:' + (row * sz * .8) + 'px;--d:' + (k * 60) + 'ms" title="' + esc(x.name) + '">' + esc(x.name.charAt(0)) + '</i>'); }
-    row++; }
-  el.style.height = (row * sz * .8 + sz * .25) + "px"; el.innerHTML = out.join("");
+function pal(i){ return ["#e8553d","#1c9c8e","#f2a516","#6b5bd6","#2f86d6","#d9468f"][i % 6]; }
+function faces(){ $("#faces").innerHTML = [..."نوابغ"].map((ch, i) => '<i style="--c:' + pal(i) + '">' + ch + '</i>').join(""); }
+function pile(){ const el = $("#pile"), W = el.clientWidth || 1000, words = ["نوابغ", "المستقبل"];
+  /* صف واحد يُقرأ من اليمين: حروف «نوابغ المستقبل» */
+  const n = words.join("").length + 1, step = Math.min(84, (W * .96) / n), sz = step * .96, out = []; let k = 0, pos = 0;
+  words.forEach((w, wi) => { if (wi) pos++; [...w].forEach((ch) => { const s2 = sz - ((k * 7) % 3) * (sz * .07);
+    out.push('<i style="--c:' + pal(k) + ';--s:' + s2 + 'px;right:' + ((W - n * step) / 2 + pos * step + (sz - s2) / 2) + 'px;--d:' + (k * 60) + 'ms">' + ch + '</i>'); k++; pos++; }); });
+  el.style.height = (sz * 1.05) + "px"; el.innerHTML = out.join("");
   if (!F.reduced() && "IntersectionObserver" in window) { el.classList.remove("go"); const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { el.classList.add("go"); io.disconnect(); } }); io.observe(el); } }
 addEventListener("resize", () => { clearTimeout(window.__pt); window.__pt = setTimeout(pile, 200); });
 function count(){ if (F.reduced()) return; document.querySelectorAll(".facts b,.board .pt").forEach((el) => { const n = el.firstChild, t = parseInt(n.textContent, 10); if (!(t > 0)) return; const t0 = performance.now(); (function f(now){ const p = Math.min(1, (now - t0) / 900); n.textContent = Math.round(t * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0); }); }
 count();
-let lastN = -1; M.on(() => { board(); faces(); const n = M.activeStudents().length; if (n !== lastN) { lastN = n; pile(); } });
+let lastN = -1; M.on(() => { board(); });
 
 /* لحظة دخول واحدة: العنوان أولاً ثم اللوحة تهبط بنابض */
 if (!F.reduced()) {
