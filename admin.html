@@ -101,7 +101,7 @@ td .num{font-weight:800;font-size:16px}
 .side a:hover{background:var(--ivory);color:var(--ink)}
 .side .out a{background:var(--ivory)}
 @media (max-width:1100px){ .stats,.kpis{grid-template-columns:repeat(2,1fr)} .grid2{grid-template-columns:1fr} }
-@media (max-width:800px){ .app{grid-template-columns:1fr} .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;overflow-x:auto} .side .brand,.side .t,.side .sec,.side .sp{display:none} main{padding:14px} .critcard .r{grid-template-columns:1fr 1fr 80px 36px} }
+@media (max-width:800px){ .app{grid-template-columns:1fr} .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;overflow-x:auto} .side .brand,.side .t,.side .sec,.side .sp{display:none} main{padding:14px} .critcard .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px 36px} main,.box,.grid2>*{min-width:0} .box table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch} .box table th,.box table td{white-space:nowrap} .stg{flex-wrap:wrap} .critcard .hd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .critcard .hd>div{grid-column:1/-1} .critcard .hd select{flex:1;width:auto!important} }
 .stg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 6px;font-weight:700;font-size:14px}
 .stg label{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer;background:#fff}
 .stg label:has(input:checked){background:var(--teal-50)}
