@@ -327,5 +327,6 @@
 
   /* ------------------------------------------------- البدء */
   api.ready = loadAll().then(() => { subscribe(); return true; }).catch((e) => { api.status = "offline"; fail(e); return false; });
-  if (pin) api.signIn(pin).catch(() => {});
+  // دخول محفوظ رفضه الخادم (مثل الدخول بالاسم بعد أن صار للمعلّم رمز): نمسحه ليُطلب الرمز مباشرة
+  if (pin) api.signIn(pin).then((t) => { if (!t) api.signOut(); }).catch(() => {});
 })();
