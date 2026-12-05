@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04201e"><link rel="icon" href="../assets/nawabegh.png">
+<link rel="stylesheet" href="../assets/stage.css">
+<style>
+#tbl{position:absolute;left:160px;right:160px;top:300px;height:500px;direction:ltr}
+#tbl::before{content:"";position:absolute;left:-60px;right:-60px;bottom:-40px;height:260px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 30%,#1f9a8a,#0c5a52 55%,#073a35);box-shadow:0 40px 80px #000a,inset 0 -12px 0 #0004,inset 0 6px 0 #ffffff22}
+.cup{position:absolute;bottom:90px;width:var(--w);transform:translateX(-50%);transition:left var(--sp) cubic-bezier(.5,0,.5,1);cursor:pointer}
+.cup .ball{position:absolute;bottom:0;left:50%;width:46%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 7%,#ffe29a 9%,#f2a516 55%,#a85d06);box-shadow:0 10px 12px #0006,0 0 40px #ffcc5588}
+.cup svg{position:relative;display:block;width:100%;transition:transform .5s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 18px 14px #0008);z-index:2}
+.cup.up svg{transform:translateY(-64%) rotate(-8deg)}
+.cup:hover svg{transform:translateY(-4%)}
+.cup.up:hover svg{transform:translateY(-64%) rotate(-8deg)}
+.cup.hop{animation:hop var(--sp) ease-in-out}
+@keyframes hop{50%{bottom:150px}}
+.cup .sh{position:absolute;left:8%;right:8%;bottom:-14px;height:26px;border-radius:50%;background:#0006;filter:blur(6px)}
+#msg{position:absolute;top:190px;left:0;right:0;text-align:center;font-family:"Lalezar";font-size:60px;transition:.3s}
+#go{position:absolute;bottom:140px;left:50%;transform:translateX(-50%);min-width:420px}
+</style>
+<link rel="stylesheet" href="../assets/cartoon.css">
+</head>
+<body>
+<script src="../assets/stage.js"></script>
+<script>
+const $=ST.$,S0=ST.store("cups");
+let n=S0.get("n",3),speed=S0.get("sp",1),slots=[],ball=0,busy=false,stage="idle",ok=S0.get("ok",0),tries=S0.get("tries",0);
+ST.init({title:"وين الكرة؟",desc:"الكرة تختبئ تحت أحد الأكواب… ثم تتحرك الأكواب. ركّز جيداً وخمّن مكانها!",
+  dock:[{icon:"set",label:"الإعدادات",fn:settings},{icon:"redo",label:"تصفير النتيجة",fn:()=>{ok=tries=0;score()}}],onStart:()=>build()});
+$("topR").innerHTML=`<div class="pill" id="sc">0 / 0</div>`;
+$("arena").innerHTML=`<div id="msg">اضغط «ابدأ» وركّز على الكرة 👀</div><div id="tbl"></div><button class="bt coral" id="go">ابدأ الخلط 🔀</button>`;
+const CUP=`<svg viewBox="0 0 100 112"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#b8452c"/><stop offset=".35" stop-color="#ffab92"/><stop offset=".55" stop-color="#ff7a59"/><stop offset="1" stop-color="#9e3a22"/></linearGradient>
+<linearGradient id="cr" x1="0" x2="1"><stop offset="0" stop-color="#7a5a1e"/><stop offset=".4" stop-color="#f6dfaa"/><stop offset="1" stop-color="#7a5a1e"/></linearGradient></defs>
+<path d="M14 104 L28 16 Q50 6 72 16 L86 104 Q50 114 14 104Z" fill="url(#cg)"/><ellipse cx="50" cy="16" rx="22" ry="6.5" fill="#7d2f1b"/>
+<path d="M17 88 Q50 97 83 88 L85 98 Q50 108 15 98Z" fill="url(#cr)"/><path d="M24 52 Q50 59 76 52" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>
+<path d="M33 22 L24 92" stroke="#fff" stroke-width="5" opacity=".25" stroke-linecap="round"/></svg>`;
+const dur=()=>[0,560,380,240][speed];
+function settings(){ST.dialog(`<h2>إعدادات اللعبة</h2><div class="g2"><div><div class="lb">عدد الأكواب</div><div id="nc"></div></div><div><div class="lb">السرعة</div><div id="sp"></div></div></div>
+  <div class="acts"><button class="bt coral" id="ok">حفظ</button></div>`,b=>{const a=ST.opt(b.querySelector("#nc"),[3,4,5],n,v=>v+" أكواب"),s=ST.opt(b.querySelector("#sp"),[1,2,3],speed,v=>["","سهل","متوسط","صعب"][v]);
+  b.querySelector("#ok").onclick=()=>{n=a();speed=s();S0.set("n",n);S0.set("sp",speed);ST.close();build()}})}
+function build(){const t=$("tbl");t.innerHTML="";slots=[...Array(n).keys()];ball=Math.random()*n|0;stage="idle";t.style.setProperty("--w",(n===3?240:n===4?210:180)+"px");
+  for(let i=0;i<n;i++){const c=document.createElement("div");c.className="cup";c.id="cup"+i;c.innerHTML=`<div class="sh"></div>`+(i===ball?`<div class="ball"></div>`:"")+CUP;c.onclick=()=>pick(i);t.append(c)}
+  place();$("msg").textContent="اضغط «ابدأ» وركّز على الكرة 👀";$("go").disabled=false;$("go").textContent="ابدأ الخلط 🔀";score()}
+function place(){slots.forEach((s,i)=>$("cup"+i).style.left=((s+.5)/n*100)+"%")}
+function score(){$("sc").textContent=`✓ ${ok} / ${tries}`;S0.set("ok",ok);S0.set("tries",tries)}
+$("go").onclick=async()=>{if(busy)return;busy=true;build();$("go").disabled=true;$("tbl").style.setProperty("--sp",dur()+"ms");
+  const bc=$("cup"+ball);bc.classList.add("up");ST.sfx.open();$("msg").textContent="الكرة هنا… ركّز! 👀";await ST.wait(1500);bc.classList.remove("up");await ST.wait(700);
+  $("msg").textContent="🔀 نخلط…";const moves=6+speed*5;
+  for(let k=0;k<moves;k++){let a=Math.random()*n|0,b;do b=Math.random()*n|0;while(b===a);
+    const ia=slots.indexOf(a),ib=slots.indexOf(b);[slots[ia],slots[ib]]=[slots[ib],slots[ia]];
+    [ia,ib].forEach(i=>{const c=$("cup"+i);c.classList.remove("hop");void c.offsetWidth;c.classList.add("hop")});place();ST.sfx.pop(k%6);await ST.wait(dur()+60)}
+  stage="guess";$("msg").textContent="وين الكرة؟ اختر كوباً 🤔";busy=false};
+function pick(i){if(stage!=="guess")return;stage="done";tries++;$("cup"+i).classList.add("up");
+  if(i===ball){ok++;$("msg").innerHTML=`<span style="color:#7dffd9">🎉 صح! لقيتها</span>`;ST.sfx.ok();setTimeout(()=>{const[x,y]=ST.center($("cup"+i).querySelector(".ball"));ST.ring(x,y,"#ffcc55");ST.burst(x,y,"#ffcc55",70,12)},350);ST.confetti()}
+  else{$("msg").innerHTML=`<span style="color:#ff9c9c">❌ لا… كانت هنا</span>`;ST.sfx.no();setTimeout(()=>$("cup"+ball).classList.add("up"),600)}
+  score();$("go").disabled=false;$("go").textContent="جولة جديدة 🔀"}
+</script>
+<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+</body>
+</html>

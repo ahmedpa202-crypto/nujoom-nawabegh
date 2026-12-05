@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04201e"><link rel="icon" href="../assets/nawabegh.png">
+<link rel="stylesheet" href="../assets/stage.css">
+<style>
+#qhd{position:absolute;top:150px;left:160px;right:160px;display:flex;justify-content:space-between;align-items:center;font-family:Tajawal;font-weight:800;font-size:28px;color:#ffffffc0}
+#qhd b{font-family:"Lalezar";font-weight:400;font-size:40px;color:#f2b84b}
+#qcard{position:absolute;top:210px;left:160px;right:160px;padding:44px 56px;text-align:center}
+#qtxt{font-family:"Lalezar";font-size:64px;line-height:1.3;min-height:170px;display:grid;place-items:center}
+#qtag{display:inline-block;padding:6px 22px;border-radius:99px;background:#ffffff1c;font-size:24px;font-weight:800;margin-bottom:14px}
+#chs{position:absolute;top:520px;left:160px;right:160px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.ch{display:flex;align-items:center;gap:22px;padding:22px 28px;border-radius:26px;background:linear-gradient(160deg,#ffffff1f,#ffffff0a);border:3px solid #ffffff22;font-family:Tajawal;font-weight:800;font-size:40px;color:#fff;text-align:start;transition:transform .3s,background .3s,opacity .3s,border-color .3s}
+.ch i{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-style:normal;font-family:"Lalezar";font-size:38px;background:#ffffff22}
+.ch.ok{background:linear-gradient(160deg,#22c3ad,#0f7a6c);border-color:#b6fff2;transform:scale(1.03)}
+.ch.ok i{background:#fff;color:#0f7a6c}
+.ch.dim{opacity:.35}
+#tbar{position:absolute;top:196px;left:160px;right:160px;height:10px;border-radius:9px;background:#ffffff18;overflow:hidden}
+#tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#fff3d6);transform-origin:right;transition:transform 1s linear}
+#teams{position:absolute;bottom:150px;left:160px;right:160px;display:flex;gap:16px;justify-content:center}
+.tm{flex:1;max-width:280px;padding:16px 18px;border-radius:22px;text-align:center;border:3px solid transparent;transition:transform .25s,border-color .25s}
+.tm .n{font-family:Tajawal;font-weight:800;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm .s{font-family:"Lalezar";font-size:60px;line-height:1.1}
+.tm.can{cursor:pointer;border-color:#ffffff55}
+.tm.can:hover{transform:translateY(-6px)}
+.tm.got{border-color:#fff;transform:translateY(-6px)}
+#acts{position:absolute;top:800px;left:0;right:0;display:flex;gap:16px;justify-content:center}
+#hint{position:absolute;top:770px;left:0;right:0;text-align:center;font-size:24px;font-weight:700;color:#ffffffb0;visibility:hidden}
+</style>
+<link rel="stylesheet" href="../assets/cartoon.css">
+</head>
+<body>
+<script src="../assets/stage.js"></script>
+<script src="../assets/qbank.js"></script>
+<script>
+const $=ST.$,S0=ST.store("quiz");
+let T=S0.get("teams",[{name:ST.TN[0]},{name:ST.TN[1]},{name:ST.TN[2]}]),STG=S0.get("stage","all"),CAT=S0.get("cat","all"),N=S0.get("n",10),TM=S0.get("tm",30);
+let L=[],k=0,sc=[],got=[],shown=false,tI;
+ST.init({title:"تحدي المعرفة",desc:"أسئلة اختيار من متعدد من بنك نوابغ، لكل المراحل. كل فريق يجيب في ورقته، ثم تُكشف الإجابة وتُمنح النقاط.",
+  dock:[{icon:"set",label:"الإعدادات",fn:settings},{icon:"eye",label:"كشف الإجابة",fn:reveal},{icon:"skip",label:"التالي",fn:next},{icon:"flag",label:"إنهاء",fn:finish}],onStart:settings});
+$("arena").innerHTML=`<div id="qhd"><span id="qn"></span><b id="qt"></b></div><div id="tbar"><i id="tf"></i></div>
+<div id="qcard" class="panel"><div id="qtag"></div><div id="qtxt"></div></div><div id="chs"></div>
+<div id="hint">اضغط على الفرق التي أجابت إجابة صحيحة لتأخذ نقطتها</div>
+<div id="acts"><button class="bt gold" id="bRev">كشف الإجابة</button><button class="bt glass" id="bNext" style="display:none">السؤال التالي</button></div><div id="teams"></div>`;
+$("bRev").onclick=reveal;$("bNext").onclick=next;
+function settings(){clearInterval(tI);
+  ST.dialog(`<h2>إعدادات تحدي المعرفة</h2><div class="g2"><div class="full" id="te"></div>
+  <div class="full"><div class="lb">المرحلة</div><div id="os"></div></div><div class="full"><div class="lb">المجال</div><div id="oc"></div></div>
+  <div><div class="lb">عدد الأسئلة</div><div id="on"></div></div><div><div class="lb">وقت كل سؤال</div><div id="ot"></div></div></div>
+  <div class="acts"><button class="bt coral" id="go">ابدأ التحدي</button><button class="bt glass" id="cx">إغلاق</button></div>`,b=>{
+  const get=ST.teamsEditor(b.querySelector("#te"),{min:2,max:6,names:T.map(t=>t.name)});
+  const os=ST.opt(b.querySelector("#os"),["all","p","u","m"],STG,v=>v==="all"?"كل المراحل":QB.STG[v]);
+  const oc=ST.opt(b.querySelector("#oc"),["all",...Object.keys(QB.CATS)],CAT,v=>v==="all"?"كل المجالات":QB.CATS[v]);
+  const on=ST.opt(b.querySelector("#on"),[5,10,15,20],N,v=>v+" أسئلة");const ot=ST.opt(b.querySelector("#ot"),[0,15,30,45],TM,v=>v?v+" ثانية":"بدون وقت");
+  b.querySelector("#cx").onclick=ST.close;
+  b.querySelector("#go").onclick=()=>{T=get();STG=os();CAT=oc();N=on();TM=ot();S0.set("teams",T);S0.set("stage",STG);S0.set("cat",CAT);S0.set("n",N);S0.set("tm",TM);
+    L=QB.pick({stage:STG,cat:CAT,n:N});if(!L.length){ST.toast("لا توجد أسئلة بهذه الإعدادات");return}
+    ST.close();sc=T.map(()=>0);k=0;show()}})}
+function drawTeams(){$("teams").innerHTML=T.map((t,i)=>`<div class="tm panel${shown?" can":""}${got[i]?" got":""}" data-i="${i}" style="${got[i]?`background:${ST.TC[i].d}`:""}"><div class="n" style="color:${ST.TC[i].l}">${ST.esc(t.name)}</div><div class="s">${sc[i]}</div></div>`).join("");
+  $("teams").querySelectorAll(".tm").forEach(e=>e.onclick=()=>{if(!shown)return;const i=+e.dataset.i;got[i]=!got[i];sc[i]+=got[i]?1:-1;
+    if(got[i]){ST.sfx.claim();const[x,y]=ST.center(e);ST.burst(x,y,ST.TC[i].c,30,9)}else ST.sfx.click();drawTeams()})}
+function show(){clearInterval(tI);shown=false;got=T.map(()=>false);const q=L[k];
+  $("qn").textContent=`السؤال ${k+1} من ${L.length}`;$("qt").textContent="";$("qtag").textContent=`${QB.CATS[q.cat]} · ${QB.STG[q.stage]}`;
+  $("qtxt").textContent=q.q;$("qcard").style.animation="st-in .5s backwards";
+  $("chs").innerHTML=q.ch.map((c,i)=>`<div class="ch" style="animation:st-in .45s ${.15+i*.08}s backwards"><i>${"أبجد"[i]}</i><span>${ST.esc(c)}</span></div>`).join("");
+  $("bRev").style.display="";$("bNext").style.display="none";$("hint").style.visibility="hidden";ST.sfx.open();drawTeams();timer()}
+function timer(){$("tbar").style.visibility=TM?"":"hidden";if(!TM)return;let l=TM;const f=$("tf");f.style.transition="none";f.style.transform="scaleX(1)";void f.offsetWidth;f.style.transition="";
+  $("qt").textContent=l;tI=setInterval(()=>{l--;$("qt").textContent=Math.max(l,0);f.style.transform=`scaleX(${l/TM})`;if(l<=5&&l>0)ST.sfx.tick();if(l<=0){clearInterval(tI);ST.sfx.alarm();reveal()}},1000)}
+function reveal(){if(shown||!L.length)return;clearInterval(tI);shown=true;const q=L[k];
+  [...$("chs").children].forEach((e,i)=>e.classList.add(i===q.a?"ok":"dim"));ST.sfx.ok();
+  const[x,y]=ST.center($("chs").children[q.a]);ST.ring(x,y,"#22c3ad");
+  $("bRev").style.display="none";$("bNext").style.display="";$("bNext").textContent=k+1<L.length?"السؤال التالي":"عرض النتيجة";$("hint").style.visibility="visible";drawTeams()}
+function next(){if(!L.length)return;if(!shown){reveal();return}if(k+1<L.length){k++;ST.sfx.whoosh();show()}else finish()}
+function finish(){clearInterval(tI);if(!L.length)return;ST.rankWin(T,sc,()=>{L=QB.pick({stage:STG,cat:CAT,n:N});sc=T.map(()=>0);k=0;show()})}
+</script>
+<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+</body>
+</html>

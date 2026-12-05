@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04201e"><link rel="icon" href="../assets/nawabegh.png">
+<link rel="stylesheet" href="../assets/stage.css">
+<style>
+.pl{position:absolute;top:250px;width:420px;padding:40px 30px;text-align:center;transition:transform .5s cubic-bezier(.3,1.5,.5,1),box-shadow .5s}
+.pl.A{right:80px}.pl.B{left:80px}
+.pl .sym{width:170px;height:170px;margin:0 auto}
+.pl .nm{font-family:"Lalezar";font-size:50px;line-height:1.15;margin-top:16px}
+.pl .sc{font-family:"Lalezar";font-size:130px;line-height:1;margin-top:18px}
+.pl .sc small{display:block;font-family:Tajawal;font-size:22px;font-weight:700;color:#ffffffa0}
+.pl.on{transform:scale(1.06)}
+.pl.A.on{box-shadow:0 0 0 4px var(--A),0 0 80px #ff7a5999}.pl.B.on{box-shadow:0 0 0 4px var(--B),0 0 80px #22c3ad99}
+#bd{position:absolute;left:50%;top:178px;width:720px;height:720px;margin-left:-360px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:18px;border-radius:40px;
+  background:linear-gradient(180deg,#0b3f3a,#062824);box-shadow:0 40px 100px #000a,inset 0 0 0 3px #e8c27a55}
+.c{border-radius:26px;background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:2px solid #ffffff18;display:grid;place-items:center;cursor:pointer;transition:background .25s,transform .2s;position:relative}
+.c:hover{background:#ffffff26}
+.c svg{width:72%;height:72%;overflow:visible}
+.x line{stroke:url(#xoX);stroke-width:22;stroke-linecap:round;stroke-dasharray:130;stroke-dashoffset:130;animation:dr .3s forwards;filter:drop-shadow(0 0 14px #ff7a59)}
+.x line+line{animation-delay:.16s}
+.o circle{fill:none;stroke:url(#xoO);stroke-width:20;stroke-dasharray:260;stroke-dashoffset:260;animation:dr .5s forwards;filter:drop-shadow(0 0 14px #22c3ad)}
+@keyframes dr{to{stroke-dashoffset:0}}
+.c.w{animation:wp .7s ease-in-out infinite alternate;background:#ffffff30}
+@keyframes wp{to{transform:scale(1.06)}}
+.lock .c{cursor:not-allowed}
+#msg{position:absolute;top:905px;left:0;right:0;text-align:center;font-family:"Lalezar";font-size:46px}
+#tbar{position:absolute;top:150px;left:50%;width:720px;margin-left:-360px;height:12px;border-radius:9px;background:#ffffff18;overflow:hidden}
+#tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#fff3d6);transform-origin:right;transition:transform 1s linear}
+#qbar{position:absolute;inset:0;z-index:8;display:none;place-items:center;background:#010908b0}
+#qbar .box{padding:50px 70px;text-align:center}
+#qbar .t{font-family:"Lalezar";font-size:56px;margin-bottom:30px}
+#qbar .acts{margin-top:0}
+</style>
+<link rel="stylesheet" href="../assets/cartoon.css">
+</head>
+<body>
+<script src="../assets/stage.js"></script>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="xoX" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc3b2"/><stop offset="1" stop-color="#ff5a33"/></linearGradient>
+<linearGradient id="xoO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6fff2"/><stop offset="1" stop-color="#14a893"/></linearGradient></defs></svg>
+<script>
+const $=ST.$,S0=ST.store("xo");
+const XS=`<svg viewBox="0 0 100 100" class="x"><line x1="18" y1="18" x2="82" y2="82"/><line x1="82" y1="18" x2="18" y2="82"/></svg>`,OS=`<svg viewBox="0 0 100 100" class="o"><circle cx="50" cy="50" r="34"/></svg>`;
+const LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let T=[{name:"الفريق المرجاني"},{name:"الفريق الفيروزي"}],TM=0,Q=false,B,cur=0,first=0,sc=[0,0],can=false,over=true,tI;
+ST.init({title:"إكس أو",desc:"المواجهة الكلاسيكية بين فريقين… ثلاث علامات في خط واحد تكسب الجولة.",
+  dock:[{icon:"set",label:"الإعدادات",fn:settings},{icon:"redo",label:"جولة جديدة",fn:round},{icon:"flag",label:"إنهاء المباراة",fn:finish}],onStart:settings});
+$("arena").innerHTML=`<div class="pl panel A" id="pA"><div class="sym">${XS}</div><div class="nm" id="nA"></div><div class="sc"><span id="sA">0</span><small>جولات</small></div></div>
+<div class="pl panel B" id="pB"><div class="sym">${OS}</div><div class="nm" id="nB"></div><div class="sc"><span id="sB">0</span><small>جولات</small></div></div>
+<div id="tbar"><i id="tf"></i></div><div id="bd"></div><div id="msg"></div>
+<div id="qbar"><div class="box panel"><div class="t" id="qt"></div><div class="acts"><button class="bt ok" id="qy">✓ إجابة صحيحة</button><button class="bt no" id="qn">✗ إجابة خاطئة</button></div></div></div>`;
+function settings(){ST.dialog(`<h2>إعدادات إكس أو</h2><div class="g2"><div class="full" id="te"></div><div><div class="lb">وقت كل دور</div><div id="tm"></div></div>
+  <div><div class="lb">طريقة اللعب</div><div id="qm"></div></div></div><div class="acts"><button class="bt coral" id="go">ابدأ</button><button class="bt glass" id="cx">إغلاق</button></div>`,b=>{
+  const get=ST.teamsEditor(b.querySelector("#te"),{min:2,max:2,names:T.map(t=>t.name)});const tm=ST.opt(b.querySelector("#tm"),[0,10,20,30],TM,v=>v?v+" ثانية":"بدون وقت");
+  const qm=ST.opt(b.querySelector("#qm"),[false,true],Q,v=>v?"بالأسئلة":"لعب حر");
+  b.querySelector("#cx").onclick=ST.close;b.querySelector("#go").onclick=()=>{T=get();TM=tm();Q=qm();sc=[0,0];first=0;ST.close();round()}})}
+function round(){clearInterval(tI);B=Array(9).fill(-1);over=false;cur=first;first=1-first;$("nA").textContent=T[0].name;$("nB").textContent=T[1].name;sync();
+  $("bd").innerHTML="";for(let i=0;i<9;i++){const c=document.createElement("div");c.className="c";c.style.animation=`st-in .5s ${i*.05}s backwards`;c.onclick=()=>play(i);$("bd").append(c)}turn()}
+function sync(){$("sA").textContent=sc[0];$("sB").textContent=sc[1]}
+function turn(){$("pA").classList.toggle("on",cur===0);$("pB").classList.toggle("on",cur===1);
+  $("msg").innerHTML=`الدور على <span style="color:${ST.TC[cur].l}">${ST.esc(T[cur].name)}</span>`;
+  if(Q){can=false;$("qt").innerHTML=`سؤال لـ <span style="color:${ST.TC[cur].l}">${ST.esc(T[cur].name)}</span>`;$("qbar").style.display="grid"}else{can=true;$("qbar").style.display="none"}
+  $("bd").classList.toggle("lock",!can);timer()}
+function timer(){clearInterval(tI);$("tbar").style.visibility=TM?"":"hidden";if(!TM)return;let l=TM;const f=$("tf");f.style.transition="none";f.style.transform="scaleX(1)";void f.offsetWidth;f.style.transition="";
+  tI=setInterval(()=>{l--;f.style.transform=`scaleX(${l/TM})`;if(l<=3&&l>0)ST.sfx.tick();if(l<=0){clearInterval(tI);ST.sfx.no();ST.toast("انتهى الوقت ⏰");cur=1-cur;turn()}},1000)}
+$("qy").onclick=()=>{ST.sfx.ok();can=true;$("qbar").style.display="none";$("bd").classList.remove("lock")};
+$("qn").onclick=()=>{ST.sfx.no();cur=1-cur;turn()};
+function play(i){if(over||!can||B[i]>=0)return;B[i]=cur;const c=$("bd").children[i];c.innerHTML=cur?OS:XS;ST.sfx.pop(cur?5:2);const[x,y]=ST.center(c);ST.burst(x,y,ST.TC[cur].c,24,8);
+  const w=LN.find(l=>l.every(k=>B[k]===cur));
+  if(w){over=true;clearInterval(tI);sc[cur]++;sync();w.forEach((k,n)=>setTimeout(()=>{const e=$("bd").children[k];e.classList.add("w");const[a,b]=ST.center(e);ST.ring(a,b,ST.TC[cur].c);ST.sfx.pop(n+3)},n*160));
+    $("msg").innerHTML=`🎉 <span style="color:${ST.TC[cur].l}">${ST.esc(T[cur].name)}</span> كسب الجولة!`;setTimeout(()=>{ST.sfx.ok();ST.confetti([ST.TC[cur].c])},500);setTimeout(round,3200);return}
+  if(B.every(x=>x>=0)){over=true;clearInterval(tI);$("msg").textContent="تعادل! 🤝";setTimeout(round,2200);return}
+  cur=1-cur;turn()}
+function finish(){clearInterval(tI);const w=sc[0]===sc[1]?-1:sc[0]>sc[1]?0:1;
+  ST.win({label:w<0?"انتهت المباراة":"🏆 بطل المباراة",name:w<0?"تعادل!":T[w].name,color:w<0?"#e8c27a":ST.TC[w].c,sub:`${T[0].name}  ${sc[0]} - ${sc[1]}  ${T[1].name}`,
+    actions:[{label:"مباراة جديدة",cls:"gold",fn:()=>{sc=[0,0];round()}},{label:"إغلاق",cls:"glass"}]})}
+</script>
+<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+</body>
+</html>

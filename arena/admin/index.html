@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الإدارة | منصة الألعاب التنافسية</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/nawabegh.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1F3864;--gold:#C9A84C;--bg:#f5f2ea;--line:#e2dccb;--ink:#1b2440;--mut:#5d6580;--ok:#2e9e64;--no:#c9453b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Tajawal",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;position:sticky;top:0;z-index:5}
+header img{height:38px;background:#fff;border-radius:10px;padding:4px 8px}
+header h1{font-size:20px;flex:1}header small{opacity:.8}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;background:#e9e4d6;color:var(--ink)}
+.btn.p{background:var(--navy);color:#fff}.btn.g{background:var(--gold);color:#2a1f05}.btn.d{background:#f6dcd9;color:var(--no)}
+.btn:disabled{opacity:.5}
+.login{max-width:420px;margin:70px auto;background:#fff;border-radius:18px;padding:28px;box-shadow:0 10px 30px #0001}
+.login h2{margin-bottom:6px}.login p{color:var(--mut);margin-bottom:16px}
+label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:90px;resize:vertical;line-height:1.6}
+.msg{margin-top:12px;font-weight:800}.msg.e{color:var(--no)}.msg.s{color:var(--ok)}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 58px)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+nav{background:#fff;border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:4px}
+@media(max-width:800px){nav{flex-direction:row;overflow:auto;border:0;border-bottom:1px solid var(--line)}}
+nav button{text-align:right;border:0;background:none;padding:10px 12px;border-radius:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--navy);color:#fff}
+main{padding:18px;min-width:0}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.bar h2{flex:1}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px #0000000a}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-size:15px}
+th{background:#faf8f2;font-size:13px;color:var(--mut)}
+td .acts{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:800;background:#e8f5ee;color:var(--ok)}.pill.off{background:#f3e5e3;color:var(--no)}
+.ov{position:fixed;inset:0;background:#1b244066;display:grid;place-items:center;padding:14px;z-index:20}
+.dlg{background:#fff;border-radius:18px;padding:22px;width:min(720px,100%);max-height:92vh;overflow:auto}
+.dlg h3{margin-bottom:8px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800}.chk input{width:auto}
+.opts .o{display:flex;gap:6px;margin-bottom:6px}.opts .o input[type=text]{flex:1}
+.hint{color:var(--mut);font-size:13px;margin-top:4px;line-height:1.6}
+.prev{margin-top:12px;padding:14px;border-radius:12px;background:#1F3864;color:#fff}
+.prev .o{padding:8px 12px;border-radius:10px;background:#ffffff1c;margin-top:6px}
+.prev .o.r{background:#2e9e6466}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.cardx{background:#fff;border-radius:14px;padding:14px;box-shadow:0 4px 14px #0000000a}
+.cardx b{font-size:26px;display:block}
+.log{background:#fff;border-radius:12px;padding:12px;font-size:14px;line-height:1.8;max-height:320px;overflow:auto;margin-top:10px}
+</style>
+<link rel="stylesheet" href="../assets/cartoon.css">
+</head>
+<body>
+<header><img src="../assets/nawabegh.png" alt=""><h1>لوحة إدارة لغز نوابغ <small id="who"></small></h1><button class="btn hidden" id="out">خروج</button></header>
+
+<section class="login" id="vLogin"><h2>دخول المدير</h2><p>لإدارة القضايا والمرافق والقيم والتحديات.</p>
+  <label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username">
+  <label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password">
+  <div style="margin-top:14px"><button class="btn p" id="in">دخول</button></div><div class="msg" id="lm"></div></section>
+
+<div class="layout hidden" id="vApp"><nav id="nav"></nav><main id="main"></main></div>
+<div id="ovR"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../assets/sb.js"></script>
+<script src="../assets/mystery-logic.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sb=nwSupabase();let D={};
+const KIND={mcq:"اختيار من متعدد",tf:"صح أو خطأ",order:"ترتيب",situation:"موقف تربوي",puzzle:"حل لغز"},HAT={shemagh:"شماغ أحمر",ghutra:"غترة بيضاء",none:"ثوب دون غترة"},GR={upper:"الصفوف العليا",lower:"الصفوف الأولية"};
+const ov=h=>$("ovR").innerHTML=h?`<div class="ov"><div class="dlg">${h}</div></div>`:"";
+const ok=(el,t,e)=>{el.className="msg "+(e?"e":"s");el.textContent=t};
+
+/* ===== الدخول والتحقق من الدور (الحماية الفعلية في الخادم عبر RLS) ===== */
+if(!sb){$("lm").className="msg e";$("lm").textContent="لم يتم إعداد الاتصال بقاعدة البيانات (assets/sb.js).";$("in").disabled=true}
+$("in").onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)return ok($("lm"),"تعذر الدخول: "+error.message,1);boot()};
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("in").click()};
+$("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function boot(){const{data:{user}}=await sb.auth.getUser();if(!user)return;
+  const{data:r}=await sb.from("app_roles").select("role").eq("user_id",user.id).maybeSingle();
+  if(!r||r.role!=="admin"){await sb.auth.signOut();return ok($("lm"),"هذا الحساب ليس لديه صلاحية مدير.",1)}
+  $("who").textContent="· "+user.email;$("out").classList.remove("hidden");$("vLogin").classList.add("hidden");$("vApp").classList.remove("hidden");await loadAll();tab("cases")}
+async function loadAll(){const T=["mys_cases","mys_case_suspects","mys_facilities","mys_values","mys_challenges","mys_suspects","mys_hideouts","mys_settings"];
+  const rs=await Promise.all(T.map(t=>sb.from(t).select("*").order(t==="mys_case_suspects"?"case_id":"id")));
+  rs.forEach((r,i)=>{if(r.error)throw r.error;D[T[i]]=r.data});
+  const{data:sc}=await sb.from("mys_scenarios").select("id,case_id,culprit_id,hideout_id");D.sc=sc||[]}
+
+/* ===== التنقل ===== */
+const TABS=[["cases","📁 القضايا"],["facilities","🏫 المرافق"],["values","💎 القيم"],["challenges","❓ التحديات"],["suspects","🕵️ المشتبه بهم"],["hideouts","📍 أماكن الإخفاء"],["scenarios","🧪 منطق القضايا"],["settings","⚙️ إعدادات اللعبة"],["results","📊 النتائج"]];
+let cur="cases";
+function tab(t){cur=t;$("nav").innerHTML=TABS.map(([k,n])=>`<button class="${k===t?"on":""}" data-k="${k}">${n}</button>`).join("");$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>tab(b.dataset.k));VIEWS[t]()}
+const nm=(arr,id)=>(arr.find(x=>x.id===id)||{}).name||"—";
+const pill=a=>`<span class="pill ${a?"":"off"}">${a?"مفعّل":"موقوف"}</span>`;
+
+/* ===== أداة عامة: جدول + نموذج ===== */
+function list(title,rows,cols,onNew,onEdit,onDel){
+  $("main").innerHTML=`<div class="bar"><h2>${title}</h2>${onNew?`<button class="btn p" id="nw">+ إضافة</button>`:""}</div>
+   <table><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}<th></th></tr>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join("")}<td><div class="acts">${onEdit?`<button class="btn" data-e="${r.id}">تعديل</button>`:""}${onDel?`<button class="btn d" data-d="${r.id}">حذف</button>`:""}</div></td></tr>`).join("")||`<tr><td colspan="${cols.length+1}">لا توجد عناصر</td></tr>`}</table>`;
+  if(onNew)$("nw").onclick=()=>onNew();$("main").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>onEdit(rows.find(r=>r.id==b.dataset.e)));
+  $("main").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>onDel(rows.find(r=>r.id==b.dataset.d)))}
+async function save(table,row,id){const v=Object.fromEntries(Object.entries(row).filter(([k])=>k!=="id"));
+  const q=id?sb.from(table).update(v).eq("id",id):sb.from(table).insert(v);const{error}=await q;if(error)throw error;await loadAll()}
+async function del(table,row,label){if(!confirm(`حذف «${label}»؟ لا يمكن التراجع.`))return;
+  const{error}=await sb.from(table).delete().eq("id",row.id);
+  if(error)return alert(error.code==="23503"?"لا يمكن الحذف لأن هذا العنصر مرتبط بمحتوى أو جولات أخرى. يمكنك إيقافه بدلاً من حذفه.":"تعذر الحذف: "+error.message);await loadAll();tab(cur)}
+function form(title,html,onSave){ov(`<h3>${title}</h3>${html}<div class="msg" id="fm"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn p" id="fs">حفظ</button><button class="btn" id="fx">إلغاء</button></div>`);
+  $("fx").onclick=()=>ov("");$("fs").onclick=async()=>{try{const err=await onSave();if(err)return ok($("fm"),err,1);ov("");tab(cur)}catch(e){ok($("fm"),"خطأ: "+e.message,1)}}}
+const sel=(id,arr,v,empty)=>`<select id="${id}">${empty?`<option value="">${empty}</option>`:""}${arr.map(x=>`<option value="${x.id}" ${x.id==v?"selected":""}>${esc(x.name||x.title)}</option>`).join("")}</select>`;
+const val=id=>$(id).value.trim(),chk=(id,v,t)=>`<label class="chk"><input type="checkbox" id="${id}" ${v?"checked":""}> ${t}</label>`;
+
+const VIEWS={
+/* القضايا */
+cases(){list("القضايا",D.mys_cases,[["القضية",r=>`<b>${esc(r.title)}</b><div class="hint">${esc(r.story).slice(0,90)}…</div>`],["المفقود",r=>esc(r.lost_item)],["مكان إخفاء",r=>r.uses_hideout?"نعم":"لا"],
+  ["المشتبهون",r=>D.mys_case_suspects.filter(x=>x.case_id===r.id).length],["سيناريوهات",r=>D.sc.filter(x=>x.case_id===r.id).length],["الحالة",r=>pill(r.active)]],()=>caseF(),caseF,r=>del("mys_cases",r,r.title))},
+/* المرافق */
+facilities(){list("مرافق المدرسة",D.mys_facilities,[["المرفق",r=>`${esc(r.icon)} <b>${esc(r.name)}</b><div class="hint">${esc(r.description)}</div>`],["القيمة",r=>esc(nm(D.mys_values,r.value_id))],
+  ["التحديات",r=>D.mys_challenges.filter(c=>c.facility_id===r.id&&c.active).length],["الترتيب",r=>r.sort],["الحالة",r=>pill(r.active)]],()=>facF(),facF,r=>del("mys_facilities",r,r.name))},
+values(){list("القيم التربوية",D.mys_values,[["القيمة",r=>`<b>${esc(r.name)}</b><div class="hint">${esc(r.description)}</div>`],["المرافق المرتبطة",r=>D.mys_facilities.filter(f=>f.value_id===r.id).map(f=>esc(f.name)).join("، ")||"—"],
+  ["التحديات",r=>D.mys_challenges.filter(c=>c.value_id===r.id).length],["الحالة",r=>pill(r.active)]],()=>valF(),valF,r=>del("mys_values",r,r.name))},
+challenges(){list("التحديات والأسئلة",D.mys_challenges,[["السؤال",r=>esc(r.question)],["النوع",r=>KIND[r.kind]],["المرفق",r=>esc(nm(D.mys_facilities,r.facility_id))],["القيمة",r=>esc(nm(D.mys_values,r.value_id))],
+  ["الصعوبة",r=>"⭐".repeat(r.difficulty)],["الحالة",r=>pill(r.active)]],()=>chF(),chF,r=>del("mys_challenges",r,r.question.slice(0,30)))},
+suspects(){const dup=MYSTERY.duplicates(D.mys_suspects.filter(s=>s.active));
+  list("المشتبه بهم"+(dup.length?` <span class="pill off">تحذير: صفات متطابقة: ${dup.map(d=>d.join(" و ")).join("، ")}</span>`:""),D.mys_suspects,[["الاسم",r=>`<b>${esc(r.name)}</b>`],["الرأس",r=>HAT[r.hat]],["نظارة",r=>r.glasses?"نعم":"لا"],["لحية",r=>r.beard?"نعم":"لا"],["الصفوف",r=>GR[r.grade]],["الحالة",r=>pill(r.active)]],()=>susF(),susF,r=>del("mys_suspects",r,r.name))},
+hideouts(){list("أماكن الإخفاء",D.mys_hideouts,[["المكان",r=>`${esc(r.icon)} <b>${esc(r.name)}</b>`],["الصفات",r=>(r.traits||[]).map(esc).join("، ")||"—"],["الحالة",r=>pill(r.active)]],()=>hidF(),hidF,r=>del("mys_hideouts",r,r.name))},
+settings(){const s=D.mys_settings[0]||{};$("main").innerHTML=`<div class="bar"><h2>إعدادات لغز نوابغ</h2></div><div class="cardx" style="max-width:640px">
+  <div class="row2"><div><label>مدة الجولة (دقيقة، 0 = بدون وقت)</label><input id="s1" type="number" min="0" max="120" value="${s.round_minutes}"></div>
+  <div><label>عدد الأدلة في الجولة</label><input id="s2" type="number" min="2" max="10" value="${s.clues_count}"><div class="hint">يُطبق عند توليد السيناريوهات القادمة.</div></div>
+  <div><label>محاولات الاتهام لكل فريق</label><input id="s3" type="number" min="1" max="3" value="${s.accuse_attempts}"></div>
+  <div><label>نقاط التحدي الصحيح</label><input id="s4" type="number" min="0" value="${s.points_challenge}"></div>
+  <div><label>نقاط الاتهام الصحيح</label><input id="s5" type="number" min="0" value="${s.points_accuse}"></div>
+  <div><label>نقاط مكان الإخفاء</label><input id="s6" type="number" min="0" value="${s.points_hideout}"></div></div>
+  ${chk("s7",s.allow_replay,"السماح بإعادة اللعب")}<div class="msg" id="sm"></div><div style="margin-top:12px"><button class="btn p" id="ss">حفظ الإعدادات</button></div></div>`;
+  $("ss").onclick=async()=>{try{const{error}=await sb.from("mys_settings").update({round_minutes:+val("s1"),clues_count:+val("s2"),accuse_attempts:+val("s3"),points_challenge:+val("s4"),points_accuse:+val("s5"),points_hideout:+val("s6"),allow_replay:$("s7").checked}).eq("id",1);
+    if(error)throw error;await loadAll();ok($("sm"),"تم الحفظ ✓")}catch(e){ok($("sm"),e.message,1)}}},
+/* توليد السيناريوهات والتحقق من المنطق */
+scenarios(){$("main").innerHTML=`<div class="bar"><h2>منطق القضايا والسيناريوهات</h2></div>
+  <div class="cardx"><p class="hint" style="font-size:15px">السيناريو = متسبب سري + مكان إخفاء + أدلة. لا تبدأ أي جولة إلا من سيناريو مختبر له حل واحد فقط.<br>أعد التوليد بعد أي تعديل على المشتبهين أو أماكن الإخفاء أو المرافق.</p>
+  <label>القضية</label>${sel("scC",D.mys_cases,"")}<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" id="scV">معاينة المنطق فقط</button><button class="btn g" id="scG">توليد وحفظ السيناريوهات</button></div>
+  <div class="log" id="scL">اختر قضية ثم اضغط معاينة.</div></div>`;
+  const run=async(saveIt)=>{const cid=+val("scC"),c=D.mys_cases.find(x=>x.id===cid),ids=D.mys_case_suspects.filter(x=>x.case_id===cid).map(x=>x.suspect_id);
+    const S=D.mys_suspects.filter(s=>s.active&&ids.includes(s.id)),H=D.mys_hideouts.filter(h=>h.active),F=D.mys_facilities.filter(f=>f.active),n=Math.min((D.mys_settings[0]||{}).clues_count||5,F.length);
+    const log=[`القضية: ${c.title} — ${S.length} مشتبهين، ${c.uses_hideout?H.length+" أماكن إخفاء":"بدون مكان إخفاء"}، ${n} أدلة لكل جولة (${F.length} مرافق مفعّلة)`];
+    if(S.length<2){$("scL").innerHTML="❌ تحتاج القضية مشتبهَين على الأقل.";return}
+    const dup=MYSTERY.duplicates(S);if(dup.length){$("scL").innerHTML="❌ مشتبهون بصفات متطابقة: "+dup.map(d=>d.join(" و ")).join("، ")+" — لا يمكن تمييزهم بالأدلة.";return}
+    const rows=[];let bad=0;
+    for(const s of S)for(const h of (c.uses_hideout?H.map(x=>x.id):[null]))for(let v=0;v<2;v++){const g=MYSTERY.generate(S,H,s.id,h,{count:n});
+      if(!g.ok){bad++;log.push(`❌ ${s.name}${h?" / "+nm(H,h):""}: ${g.error}`);continue}
+      const chkV=MYSTERY.validate(S,H,g.clues,s.id,h);if(!chkV.ok){bad++;log.push("❌ "+chkV.error);continue}
+      rows.push({case_id:cid,culprit_id:s.id,hideout_id:h,clues:g.clues})}
+    if(rows.length<n&&n>F.length)log.push("⚠️ عدد الأدلة أكبر من عدد المرافق المفعّلة");
+    log.push(bad?`❌ ${bad} حالة فشلت — أصلح المحتوى قبل الحفظ`:`✅ ${rows.length} سيناريو صالح، كل واحد له حل وحيد`);
+    if(rows[0])log.push("مثال أدلة: "+rows[0].clues.map(x=>"«"+x.text+"»").join(" · "));
+    if(saveIt&&!bad){const d=await sb.from("mys_scenarios").delete().eq("case_id",cid);if(d.error){log.push("تعذر الحذف: "+d.error.message)}else{const i=await sb.from("mys_scenarios").insert(rows);log.push(i.error?"تعذر الحفظ: "+i.error.message:"💾 تم الحفظ")}await loadAll()}
+    $("scL").innerHTML=log.map(esc).join("<br>")};
+  $("scV").onclick=()=>run(false);$("scG").onclick=()=>run(true)},
+async results(){const{data,error}=await sb.from("game_results").select("*").order("created_at",{ascending:false}).limit(200);
+  if(error){$("main").innerHTML=esc(error.message);return}
+  const rounds=new Set(data.map(r=>r.round_id)).size,solved=data.filter(r=>r.details&&r.details.solved).length;
+  $("main").innerHTML=`<div class="bar"><h2>النتائج</h2></div><div class="cards" style="margin-bottom:14px"><div class="cardx">الجولات<b>${rounds}</b></div><div class="cardx">نتائج الفرق<b>${data.length}</b></div><div class="cardx">فرق حلّت القضية<b>${solved}</b></div></div>
+  <table><tr><th>التاريخ</th><th>اللعبة</th><th>الفريق</th><th>النقاط</th><th>الأدلة</th><th>المحاولات</th><th>الحل</th><th>المدة</th></tr>${data.map(r=>`<tr><td>${new Date(r.created_at).toLocaleString("ar-SA")}</td><td>${r.game==="mystery"?"لغز نوابغ":esc(r.game)}</td><td>${esc(r.team_name)}</td><td><b>${r.points}</b></td><td>${r.details.clues??"—"}</td><td>${r.details.attempts??"—"}</td><td>${r.details.solved?"✅":"—"}</td><td>${r.details.seconds?Math.round(r.details.seconds/60)+" د":"—"}</td></tr>`).join("")||`<tr><td colspan="8">لا توجد نتائج بعد</td></tr>`}</table>`}
+};
+
+/* ===== النماذج ===== */
+function caseF(r={active:true,uses_hideout:true}){const ids=r.id?D.mys_case_suspects.filter(x=>x.case_id===r.id).map(x=>x.suspect_id):D.mys_suspects.map(s=>s.id);
+  form(r.id?"تعديل قضية":"قضية جديدة",`<label>اسم القضية</label><input id="f1" value="${esc(r.title)}"><label>الشيء المفقود</label><input id="f2" value="${esc(r.lost_item)}">
+   <label>قصة القضية</label><textarea id="f3">${esc(r.story)}</textarea>${chk("f4",r.uses_hideout,"تتضمن مكان إخفاء")}${chk("f5",r.active,"مفعّلة")}
+   <label>المشتبهون المشاركون</label>${D.mys_suspects.map(s=>chk("cs"+s.id,ids.includes(s.id),esc(s.name))).join("")}<div class="hint">بعد الحفظ: ولّد السيناريوهات من «منطق القضايا».</div>`,async()=>{
+   const v={title:val("f1"),lost_item:val("f2"),story:val("f3"),uses_hideout:$("f4").checked,active:$("f5").checked};if(v.title.length<3)return"اسم القضية قصير";
+   const pick=D.mys_suspects.filter(s=>$("cs"+s.id).checked).map(s=>s.id);if(pick.length<2)return"اختر مشتبهَين على الأقل";
+   let id=r.id;if(id){const{error}=await sb.from("mys_cases").update(v).eq("id",id);if(error)throw error}else{const{data,error}=await sb.from("mys_cases").insert(v).select("id").single();if(error)throw error;id=data.id}
+   await sb.from("mys_case_suspects").delete().eq("case_id",id);const{error}=await sb.from("mys_case_suspects").insert(pick.map(s=>({case_id:id,suspect_id:s})));if(error)throw error;await loadAll()})}
+function facF(r={active:true,icon:"🏫",sort:0}){form(r.id?"تعديل مرفق":"مرفق جديد",`<div class="row2"><div><label>اسم المرفق</label><input id="f1" value="${esc(r.name)}"></div><div><label>الأيقونة (رمز تعبيري)</label><input id="f2" value="${esc(r.icon)}" maxlength="4"></div></div>
+   <label>الوصف</label><textarea id="f3">${esc(r.description)}</textarea><div class="row2"><div><label>القيمة التربوية</label>${sel("f4",D.mys_values,r.value_id,"— بدون —")}</div><div><label>الترتيب</label><input id="f5" type="number" value="${r.sort}"></div></div>
+   <label>رابط صورة (اختياري)</label><input id="f6" value="${esc(r.image_url||"")}" dir="ltr">${chk("f7",r.active,"مفعّل")}<div class="hint">كل مرفق مفعّل يحمل دليلاً واحداً في الجولة. أعد توليد السيناريوهات بعد إضافة أو إيقاف مرفق.</div>`,async()=>{
+   const v={name:val("f1"),icon:val("f2")||"🏫",description:val("f3"),value_id:val("f4")?+val("f4"):null,sort:+val("f5")||0,image_url:val("f6")||null,active:$("f7").checked};if(v.name.length<2)return"الاسم قصير";await save("mys_facilities",v,r.id)})}
+function valF(r={active:true}){form(r.id?"تعديل قيمة":"قيمة جديدة",`<label>اسم القيمة</label><input id="f1" value="${esc(r.name)}"><label>الوصف التربوي</label><textarea id="f2">${esc(r.description)}</textarea>${chk("f3",r.active,"مفعّلة")}<div class="hint">اربط القيمة بالمرافق من شاشة المرافق، وبالتحديات من شاشة التحديات.</div>`,
+  async()=>{const v={name:val("f1"),description:val("f2"),active:$("f3").checked};if(v.name.length<2)return"الاسم قصير";await save("mys_values",v,r.id)})}
+function chF(r={active:true,kind:"mcq",difficulty:1,options:["",""],answer:0}){let opts=[...r.options];let kind=r.kind;
+  const ord=()=>kind==="order";
+  const draw=()=>{$("op").innerHTML=opts.map((o,i)=>`<div class="o">${ord()?`<b style="width:26px">${i+1}</b>`:`<input type="radio" name="ans" value="${i}" ${(r.answer===i)?"checked":""} style="width:auto">`}<input type="text" data-i="${i}" value="${esc(o)}"><button class="btn d" data-r="${i}" ${opts.length<=2?"disabled":""}>✕</button></div>`).join("")+`<button class="btn" id="oa">+ خيار</button><div class="hint">${ord()?"اكتب الخطوات بالترتيب الصحيح من الأعلى إلى الأسفل — ستُعرض للطلاب مخلوطة.":"حدد الإجابة الصحيحة بالدائرة."}</div>`;
+    $("op").querySelectorAll("input[type=text]").forEach(i=>i.oninput=()=>opts[+i.dataset.i]=i.value);
+    $("op").querySelectorAll("input[type=radio]").forEach(i=>i.onchange=()=>r.answer=+i.value);
+    $("op").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{opts.splice(+b.dataset.r,1);if(typeof r.answer==="number"&&r.answer>=opts.length)r.answer=0;draw()});$("oa").onclick=()=>{opts.push("");draw()}};
+  form(r.id?"تعديل تحدٍّ":"تحدٍّ جديد",`<label>السؤال أو الموقف</label><textarea id="f1">${esc(r.question)}</textarea>
+   <div class="row2"><div><label>النوع</label><select id="f2">${Object.entries(KIND).map(([k,n])=>`<option value="${k}" ${k===kind?"selected":""}>${n}</option>`).join("")}</select></div><div><label>الصعوبة</label><select id="f3">${[1,2,3].map(d=>`<option ${d===r.difficulty?"selected":""} value="${d}">${"⭐".repeat(d)}</option>`).join("")}</select></div>
+   <div><label>المرفق</label>${sel("f4",D.mys_facilities,r.facility_id)}</div><div><label>القيمة</label>${sel("f5",D.mys_values,r.value_id,"— بدون —")}</div></div>
+   <label>الخيارات</label><div class="opts" id="op"></div><label>تفسير الإجابة</label><textarea id="f6">${esc(r.explanation)}</textarea>
+   <label>رابط صورة أو صوت (اختياري)</label><input id="f8" value="${esc(r.media_url||"")}" dir="ltr">${chk("f7",r.active,"مفعّل")}
+   <button class="btn g" id="pv" style="margin-top:10px">👁️ معاينة</button><div id="pvo"></div>`,async()=>{
+   const v={question:val("f1"),kind,difficulty:+val("f3"),facility_id:+val("f4"),value_id:val("f5")?+val("f5"):null,options:opts.map(o=>o.trim()),explanation:val("f6"),media_url:val("f8")||null,active:$("f7").checked};
+   if(v.question.length<5)return"السؤال قصير";if(v.options.length<2||v.options.some(o=>!o))return"أكمل كل الخيارات (خياران على الأقل)";
+   v.answer=ord()?v.options.map((_,i)=>i):(r.answer??0);if(!ord()&&(v.answer<0||v.answer>=v.options.length))return"حدد الإجابة الصحيحة";
+   await save("mys_challenges",v,r.id)});
+  $("f2").onchange=e=>{kind=e.target.value;if(kind==="tf"){opts=["صح","خطأ"];r.answer=0}draw()};draw();
+  $("pv").onclick=()=>{const q=val("f1"),o=opts;$("pvo").innerHTML=`<div class="prev"><b>${esc(q)}</b>${o.map((x,i)=>`<div class="o ${!ord()&&i===r.answer?"r":""}">${ord()?i+1+". ":""}${esc(x)}</div>`).join("")}<div class="hint" style="color:#fff">${esc(val("f6"))}</div></div>`}}
+function susF(r={active:true,hat:"none",grade:"lower"}){form(r.id?"تعديل مشتبه":"مشتبه جديد",`<label>الاسم</label><input id="f1" value="${esc(r.name)}">
+   <div class="row2"><div><label>غطاء الرأس</label><select id="f2">${Object.entries(HAT).map(([k,n])=>`<option value="${k}" ${k===r.hat?"selected":""}>${n}</option>`).join("")}</select></div>
+   <div><label>الصفوف</label><select id="f3">${Object.entries(GR).map(([k,n])=>`<option value="${k}" ${k===r.grade?"selected":""}>${n}</option>`).join("")}</select></div></div>
+   ${chk("f4",r.glasses,"يرتدي نظارة")}${chk("f5",r.beard,"لحية خفيفة")}<label>رابط صورة (اختياري)</label><input id="f6" value="${esc(r.image_url||"")}" dir="ltr">${chk("f7",r.active,"مفعّل")}
+   <div class="hint">لا يُسمح بمشتبهَين بنفس الصفات تماماً، لأن الأدلة لن تميّز بينهما.</div>`,async()=>{
+   const v={name:val("f1"),hat:val("f2"),grade:val("f3"),glasses:$("f4").checked,beard:$("f5").checked,image_url:val("f6")||null,active:$("f7").checked};if(v.name.length<2)return"الاسم قصير";
+   const others=D.mys_suspects.filter(s=>s.id!==r.id&&s.active);if(v.active&&MYSTERY.duplicates([...others,{...v,id:-1}]).length)return"صفات هذا المشتبه مطابقة لمشتبه آخر — غيّر صفة واحدة على الأقل";
+   await save("mys_suspects",v,r.id)})}
+function hidF(r={active:true,icon:"📦",traits:[]}){form(r.id?"تعديل مكان إخفاء":"مكان إخفاء جديد",`<div class="row2"><div><label>الاسم</label><input id="f1" value="${esc(r.name)}"></div><div><label>الأيقونة</label><input id="f2" value="${esc(r.icon)}" maxlength="4"></div></div>
+   <label>الصفات (كل صفة في سطر، تُقرأ بعد «المخبأ …»)</label><textarea id="f3" placeholder="في الدور العلوي&#10;فيه رفوف كثيرة">${esc((r.traits||[]).join("\n"))}</textarea>${chk("f4",r.active,"مفعّل")}
+   <div class="hint">يجب أن تختلف صفات كل مكان عن غيره ليكون قابلاً للاستنتاج.</div>`,async()=>{
+   const v={name:val("f1"),icon:val("f2")||"📦",traits:val("f3").split("\n").map(s=>s.trim()).filter(Boolean),active:$("f4").checked};if(v.name.length<2)return"الاسم قصير";
+   const key=t=>[...t].sort().join("|");if(v.active&&D.mys_hideouts.some(h=>h.id!==r.id&&h.active&&key(h.traits||[])===key(v.traits)))return"صفات هذا المكان مطابقة لمكان آخر";
+   await save("mys_hideouts",v,r.id)})}
+
+if(sb)sb.auth.getSession().then(({data})=>{if(data.session)boot()});
+</script>
+<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+</body>
+</html>

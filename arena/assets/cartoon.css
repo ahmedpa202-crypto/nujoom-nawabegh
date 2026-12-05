@@ -1,0 +1,31 @@
+/* طبقة الثيم الكرتوني — نفس روح «سباق المصابيح»: خط Baloo، حواف سميكة، ظلال صلبة، ألوان زاهية */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Tajawal:wght@500;700;900&display=swap");
+:root{
+  --coral:#ff6b4a;--coral2:#ff8e70;--coralD:#a8361f;
+  --teal:#2fcf9f;--tealL:#8ff0d4;--deep:#151a25;--deep2:#0b0e15;
+  --gold:#ffd24a;--glass:#1e2433;--edge:#0b0e15;--toon-ink:#0b0e15;--toon-line:#f4f0e4;
+}
+body{background:
+  radial-gradient(circle at 12% 15%,#ffd24a22 0 120px,transparent 121px),
+  radial-gradient(circle at 90% 20%,#2aa4ff22 0 90px,transparent 91px),
+  radial-gradient(circle at 80% 90%,#ff4b3c1f 0 140px,transparent 141px),
+  #151a25 !important;background-attachment:fixed !important}
+body::before{opacity:.25 !important;background-image:radial-gradient(#ffd24a33 1.5px,transparent 1.5px) !important;background-size:30px 30px !important}
+h1,h2,h3,h4,.title,.ttl,.logo-txt{font-family:"Baloo Bhaijaan 2","Tajawal",system-ui,sans-serif !important;letter-spacing:0}
+h1{text-shadow:0 4px 0 #0b0e15}
+button,.btn,a.btn{font-family:"Baloo Bhaijaan 2","Tajawal",sans-serif !important;border:3px solid var(--toon-ink) !important;border-radius:18px !important;
+  box-shadow:0 6px 0 var(--toon-ink) !important;transition:transform .12s cubic-bezier(.3,1.6,.5,1),box-shadow .12s !important}
+button:hover,.btn:hover{transform:translateY(-2px) rotate(-.6deg)}
+button:active,.btn:active{transform:translateY(5px) !important;box-shadow:0 1px 0 var(--toon-ink) !important}
+button.ghost{background:#2b3246 !important;color:#f4f0e4 !important}
+.glass,.card,.panel,.tile{background:#1e2433 !important;border:3px solid var(--toon-ink) !important;border-radius:26px !important;
+  box-shadow:0 8px 0 var(--toon-ink),0 0 0 3px #f4f0e40d inset !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+input,select,textarea{border:3px solid var(--toon-ink) !important;border-radius:14px !important;background:#0b0e15 !important}
+input:focus,textarea:focus{outline:3px solid var(--gold) !important}
+img{border-radius:inherit}
+/* زر الرجوع إلى ميدان نوابغ */
+.toon-home{position:fixed;inset-block-end:16px;inset-inline-start:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;
+  font:800 15px "Baloo Bhaijaan 2","Tajawal",sans-serif;color:#0b0e15;background:#ffd24a;border:3px solid #0b0e15;border-radius:99px;
+  padding:6px 14px;box-shadow:0 5px 0 #0b0e15;text-decoration:none}
+.toon-home:active{transform:translateY(4px);box-shadow:0 1px 0 #0b0e15}
+@media (prefers-reduced-motion:reduce){button,.btn{transition:none !important}}

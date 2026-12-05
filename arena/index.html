@@ -1,0 +1,340 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="assets/cartoon.css">
+</head><body>
+<title>الألعاب التنافسية والثقافية</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="منصة الألعاب التنافسية والثقافية من برنامج نوابغ المستقبل">
+<link rel="icon" href="assets/nawabegh.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap">
+<style>
+/* التخطيط: برنامج يوم المباراة — ملصق اللعبة المميزة مع لوحة حيّة، ثم جدول الدوري، ثم ملصقات الألعاب المسطّحة */
+:root{
+  --bg:#f3f6f2;--surface:#ffffff;--sunk:#e8ede8;--ink:#0f2b29;--ink2:#4c6462;--line:#0f2b2920;--line2:#0f2b2938;
+  --coral:#e2573a;--coral-d:#a83a22;--teal:#1f9a8a;--teal-ink:#0f6b60;--sun:#f2b84b;--sun-ink:#7a5300;--deep:#0f3b38;--on-deep:#ffffff;
+  --display:"Lalezar","IBM Plex Sans Arabic","Tahoma",sans-serif;--text:"IBM Plex Sans Arabic","Segoe UI","Tahoma",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#071b1a;--surface:#0e2b29;--sunk:#0a2321;--ink:#eef5f2;--ink2:#a2b9b5;--line:#ffffff1c;--line2:#ffffff33;
+  --coral:#f0714f;--coral-d:#a83a22;--teal:#35c2ae;--teal-ink:#6fdccb;--sun:#f2b84b;--sun-ink:#f6cf7f;--deep:#123f3b;--on-deep:#ffffff;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#071b1a;--surface:#0e2b29;--sunk:#0a2321;--ink:#eef5f2;--ink2:#a2b9b5;--line:#ffffff1c;--line2:#ffffff33;
+  --coral:#f0714f;--coral-d:#a83a22;--teal:#35c2ae;--teal-ink:#6fdccb;--sun:#f2b84b;--sun-ink:#f6cf7f;--deep:#123f3b;--on-deep:#ffffff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--text);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:balance}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+
+/* الشريط */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:68px}
+.plate{background:#fff;border-radius:10px;padding:4px 8px;border:1px solid var(--line);flex:none}
+.plate img{height:40px;display:block}
+.top b{font-family:var(--display);font-weight:400;font-size:22px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;gap:4px;align-items:center}
+.nav a{padding:8px 14px;border-radius:10px;font-weight:600;font-size:15px;color:var(--ink2)}
+.nav a:hover{background:var(--sunk);color:var(--ink)}
+.nav a.join{background:var(--ink);color:var(--bg);margin-inline-start:6px}
+.nav a.join:hover{background:var(--teal-ink);color:#fff}
+@media(max-width:820px){.nav a:not(.join){display:none}.top b{font-size:18px}}
+
+/* الأزرار */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:14px;font-weight:700;font-size:17px;transition:transform .12s,box-shadow .12s}
+.btn.pri{background:var(--coral);color:#fff;box-shadow:0 5px 0 var(--coral-d)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--coral-d)}
+.btn.pri:active{transform:translateY(3px);box-shadow:0 2px 0 var(--coral-d)}
+.btn.sec{box-shadow:inset 0 0 0 2px var(--line2)}
+.btn.sec:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* اللعبة المميزة */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--teal-ink)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--coral)}
+.hero h1{font-size:clamp(64px,10vw,136px);line-height:1.05;margin:6px 0 12px}
+.hero p{font-size:clamp(17px,1.6vw,20px);color:var(--ink2);max-width:34em}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.facts{display:flex;gap:10px 26px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:15px;font-weight:600;color:var(--ink2);list-style:none;padding-inline-start:0}
+.facts li{display:flex;align-items:center;gap:8px}
+.facts svg{width:20px;height:20px;stroke:var(--teal-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.board{background:var(--deep);border-radius:28px;padding:clamp(14px,2.4vw,30px);position:relative}
+.board svg{display:block;width:100%;height:auto}
+.board .cell polygon{transition:fill .5s}
+.board .cell text{font:400 30px var(--display);fill:#fff;text-anchor:middle;dominant-baseline:central}
+.board .cell.e polygon{fill:#ffffff14}.board .cell.a polygon{fill:#ef6c4d}.board .cell.b polygon{fill:#2aa998}
+.board .cell.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.board .cell{transform-box:fill-box;transform-origin:center}
+@keyframes pop{0%{transform:scale(.6)}}
+.board .score{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#fff;font-weight:600;font-size:15px}
+.board .score span{display:flex;align-items:center;gap:8px}
+.board .score i{width:14px;height:14px;border-radius:4px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.board{order:-1}}
+
+/* الأقسام */
+section{padding-block:clamp(28px,4vw,48px)}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:20px}
+.sh h2{font-size:clamp(32px,4vw,46px)}
+.sh p{color:var(--ink2);font-size:15px}
+.band{background:var(--sunk);border-block:1px solid var(--line)}
+
+/* الدوري */
+.league{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.league{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.panel h3{font-family:var(--text);font-weight:700;font-size:15px;color:var(--ink2);margin-bottom:10px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px}
+th{font-weight:600;font-size:13px;color:var(--ink2);text-align:start;padding:6px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.c,th.c{text-align:center}
+td .num{font-size:24px;line-height:1}
+td.pos .num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sunk);font-size:19px}
+tr:first-child td.pos .num{background:var(--sun);color:#2b1d00}
+td.nm{font-weight:700;font-size:17px}
+.tier{display:grid;gap:5px;min-width:130px}
+.tier b{font-size:14px}.tier small{font-size:12px;color:var(--ink2)}
+.bar{height:6px;border-radius:9px;background:var(--sunk);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);border-radius:9px}
+@media(max-width:560px){table{min-width:0}th:nth-child(3),td:nth-child(3){display:none}.tier{min-width:92px}td,th{padding-inline:5px}td.nm{font-size:15px}.top b{font-size:16px}}
+.empty{padding:10px 4px;color:var(--ink2)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.ladder div{border-radius:12px;padding:10px 8px;text-align:center;background:var(--sunk)}
+.ladder b{display:block;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.2}
+.ladder small{color:var(--ink2);font-size:12px}
+.ladder div:last-child{background:var(--deep);color:#fff}.ladder div:last-child small{color:#ffffffb8}
+.log{list-style:none;padding:0;display:grid;gap:0}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log li:last-child{border:0}
+.log b{font-weight:700}.log span{color:var(--ink2);white-space:nowrap}
+.pfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--ink2)}
+.link{font-weight:700;color:var(--coral);text-decoration:underline;text-underline-offset:3px}
+
+/* مرشّح المرحلة */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--sunk);border:1px solid var(--line)}
+.seg button{padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--ink2);line-height:1.3;text-align:center}
+.seg button small{display:block;font-weight:400;font-size:11px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+
+/* بطاقات الألعاب */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.gc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s;min-width:0}
+.gc:hover{transform:translateY(-4px);border-color:var(--ink);box-shadow:0 6px 0 var(--ink)}
+.poster{position:relative;background:var(--pbg);aspect-ratio:10/6;display:grid;place-items:center;overflow:hidden}
+.poster .pic{width:78%;height:auto;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.gc:hover .pic{transform:scale(1.07) rotate(-2deg)}
+.tag{position:absolute;top:12px;inset-inline-start:12px;background:#fff;color:#0f2b29;font-weight:700;font-size:12px;padding:3px 10px;border-radius:99px}
+.gb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.gb h3{font-size:30px}
+.gb p{color:var(--ink2);font-size:15px;line-height:1.65;flex:1}
+.meta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--ink2);padding-top:10px;border-top:1px solid var(--line);margin-top:6px}
+.meta span+span::before{content:"·";margin-inline-end:14px}
+.gc[hidden]{display:none}
+.tools{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tools .gc{flex-direction:row;align-items:stretch;border-radius:16px}
+.tools .poster{width:112px;flex:none;aspect-ratio:auto}
+.tools .poster .pic{width:88%}
+.tools .gb{padding:12px 14px}.tools .gb h3{font-size:24px}.tools .gb p{font-size:14px}
+.tools .meta{display:none}
+.none{grid-column:1/-1;color:var(--ink2);padding:18px 0}
+
+/* إعدادات الصوت */
+.vol{display:flex;align-items:center;gap:14px;max-width:520px;font-weight:600;font-size:15px}
+.vol input{flex:1;accent-color:var(--teal)}.vol b{min-width:48px;text-align:center}
+.switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.switch i{width:44px;height:26px;border-radius:99px;background:var(--line2);position:relative;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-pressed="true"] i{background:var(--teal)}
+.switch[aria-pressed="true"] i::after{transform:translateX(-18px)}
+
+/* روابط */
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 28px}
+.links a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.links b{display:block;font-weight:700}.links small{color:var(--ink2);font-size:13px}
+.links svg{width:16px;height:16px;stroke:var(--ink2);fill:none;stroke-width:2;flex:none}
+.links a:hover svg{stroke:var(--coral)}
+footer{border-top:1px solid var(--line);padding-block:26px 40px;color:var(--ink2);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer .lgs{display:flex;gap:10px}footer img{height:44px;background:#fff;border-radius:10px;padding:5px 9px;border:1px solid var(--line)}
+/* شريط الأرقام والبوابات */
+.stats{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.stats li{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.stats b{display:block;font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;color:var(--teal-ink)}
+.stats li:nth-child(2) b{color:var(--coral)}.stats span{color:var(--ink2);font-size:14px;font-weight:600}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.hub{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.hub:hover{transform:translateY(-4px);border-color:var(--ink);box-shadow:0 6px 0 var(--ink)}
+.hub .hi{width:56px;height:56px;border-radius:16px;background:var(--hc);display:grid;place-items:center;margin-bottom:6px}
+.hub .hi svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hub b{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.2}
+.hub b .new{font-family:var(--text);font-size:12px;font-weight:700;background:var(--sun);color:#2b1d00;padding:2px 10px;border-radius:99px;vertical-align:middle}
+.hub>span{color:var(--ink2);font-size:15px;flex:1}
+.hub em{font-style:normal;font-weight:700;color:var(--coral);text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div dir="rtl" lang="ar">
+<header class="top"><div class="wrap">
+  <a class="plate" href="index.html" aria-label="الرئيسية"><img src="assets/nawabegh.png" alt="نوابغ المستقبل"></a>
+  <b>الألعاب التنافسية والثقافية</b>
+  <nav class="nav"><a href="#games">الألعاب</a><a href="competitions.html">المسابقات</a><a href="bank.html">بنك الأسئلة</a><a href="#league">دوري الفصل</a><a href="#tools">الأدوات</a><a class="join" href="join.html">انضم بكود</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <span class="eyebrow"><i></i>اللعبة المميزة · فريقان</span>
+    <h1>حروف نوابغ</h1>
+    <p>وصّل خلايا الحروف بلون فريقك من طرف اللوحة إلى طرفها. ٢٥ خلية وأكثر من ١٤٠ سؤالاً، واللاعبون يضغطون الجرس من جوالاتهم والأسرع يجيب.</p>
+    <div class="acts">
+      <a class="btn pri" href="games/hex.html"><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z" fill="currentColor"/></svg>العب الآن</a>
+      <a class="btn sec" href="#games">كل الألعاب</a>
+    </div>
+    <ul class="facts">
+      <li><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.500"/><path d="M11 18h2"/></svg>جرس من جوال كل لاعب</li>
+      <li><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>مصمَّم للسبورة والتلفاز</li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>بلا تسجيل ولا تحميل</li>
+    </ul>
+  </div>
+  <div class="board" aria-hidden="true">
+    <svg id="hx" viewBox="14 8 452 380"></svg>
+    <div class="score"><span><i style="background:#ef6c4d"></i>المرجاني: من اليمين إلى اليسار</span><span><i style="background:#2aa998"></i>الفيروزي: من الأعلى إلى الأسفل</span></div>
+  </div>
+</div>
+
+<div class="wrap"><ul class="stats" id="stats"></ul></div>
+
+<section id="hubs"><div class="wrap">
+  <div class="hubs">
+    <a class="hub" href="competitions.html" style="--hc:#e2573a"><span class="hi"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8"/></svg></span>
+      <b>المسابقات الثقافية</b><span>مسابقات الموسم ومواعيدها ومعايير التحكيم ولوحة الصدارة.</span><em>استعرض المسابقات</em></a>
+    <a class="hub" href="games/quiz.html" style="--hc:#1f9a8a"><span class="hi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.500 2.500 0 1 1 3.500 2.300c-.6.3-1 .9-1 1.700M12 17h.01"/></svg></span>
+      <b>تحدي المعرفة <small class="new">جديد</small></b><span>لعبة أسئلة اختيار من متعدد لـ٢–٦ فرق، حسب المرحلة والمجال.</span><em>ابدأ التحدي</em></a>
+    <a class="hub" href="bank.html" style="--hc:#0f3b38"><span class="hi"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 8h6M9 12h4"/></svg></span>
+      <b>بنك الأسئلة</b><span>تصفّح الأسئلة، أضف أسئلتك، واطبع ورقة مسابقة جاهزة.</span><em>افتح البنك</em></a>
+  </div>
+</div></section>
+
+<section class="band" id="league"><div class="wrap">
+  <div class="sh"><div><h2>دوري الفصل</h2><p>كل مباراة تنتهي تُسجَّل هنا تلقائياً: الفوز ٣ نقاط والتعادل نقطة، والنقاط ترفع مرتبة الفريق.</p></div></div>
+  <div class="league">
+    <div class="panel"><h3>الترتيب</h3><div id="lgTable"></div>
+      <div class="pfoot"><span>النتائج محفوظة على هذا الجهاز فقط.</span><span id="lgReset"></span></div></div>
+    <div class="panel"><h3>آخر المباريات</h3><ul class="log" id="lgLog"></ul></div>
+  </div>
+</div></section>
+
+<section id="games"><div class="wrap">
+  <div class="sh"><div><h2>الألعاب</h2><p>مسابقات جماعية بين الفرق</p></div>
+    <div class="seg" id="stg" role="group" aria-label="المرحلة الدراسية"></div></div>
+  <div class="grid" id="g1"></div>
+</div></section>
+
+<section id="tools" style="padding-top:0"><div class="wrap">
+  <div class="sh"><div><h2>الأدوات</h2><p>أدوات سريعة للحصة والفعاليات</p></div></div>
+  <div class="grid tools" id="g2"></div>
+</div></section>
+
+<section class="band" id="sound"><div class="wrap">
+  <div class="sh"><div><h2>إعدادات الصوت</h2><p>مؤثرات قصيرة بلا موسيقى، تُطبَّق على كل الألعاب في هذا الجهاز.</p></div>
+    <button class="switch" id="sndSw" aria-pressed="true"><i></i><span>الصوت يعمل</span></button></div>
+  <label class="vol"><span>مستوى الصوت</span><input type="range" id="sndVol" min="0" max="1" step="0.05"><b id="sndPct"></b></label>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sh"><div><h2>مواقع مفيدة</h2><p>مواقع خارجية مقترحة للحصة</p></div></div>
+  <div class="links" id="links"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div>© برنامج نوابغ المستقبل · <a href="admin/" style="text-decoration:underline">لوحة الإدارة</a><br>المؤثرات الصوتية من مكتبات Kenney.nl المفتوحة (رخصة CC0).</div>
+  <div class="lgs"><img src="assets/nawabegh.png" alt="نوابغ المستقبل"><img src="assets/rasikh.png" alt="شركة راسخ"></div>
+</div></footer>
+</div>
+
+<script src="assets/audio.js"></script>
+<script src="assets/picto.js"></script>
+<script src="assets/season.js"></script>
+<script src="assets/qbank.js"></script>
+<script src="assets/qbank-letters.js"></script>
+<script>
+document.documentElement.lang="ar";document.documentElement.dir="rtl";
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const GAMES=[["quiz","تحدي المعرفة","أسئلة اختيار من متعدد من بنك نوابغ، تختار المرحلة والمجال وعدد الأسئلة.","٢–٦ فرق",1],["hex","حروف نوابغ","وصّل خلايا الحروف بلون فريقك من طرف لطرف، مع جرس من الجوال.","فريقان",1],
+ ["mystery","لغز نوابغ","حادثة غامضة في المدرسة: زوروا المرافق، أجيبوا عن تحديات القيم، اجمعوا الأدلة، واكشفوا المتسبب ومكان الإخفاء.","٢–٦ فرق",1],
+ ["taraabee","ترابيع","استحوذ على المربع وما حوله، وانتزع مربعات المنافسين.","٢–٦ فرق"],
+ ["football","الملعب","كل إجابة صحيحة تقرّب الكرة من مرمى الخصم حتى الهدف.","فريقان"],
+ ["race","سباق السيارات","اندفع بسيارة فريقك نحو خط النهاية قبل الجميع.","٢–٦ فرق"],
+ ["xo","إكس أو","المواجهة الكلاسيكية بين فريقين مع مؤقت وأسئلة.","فريقان"],
+ ["memory","الذاكرة","اكشف البطاقات المتشابهة واجمع أكثر الأزواج.","١–٦ فرق"]];
+const TOOLS=[["picture","الصورة المخفية","اكشف المربعات وخمّن الصورة التي خلفها."],["cups","وين الكرة؟","الأكواب تتحرك، ركّز وخمّن مكان الكرة."],
+ ["cipher","الشيفرة","فكّ الكلمة السرية من رموز الحروف."],["wheel","عجلة الاختيار","اختيار عشوائي لطالب أو سؤال أو تحدٍّ."],
+ ["timer","المؤقتات","مؤقت سباق متحرك ومؤقت بثلاث مراحل."],["draw","القرعة","قسّم الطلاب إلى فرق بشكل عشوائي وعادل."]];
+const LV={quiz:"pum",hex:"pum",mystery:"pu",taraabee:"pum",football:"pum",race:"pum",xo:"pum",memory:"pu",picture:"pum",cups:"pu",cipher:"pum",wheel:"pum",timer:"pum",draw:"pum"};
+const SN={p:"الأولية",u:"العليا",m:"المتوسطة"};
+const stages=id=>{const l=LV[id]||"";return l.length===3?"كل المراحل":[...l].map(c=>SN[c]).join(" · ")};
+const card=g=>`<a class="gc" data-id="${g[0]}" href="games/${g[0]}.html" style="${PICTO_VARS(g[0])}"><div class="poster">${PICTO(g[0])}${g[4]?'<span class="tag">جديد</span>':""}</div>
+ <div class="gb"><h3>${g[1]}</h3><p>${g[2]}</p><div class="meta">${g[3]?`<span>${g[3]}</span>`:""}<span>${stages(g[0])}</span></div></div></a>`;
+$("g1").innerHTML=GAMES.map(card).join("");$("g2").innerHTML=TOOLS.map(card).join("");
+document.querySelectorAll(".gc").forEach(a=>{a.addEventListener("pointerenter",()=>NWA.sfx.hover());a.addEventListener("click",()=>NWA.sfx.click())});
+
+/* مرشّح المرحلة */
+const STG=[["all","كل الألعاب",""],["p","الأولية","٦–٩ سنوات"],["u","العليا","١٠–١٢ سنة"],["m","المتوسطة","١٣–١٥ سنة"]];
+let cur="all";try{cur=localStorage.getItem("nw_stage")||"all"}catch(e){}
+function applyStage(){$("stg").innerHTML=STG.map(s=>`<button data-k="${s[0]}" aria-pressed="${s[0]===cur}">${s[1]}${s[2]?`<small>${s[2]}</small>`:""}</button>`).join("");
+  $("stg").querySelectorAll("button").forEach(b=>b.onclick=()=>{cur=b.dataset.k;NWA.sfx.click();try{localStorage.setItem("nw_stage",cur)}catch(e){}applyStage()});
+  document.querySelectorAll(".gc").forEach(g=>g.hidden=cur!=="all"&&!(LV[g.dataset.id]||"").includes(cur));
+  ["g1","g2"].forEach(id=>{const el=$(id),n=el.querySelectorAll(".gc:not([hidden])").length,e=el.querySelector(".none");
+    if(!n&&!e)el.insertAdjacentHTML("beforeend",'<div class="none">لا توجد ألعاب لهذه المرحلة في هذا القسم بعد.</div>');if(n&&e)e.remove()})}
+applyStage();
+
+/* دوري الفصل */
+const NAMES=Object.fromEntries([...GAMES,...TOOLS].map(g=>[g[0],g[1]]));
+function ago(d){const m=Math.round((Date.now()-d)/6e4);if(m<1)return"الآن";if(m<60)return`قبل ${m} د`;const h=Math.round(m/60);if(h<24)return`قبل ${h} س`;return`قبل ${Math.round(h/24)} يوم`}
+function league(){const t=SEASON.table(),lg=SEASON.log();
+  const ladder=`<div class="ladder">${SEASON.TIERS.map(x=>`<div><b>${x[1]}</b><small>${x[0]?"من "+x[0]+" نقطة":"البداية"}</small></div>`).join("")}</div>`;
+  $("lgTable").innerHTML=t.length?`<div class="tbl"><table><thead><tr><th class="c">المركز</th><th>الفريق</th><th class="c">لعب</th><th class="c">فاز</th><th class="c">النقاط</th><th>المرتبة</th></tr></thead><tbody>${
+    t.map((r,i)=>`<tr><td class="c pos"><span class="num">${i+1}</span></td><td class="nm">${esc(r.name)}</td><td class="c"><span class="num">${r.p}</span></td><td class="c"><span class="num">${r.w}</span></td><td class="c"><span class="num">${r.pts}</span></td>
+      <td><div class="tier"><b>${r.tier.name}</b><div class="bar"><i style="width:${r.tier.pct}%"></i></div><small>${r.tier.next?`باقي ${r.tier.need} على «${r.tier.next}»`:"أعلى مرتبة"}</small></div></td></tr>`).join("")}</tbody></table></div>`
+    :`<div class="empty"><b>لم تُلعب مباراة بعد</b>ابدأ أي لعبة فرق، وعند إعلان الفائز يظهر الفريق هنا بنقاطه ومرتبته. استخدموا أسماء الفرق نفسها في كل لعبة ليُجمع رصيدها.${ladder}</div>`;
+  $("lgLog").innerHTML=lg.length?lg.slice(0,6).map(x=>`<li><div><b>${esc(x.w.join(" و "))}</b>${x.w.length>1?" · تعادل":""}<br><span>${esc(x.t||NAMES[x.g]||"")}</span></div><span>${ago(x.d)}</span></li>`).join("")
+    :`<li><span>تظهر هنا نتائج آخر ست مباريات.</span></li>`;
+  $("lgReset").innerHTML=t.length?`<button class="link" id="rs">بدء موسم جديد</button>`:"";
+  if(t.length)$("rs").onclick=()=>{$("lgReset").innerHTML=`مسح كل النتائج؟ <button class="link" id="rsY">نعم، امسح</button> · <button class="link" id="rsN" style="color:inherit">تراجع</button>`;
+    $("rsY").onclick=()=>{SEASON.reset();league()};$("rsN").onclick=league}}
+league();addEventListener("pageshow",league);
+
+/* شريط الأرقام */
+{const ar=n=>Number(n).toLocaleString("ar-SA"),qn=(window.QB?QB.all().length:0)+Object.values(window.QBANK||{}).reduce((s,a)=>s+a.length,0);
+ $("stats").innerHTML=[[GAMES.length,"ألعاب فرق"],[qn,"سؤالاً في البنوك"],[TOOLS.length,"أدوات للحصة"],[SEASON.log().length,"مباراة مسجّلة"]].map(x=>`<li><b>${ar(x[0])}</b><span>${x[1]}</span></li>`).join("")}
+
+/* إعدادات الصوت */
+const pct=()=>$("sndPct").textContent=Math.round(NWA.vol*100)+"٪";
+$("sndVol").value=NWA.vol;pct();$("sndVol").oninput=e=>{NWA.vol=e.target.value;pct()};$("sndVol").onchange=()=>NWA.sfx.click();
+function sw(){$("sndSw").setAttribute("aria-pressed",NWA.on);$("sndSw").querySelector("span").textContent=NWA.on?"الصوت يعمل":"الصوت مكتوم"}
+$("sndSw").onclick=()=>{NWA.on=!NWA.on;sw();NWA.sfx.ok()};sw();
+
+/* روابط */
+$("links").innerHTML=[["https://www.highlightskids.com/games","هايلايت كيدز","ألعاب البحث في الصور"],["https://www.jigsawplanet.com","جيقسو بلانت","بازل من صورك"],["https://wordwall.net/ar","ووردوول","قوالب أنشطة تعليمية"],
+ ["https://nationalzoo.si.edu/webcams","حديقة الحيوان المباشرة","رحلة افتراضية"],["https://www.youtube.com/user/ArtforKidsHub","تعلّم الرسم","رسم بالمحاكاة للأطفال"]]
+ .map(l=>`<a href="${l[0]}" target="_blank" rel="noopener"><div><b>${l[1]}</b><small>${l[2]}</small></div><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></a>`).join("");
+
+/* لوحة الحروف الحيّة */
+(function(){const svg=$("hx"),R=46,W=R*Math.sqrt(3),L="ابتثجحخدذرزسشصضطظعغفقكلمنهوي".split("").sort(()=>Math.random()-.5);
+  const pts=(x,y,r)=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i+Math.PI/6;return(x+r*Math.cos(a)).toFixed(1)+","+(y+r*Math.sin(a)).toFixed(1)}).join(" ");
+  let h="";for(let j=0;j<5;j++)for(let i=0;i<5;i++){const x=60+i*W+(j%2?W/2:0),y=60+j*R*1.5,k=j*5+i;h+=`<g class="cell e" data-k="${k}"><polygon points="${pts(x,y,R-3)}"/><text x="${x}" y="${y+2}">${L[k]}</text></g>`}
+  svg.innerHTML=h;const cells=[...svg.querySelectorAll(".cell")];
+  /* تسلسل مباراة: المرجاني يوصل الصف الأوسط */
+  const SEQ=[[14,"a"],[2,"b"],[13,"a"],[7,"b"],[18,"b"],[12,"a"],[17,"b"],[6,"a"],[22,"b"],[11,"a"],[3,"b"],[10,"a"]],REST=7;
+  const set=n=>cells.forEach(c=>{const s=SEQ.slice(0,n).find(x=>x[0]==c.dataset.k);c.setAttribute("class","cell "+(s?s[1]:"e"))});
+  set(REST);if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  let n=REST;setInterval(()=>{if(document.hidden)return;if(n>=SEQ.length+2){n=0;set(0);return}if(n<SEQ.length){const s=SEQ[n],c=cells[s[0]];c.setAttribute("class","cell pop "+s[1])}n++},1500)})();
+</script>
+
+<a class="toon-home" href="../index.html">⟵ ميدان نوابغ</a>
+</body></html>

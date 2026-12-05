@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04201e"><link rel="icon" href="../assets/nawabegh.png">
+<link rel="stylesheet" href="../assets/stage.css">
+<style>
+#fr{position:absolute;left:50%;top:172px;transform:translateX(-50%);padding:16px;border-radius:34px;background:linear-gradient(160deg,#f6dfaa,#c99a45 50%,#7a5a1e);box-shadow:0 40px 100px #000b}
+#pic{position:relative;border-radius:22px;overflow:hidden;background:#000;display:block}
+#pic img{display:block;width:100%;height:100%;object-fit:contain}
+#cov{position:absolute;inset:0;display:grid;gap:5px;padding:5px;perspective:1400px}
+.tl{cursor:pointer;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,1.2,.4,1),opacity .5s .4s}
+.tl .fc{width:100%;height:100%;border-radius:12px;display:grid;place-items:center;font-family:"Lalezar";font-size:64px;color:#fff;text-shadow:0 4px 10px #0006;
+  background:linear-gradient(150deg,#2fd6bf,#0f7a6c);box-shadow:inset 0 -6px 0 #0a4f47,inset 0 2px 0 #ffffff60}
+.tl:nth-child(odd) .fc{background:linear-gradient(150deg,#ffab92,#d9472a);box-shadow:inset 0 -6px 0 #8f2d17,inset 0 2px 0 #ffffff60}
+.tl:hover .fc{filter:brightness(1.15)}
+.tl.open{transform:rotateX(-100deg) translateY(-30px);opacity:0;pointer-events:none}
+#cnt{position:absolute;top:60px;left:56px;z-index:7}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+#empty .box{padding:60px 80px}
+#empty h3{font-family:"Lalezar";font-size:60px;margin-bottom:10px}
+#empty p{font-size:28px;color:#ffffffb0;margin-bottom:30px}
+</style>
+<link rel="stylesheet" href="../assets/cartoon.css">
+</head>
+<body>
+<script src="../assets/stage.js"></script>
+<script>
+const $=ST.$,S0=ST.store("pic");
+let src=null,R=4,C=4;
+ST.init({title:"الصورة المخفية",desc:"صورة مغطاة بمربعات مرقّمة… اكشفها مربعاً مربعاً، وأول من يعرفها يفوز!",
+  dock:[{icon:"img",label:"اختيار صورة",fn:settings},{icon:"skip",label:"مربع عشوائي",fn:rand},{icon:"eye",label:"اكشف الصورة",fn:all},{icon:"redo",label:"غطِّ من جديد",fn:cover}],onStart:settings});
+$("topR").innerHTML=`<div class="pill" id="cntP">—</div>`;
+$("arena").innerHTML=`<div id="fr" style="display:none"><div id="pic"><img id="img" alt=""><div id="cov"></div></div></div>
+ <div id="empty"><div class="box panel"><h3>🖼️ اختر صورة للبدء</h3><p>الصورة تبقى في جهازك ولا تُرفع لأي مكان</p><button class="bt coral" id="pick">اختيار صورة</button></div></div>`;
+$("pick").onclick=settings;
+function settings(){ST.dialog(`<h2>الصورة المخفية</h2><div class="g2"><div class="full"><div class="lb">الصورة</div>
+  <label class="bt glass" style="width:100%;cursor:pointer">📷 اختر صورة من جهازك<input type="file" id="fl" accept="image/*" style="display:none"></label>
+  <img id="pv" style="display:${src?"block":"none"};max-height:260px;margin:18px auto 0;border-radius:18px" src="${src||""}"></div>
+  <div class="full"><div class="lb">عدد المربعات</div><div id="gs"></div></div></div><div class="acts"><button class="bt coral" id="go">ابدأ</button><button class="bt glass" id="cx">إغلاق</button></div>`,b=>{
+  let tmp=src;const gs=ST.opt(b.querySelector("#gs"),[3,4,5,6],R,v=>v*v+" مربع");
+  b.querySelector("#fl").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{tmp=r.result;const p=b.querySelector("#pv");p.src=tmp;p.style.display="block"};r.readAsDataURL(f)};
+  b.querySelector("#cx").onclick=ST.close;b.querySelector("#go").onclick=()=>{if(!tmp)return ST.toast("اختر صورة أولاً 📷");src=tmp;R=C=gs();ST.close();load()}})}
+function load(){const im=$("img");im.onload=()=>{const ar=im.naturalWidth/im.naturalHeight,mw=1500,mh=730;let w=mw,h=mw/ar;if(h>mh){h=mh;w=mh*ar}
+  $("pic").style.width=w+"px";$("pic").style.height=h+"px";$("fr").style.display="";$("empty").style.display="none";
+  C=Math.max(2,Math.round(R*Math.sqrt(ar)));cover()};im.src=src}
+function cover(){if(!src)return;const cv=$("cov");cv.style.gridTemplateColumns=`repeat(${C},1fr)`;cv.style.gridTemplateRows=`repeat(${R},1fr)`;
+  cv.innerHTML=[...Array(R*C)].map((_,i)=>`<div class="tl" style="animation:st-in .5s ${i*.025}s backwards"><div class="fc">${i+1}</div></div>`).join("");
+  cv.querySelectorAll(".tl").forEach(t=>t.onclick=()=>open(t));ST.sfx.whoosh();count()}
+function open(t){if(t.classList.contains("open"))return;const[x,y]=ST.center(t);t.classList.add("open");ST.sfx.flip();ST.burst(x,y,"#e8c27a",20,7);count()}
+function count(){const n=document.querySelectorAll(".tl:not(.open)").length;$("cntP").textContent=`المتبقي ${n} من ${R*C}`}
+function rand(){const c=[...document.querySelectorAll(".tl:not(.open)")];if(c.length)open(c[Math.random()*c.length|0])}
+function all(){const c=[...document.querySelectorAll(".tl:not(.open)")];c.forEach((t,i)=>setTimeout(()=>open(t),i*50));setTimeout(()=>{ST.sfx.fanfare();ST.celebrate("#e8c27a")},c.length*50+300)}
+</script>
+<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+</body>
+</html>

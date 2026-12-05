@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04201e"><link rel="icon" href="../assets/nawabegh.png">
+<link rel="stylesheet" href="../assets/stage.css">
+<style>
+#tabs{display:flex;gap:10px}
+#tabs button{height:64px;padding:0 28px;border-radius:99px;font-size:24px;font-weight:800;background:#ffffff14;border:2px solid #ffffff22}
+#tabs button.on{background:linear-gradient(180deg,#ffd793,#c99a45);color:#3a2706;border-color:transparent}
+.scr{position:absolute;inset:0}
+.clock{font-family:"Lalezar";font-variant-numeric:tabular-nums;direction:ltr;text-align:center;line-height:1;filter:drop-shadow(0 20px 30px #0009)}
+.clock.end{animation:bl .5s infinite alternate;color:#ff8f7a}
+@keyframes bl{to{opacity:.35}}
+/* السباق */
+#scene{position:absolute;left:56px;right:56px;top:170px;height:470px;border-radius:34px;overflow:hidden;direction:ltr;box-shadow:0 40px 100px #000a;
+  background:linear-gradient(#58c4ee,#a8e4f7 55%,#7ccf8a 55%,#4aa865)}
+#scene .sun{position:absolute;right:180px;top:40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(#fff6c8,#ffd25a);box-shadow:0 0 80px #ffe08a}
+#scene .cl{position:absolute;width:220px;height:70px;border-radius:50px;background:#fff;opacity:.85;animation:cl 50s linear infinite}
+#scene .cl::before,#scene .cl::after{content:"";position:absolute;background:#fff;border-radius:50%}
+#scene .cl::before{width:100px;height:100px;left:30px;top:-46px}#scene .cl::after{width:80px;height:80px;left:110px;top:-30px}
+@keyframes cl{from{transform:translateX(1900px)}to{transform:translateX(-300px)}}
+#scene .road{position:absolute;left:0;right:0;bottom:0;height:270px;background:linear-gradient(#4a525b,#353b42)}
+#scene .road::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;background:repeating-linear-gradient(90deg,#fff 0 60px,transparent 60px 120px)}
+#scene .fin{position:absolute;left:70px;bottom:0;height:270px;width:40px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/20px 20px}
+.rc{position:absolute;width:170px;transform:translateX(50%);transition:right 1s linear;filter:drop-shadow(0 10px 8px #0008)}
+.rc.go .wh{animation:wr .4s linear infinite}
+.rc .wh{transform-box:fill-box;transform-origin:center}
+@keyframes wr{to{transform:rotate(-360deg)}}
+#rclock{position:absolute;top:660px;left:0;right:0;font-size:160px}
+#rctl{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center}#rctl .opt{flex-wrap:nowrap}#rctl .opt button{min-width:88px;height:80px}
+/* المراحل */
+#ring{position:absolute;left:50%;top:170px;width:640px;height:640px;margin-left:-320px}
+#ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#ring circle{transition:stroke-dashoffset 1s linear,stroke .5s}
+#pclock{position:absolute;inset:0;display:grid;place-items:center;font-size:190px}
+#plabel{position:absolute;left:0;right:0;top:470px;text-align:center;font-size:34px;font-weight:800;color:var(--gold)}
+.ph{position:absolute;top:220px;width:330px;display:flex;flex-direction:column;gap:18px}
+.ph.r{right:80px}.ph.l{left:80px}
+.pc{padding:22px 26px;border-radius:26px;background:linear-gradient(180deg,#ffffff16,#ffffff06);border:2px solid #ffffff1e;transition:.4s}
+.pc.on{border-color:var(--c);box-shadow:0 0 0 3px var(--c),0 0 50px var(--c);transform:scale(1.04)}
+.pc .h{display:flex;align-items:center;gap:12px;font-family:"Lalezar";font-size:36px;margin-bottom:10px}
+.pc .h i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 16px var(--c)}
+.pc input{width:100%;font:inherit;font-size:34px;font-weight:800;text-align:center;color:#fff;background:#00000035;border:2px solid #ffffff22;border-radius:16px;padding:8px}
+#pctl{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);display:flex;gap:18px}
+</style>
+<link rel="stylesheet" href="../assets/cartoon.css">
+</head>
+<body>
+<script src="../assets/stage.js"></script>
+<script>
+const $=ST.$,S0=ST.store("tm");
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+ST.init({title:"المؤقتات",desc:"مؤقت سباق متحرك ينتهي مع وصول المتسابقين، ومؤقت بثلاث مراحل ملوّنة.",dock:[],onStart:()=>{}});
+$("topR").innerHTML=`<div id="tabs"><button class="on" data-t="race">🏁 مؤقت السباق</button><button data-t="phase">🚦 مؤقت المراحل</button></div>`;
+const car=t=>{const c=ST.TC[t];return`<svg viewBox="0 0 240 100"><defs><linearGradient id="tc${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.l}"/><stop offset=".55" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/></linearGradient></defs>
+ <path d="M14 70 Q10 52 30 48 L70 44 Q92 18 130 16 L170 16 Q196 18 214 44 L226 50 Q236 56 232 70 Z" fill="url(#tc${t})"/><path d="M80 44 Q98 24 128 22 L140 22 L140 44 Z" fill="#cfefff"/><path d="M148 22 L168 22 Q188 24 202 44 L148 44 Z" fill="#cfefff"/>
+ <g class="wh"><circle cx="62" cy="74" r="20" fill="#1b1b1b"/><circle cx="62" cy="74" r="9" fill="#ccc"/><rect x="60" y="56" width="4" height="36" fill="#555"/></g><g class="wh"><circle cx="184" cy="74" r="20" fill="#1b1b1b"/><circle cx="184" cy="74" r="9" fill="#ccc"/><rect x="182" y="56" width="4" height="36" fill="#555"/></g></svg>`};
+$("arena").innerHTML=`<div class="scr" id="race"><div id="scene"><div class="sun"></div><div class="cl" style="top:60px"></div><div class="cl" style="top:150px;animation-delay:-25s;animation-duration:70s;transform:scale(.7)"></div>
+  <div class="road"></div><div class="fin"></div>${[0,1,2,3].map(i=>`<div class="rc" id="rc${i}" style="bottom:${196-i*62}px;z-index:${i}">${car(i)}</div>`).join("")}</div>
+  <div class="clock" id="rclock">05:00</div><div id="rctl"><div id="rmin"></div><button class="bt coral" id="rgo">▶ ابدأ</button><button class="bt glass" id="rres">↺ إعادة</button></div></div>
+ <div class="scr" id="phase" style="display:none"><div class="ph r" id="phR"></div><div class="ph l" id="phL"></div>
+  <div id="ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" stroke="#ffffff16" stroke-width="14" fill="none"/>
+   <circle id="arc" cx="100" cy="100" r="88" stroke="#22c55e" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0" style="filter:drop-shadow(0 0 6px currentColor)"/></svg>
+   <div class="clock" id="pclock">00:00</div><div id="plabel"></div></div>
+  <div id="pctl"><button class="bt coral" id="pgo">▶ ابدأ</button><button class="bt glass" id="pres">↺ إعادة</button></div></div>`;
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{stopAll();document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  $("race").style.display=b.dataset.t==="race"?"":"none";$("phase").style.display=b.dataset.t==="phase"?"":"none";ST.sfx.click()});
+/* ===== السباق ===== */
+let rT=S0.get("rt",300),rL=rT,rI=null,sp=[];
+ST.opt("rmin",[60,180,300,600,900],rT,v=>v/60+" د",v=>{rT=v;S0.set("rt",v);rReset()});
+function rDraw(){const p=1-rL/rT;[0,1,2,3].forEach(i=>{const a=Math.min(.8*sp[i],.95),q=p<.8?p/.8*a:a+(p-.8)/.2*(1-a);$("rc"+i).style.right=`calc(80px + (100% - 300px) * ${q})`});
+  $("rclock").textContent=fmt(rL);$("rclock").classList.toggle("end",rL===0)}
+function rReset(){clearInterval(rI);rI=null;rL=rT;sp=[0,1,2,3].map(()=>.75+Math.random()*.45);$("rgo").textContent="▶ ابدأ";document.querySelectorAll(".rc").forEach(e=>e.classList.remove("go"));rDraw()}
+$("rgo").onclick=()=>{if(rI){clearInterval(rI);rI=null;$("rgo").textContent="▶ متابعة";document.querySelectorAll(".rc").forEach(e=>e.classList.remove("go"));return}
+  if(rL===0)rReset();ST.ac();$("rgo").textContent="⏸ إيقاف";document.querySelectorAll(".rc").forEach(e=>e.classList.add("go"));
+  rI=setInterval(()=>{rL--;rDraw();if(rL<=5&&rL>0)ST.sfx.tick();if(rL<=0){clearInterval(rI);rI=null;$("rgo").textContent="▶ ابدأ";document.querySelectorAll(".rc").forEach(e=>e.classList.remove("go"));ST.sfx.alarm();ST.celebrate("#e8c27a")}},1000)};
+$("rres").onclick=rReset;
+/* ===== المراحل ===== */
+const PC=["#22c55e","#facc15","#ef4444"];let P=S0.get("ph",[60,60,120]),pi=0,pl=0,pI=null;
+$("phR").innerHTML=[0,1].map(i=>pc(i)).join("");$("phL").innerHTML=pc(2);
+function pc(i){return`<div class="pc" id="pc${i}" style="--c:${PC[i]}"><div class="h"><i></i>المرحلة ${i+1}</div><input type="number" min="0" step="0.5" id="pv${i}" value="${P[i]/60}"><div style="text-align:center;margin-top:6px;color:#ffffffa0;font-weight:700">دقيقة</div></div>`}
+function pRead(){P=[0,1,2].map(i=>Math.max(0,Math.round(parseFloat($("pv"+i).value||0)*60)));S0.set("ph",P)}
+function pDraw(){const tot=P[pi]||1;$("arc").style.strokeDashoffset=553*(1-pl/tot);$("arc").style.stroke=PC[pi];$("arc").style.color=PC[pi];$("pclock").textContent=fmt(pl);
+  $("plabel").textContent="المرحلة "+(pi+1);[0,1,2].forEach(i=>$("pc"+i).classList.toggle("on",i===pi&&!!pI))}
+function pReset(){clearInterval(pI);pI=null;pRead();pi=Math.max(0,P.findIndex(x=>x>0));pl=P[pi];$("pgo").textContent="▶ ابدأ";$("pclock").classList.remove("end");pDraw()}
+[0,1,2].forEach(i=>$("pv"+i).onchange=()=>{if(!pI)pReset()});
+$("pgo").onclick=()=>{if(pI){clearInterval(pI);pI=null;$("pgo").textContent="▶ متابعة";pDraw();return}
+  if(pl===0)pReset();ST.ac();$("pgo").textContent="⏸ إيقاف";
+  pI=setInterval(()=>{pl--;if(pl<=3&&pl>0)ST.sfx.tick();
+    if(pl<=0){let n=pi+1;while(n<3&&!P[n])n++;if(n<3){pi=n;pl=P[n];ST.sfx.ok();ST.toast("🚦 المرحلة "+(n+1))}
+      else{pl=0;clearInterval(pI);pI=null;$("pgo").textContent="▶ ابدأ";$("pclock").classList.add("end");ST.sfx.alarm()}}pDraw()},1000);pDraw()};
+$("pres").onclick=pReset;
+function stopAll(){if(rI)$("rgo").onclick();if(pI)$("pgo").onclick()}
+rReset();pReset();
+</script>
+<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+</body>
+</html>

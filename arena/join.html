@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0a1f">
+<title>انضم للمسابقة | نوابغ المستقبل</title>
+<link rel="icon" href="assets/nawabegh.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--A:#ff7a59;--B:#22c3ad;--ink:#0a3632;--tc:#22c3ad;--td:#0f7a6c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Tajawal",sans-serif;color:var(--ink);overflow:hidden;
+  background:radial-gradient(circle at 20% 10%,#ffe3d4 0,transparent 45%),radial-gradient(circle at 90% 90%,#c9f3ea 0,transparent 50%),#fff7ef}
+.blob{position:fixed;border-radius:50%;filter:blur(2px);opacity:.5;animation:fl 9s ease-in-out infinite}
+@keyframes fl{50%{transform:translate(10px,-20px)}}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));text-align:center;gap:16px}
+.scr.on{display:flex;animation:in .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes in{from{opacity:0;transform:translateY(30px)}}
+.logo{background:#fff;border-radius:20px;padding:8px 14px;box-shadow:0 10px 30px #0a363222}
+.logo img{height:52px;display:block}
+h1{font-family:"Lalezar";font-weight:400;font-size:40px;line-height:1.1}
+p{font-size:17px;color:#0a3632b0;font-weight:700}
+input{width:100%;max-width:340px;font:inherit;font-size:26px;font-weight:900;text-align:center;padding:16px;border-radius:20px;border:3px solid #0a363220;background:#fff;color:var(--ink);outline:none}
+input:focus{border-color:var(--A)}
+#code{letter-spacing:14px;font-family:"Lalezar";font-size:44px}
+.btn{width:100%;max-width:340px;font:inherit;font-size:24px;font-weight:900;padding:18px;border:0;border-radius:22px;color:#fff;background:linear-gradient(180deg,#ff9a7e,#e2512f);box-shadow:0 7px 0 #a83a1f;cursor:pointer}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 #a83a1f}
+.teams{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
+.teams button{font:inherit;font-family:"Lalezar";font-size:28px;padding:18px;border:0;border-radius:22px;color:#fff;cursor:pointer;box-shadow:0 7px 0 #0003}
+.err{color:#d43b1c;font-weight:900;min-height:24px}
+#bz{width:min(76vw,330px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;font-family:"Lalezar";font-size:54px;color:#fff;position:relative;
+  background:radial-gradient(circle at 35% 28%,#ffffff70 0 18%,transparent 40%),radial-gradient(circle,var(--tc),var(--td));
+  box-shadow:0 18px 0 #0004,0 30px 60px #0003,inset 0 -10px 0 #0002;transition:transform .08s,box-shadow .08s,filter .3s}
+#bz:active{transform:translateY(12px);box-shadow:0 6px 0 #0004,0 14px 30px #0003}
+#bz.off{filter:grayscale(.85) brightness(1.1);pointer-events:none}
+#bz.ready{animation:pul 1s ease-in-out infinite}
+@keyframes pul{50%{box-shadow:0 18px 0 #0004,0 0 0 26px color-mix(in srgb,var(--tc) 30%,transparent)}}
+#st{font-family:"Lalezar";font-size:34px;line-height:1.2;min-height:84px}
+.me{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:#fff;box-shadow:0 6px 20px #0a363218;font-weight:900;font-size:18px}
+.me i{width:18px;height:18px;border-radius:50%;background:var(--tc)}
+.flash{position:fixed;inset:0;pointer-events:none;background:var(--tc);opacity:0}
+.flash.on{animation:fs .7s}
+@keyframes fs{20%{opacity:.5}}
+</style>
+<style>
+body{color:#fff!important;background:radial-gradient(circle at 20% 0%,#22c3ad33 0,transparent 45%),radial-gradient(circle at 90% 100%,#7b3fe433 0,transparent 50%),#0b0a1f!important}
+.blob{opacity:.18!important}
+p,.me{color:#ffffffb0!important}
+input{background:#15132f!important;color:#fff!important;border-color:#ffffff22!important}
+input:focus{border-color:#ffc94d!important}
+.btn{background:linear-gradient(180deg,#ffe08a,#ffc94d 50%,#e8a21f)!important;color:#3b2500!important;box-shadow:0 7px 0 #a86f0c!important}
+.me{background:#15132f!important;border:1px solid #ffffff1a}
+.err{color:#ff8f7a!important}
+h1{color:#fff}
+</style>
+<link rel="stylesheet" href="assets/cartoon.css">
+</head>
+<body>
+<div class="blob" style="width:180px;height:180px;background:#ffb39c;top:-40px;left:-40px"></div>
+<div class="blob" style="width:220px;height:220px;background:#9be9dc;bottom:-60px;right:-60px;animation-delay:-4s"></div>
+<div class="flash" id="fl"></div>
+
+<section class="scr on" id="s1">
+  <div class="logo"><img src="assets/nawabegh.png" alt="نوابغ المستقبل"></div>
+  <h1>انضم للمسابقة</h1><p>اكتب الكود الظاهر على الشاشة</p>
+  <input id="code" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+  <input id="name" maxlength="18" placeholder="اسمك" autocomplete="off">
+  <button class="btn" id="go">دخول</button><div class="err" id="e1"></div>
+</section>
+<section class="scr" id="s2"><h1>اختر فريقك</h1><div class="teams" id="teams"></div></section>
+<section class="scr" id="s3">
+  <div class="me"><i></i><span id="meT"></span></div>
+  <div id="st">انتظر السؤال…</div>
+  <button id="bz" class="off">اضغط!</button>
+  <p id="hint">لما يُفتح الجرس، اضغط بأسرع ما يمكن</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="assets/net.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);if(q.get("r"))$("code").value=q.get("r");
+try{$("name").value=localStorage.getItem("nw_pname")||""}catch(e){}
+let J=null,team=-1,TEAMS=[];
+const show=id=>document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+$("go").onclick=()=>{const c=$("code").value.trim(),n=$("name").value.trim();
+  if(c.length!==4)return $("e1").textContent="الكود 4 أرقام";if(!n)return $("e1").textContent="اكتب اسمك";
+  try{localStorage.setItem("nw_pname",n)}catch(e){}
+  $("e1").textContent="جارٍ الاتصال…";$("go").disabled=true;
+  J=NET.join(c,{onOpen:()=>{$("e1").textContent="";J.send({t:"hello"})},
+    onMsg:d=>{
+      if(d.t==="teams"){TEAMS=d.teams;$("teams").innerHTML=TEAMS.map((t,i)=>`<button data-i="${i}" style="background:linear-gradient(180deg,${t.l},${t.d})">${t.name.replace(/</g,"")}</button>`).join("");
+        $("teams").querySelectorAll("button").forEach(b=>b.onclick=()=>pick(+b.dataset.i));show("s2")}
+      if(d.t==="state")state(d)},
+    onClose:()=>{show("s1");$("go").disabled=false;$("e1").textContent="انقطع الاتصال — ادخل مرة ثانية"},
+    onError:()=>{$("go").disabled=false;$("e1").textContent="ما لقينا الغرفة. تأكد من الكود"}})};
+function pick(i){team=i;const t=TEAMS[i];document.documentElement.style.setProperty("--tc",t.c);document.documentElement.style.setProperty("--td",t.d);
+  $("meT").textContent=$("name").value.trim()+" · "+t.name;J.send({t:"join",name:$("name").value.trim(),team:i});show("s3");buzz(40)}
+function state(d){const b=$("bz");b.classList.remove("ready");
+  if(d.phase==="open"&&!(d.blocked||[]).includes(team)){b.classList.remove("off");b.classList.add("ready");$("st").textContent="الجرس مفتوح! 🔔";$("fl").classList.remove("on");void $("fl").offsetWidth;$("fl").classList.add("on");buzz([60,40,60])}
+  else if(d.phase==="locked"){b.classList.add("off");$("st").innerHTML=d.byMe?"⚡ أنت الأسرع!<br>جاوب الحين":`سبقك ${d.by||""}`;if(d.byMe)buzz(300)}
+  else{b.classList.add("off");$("st").textContent=d.msg||"انتظر السؤال…"}}
+$("bz").onclick=()=>{if($("bz").classList.contains("off"))return;J.send({t:"buzz",at:Date.now()});$("bz").classList.add("off");$("st").textContent="تم! ⏳";buzz(80)};
+["code","name"].forEach(k=>$(k).onkeydown=e=>{if(e.key==="Enter")$("go").click()});
+</script>
+<a class="toon-home" href="../index.html">⟵ ميدان نوابغ</a>
+</body>
+</html>

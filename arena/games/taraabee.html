@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04201e"><link rel="icon" href="../assets/nawabegh.png">
+<link rel="stylesheet" href="../assets/stage.css">
+<style>
+#teams{position:absolute;right:56px;top:180px;width:440px;display:flex;flex-direction:column;gap:14px}
+#teams .bar{height:8px;border-radius:9px;background:#ffffff18;margin-top:8px;overflow:hidden}
+#teams .bar i{display:block;height:100%;border-radius:9px;transition:width .7s cubic-bezier(.2,1.2,.4,1)}
+#teams .mid{flex:1;min-width:0}
+#board{position:absolute;left:50%;top:172px;width:760px;height:760px;margin-left:-380px;display:grid;gap:6px;padding:16px;border-radius:30px;
+  background:linear-gradient(180deg,#0b3f3a,#062824);box-shadow:0 40px 100px #000a,inset 0 0 0 3px #e8c27a55,inset 0 2px 0 #ffffff22}
+.cl{position:relative;border-radius:10px;cursor:pointer;background:linear-gradient(160deg,#ffffff,#d7ece7);box-shadow:inset 0 -5px 0 #9fc9c0,0 4px 8px #0005;transition:background .45s,box-shadow .45s,transform .25s}
+.cl::after{content:"";position:absolute;inset:3px 3px 45% 3px;border-radius:8px 8px 14px 14px;background:linear-gradient(#ffffffb0,transparent);pointer-events:none}
+.pick .cl:hover{transform:translateY(-3px)}
+.cl.pv{box-shadow:0 0 0 4px #fff,0 0 26px #fff;transform:translateY(-3px) scale(1.04);z-index:2}
+.cl.flip{animation:fl .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fl{0%{transform:rotateY(0) scale(1)}45%{transform:rotateY(90deg) scale(1.2)}100%{transform:none}}
+.lock .cl{cursor:not-allowed}
+#side{position:absolute;left:56px;top:180px;width:440px;display:flex;flex-direction:column;gap:22px;align-items:stretch}
+#turn{padding:30px;text-align:center}
+#turn .lb2{font-weight:800;font-size:24px;color:var(--gold);letter-spacing:2px}
+#turn .who{font-family:"Lalezar";font-size:64px;line-height:1.15;margin-top:12px;transition:color .4s}
+#turn .hx{margin:10px auto 0;display:block}
+#side .bt{width:100%}
+#pickMsg{font-family:"Lalezar";font-size:40px;text-align:center;color:#fff;display:none;animation:st-pulse 1.5s infinite;padding:20px;border-radius:26px;background:#ffffff12}
+</style>
+<link rel="stylesheet" href="../assets/cartoon.css">
+</head>
+<body>
+<script src="../assets/stage.js"></script>
+<script>
+const $=ST.$,S0=ST.store("tar");
+let T=[],N=10,grid=[],cur=0,hist=[],canPick=false;
+ST.init({title:"ترابيع",desc:"أجب صحّاً واختر مربعاً… لتستحوذ عليه وعلى المربعات الأربعة حوله، حتى لو كانت لمنافسيك!",
+  dock:[{icon:"set",label:"الإعدادات",fn:settings},{icon:"undo",label:"تراجع",fn:undo},{icon:"skip",label:"تخطي الدور",fn:()=>next()},{icon:"flag",label:"إنهاء",fn:finish}],
+  onStart:()=>{const s=S0.get("game",null);if(s&&s.grid&&s.grid.some(x=>x>=0)){T=s.T;N=s.N;grid=s.grid;cur=s.cur;build();ask();ST.toast("تم استرجاع آخر مسابقة ✓")}else settings()}});
+$("arena").innerHTML=`<div id="teams"></div><div id="board" class="lock"></div>
+ <div id="side"><div id="turn" class="panel"><div class="lb2">الدور على</div><div id="tHex"></div><div class="who" id="who"></div></div>
+  <button class="bt ok" id="right">✓ إجابة صحيحة</button><button class="bt no" id="wrong">✗ إجابة خاطئة</button><div id="pickMsg">اختاروا مربعاً ➡</div></div>`;
+function settings(){let gN=ST.teamsEditor;ST.dialog(`<h2>إعدادات ترابيع</h2><div class="g2"><div class="full" id="te"></div><div class="full"><div class="lb">حجم اللوحة</div><div id="sz"></div></div></div>
+  <div class="acts"><button class="bt coral" id="go">ابدأ المسابقة</button><button class="bt glass" id="cx">إغلاق</button></div>`,b=>{
+  const get=ST.teamsEditor(b.querySelector("#te"),{min:2,max:6,names:(S0.get("names",[])||[]).map(t=>t.name)});
+  const sz=ST.opt(b.querySelector("#sz"),[8,10,12],N,v=>v+" × "+v);
+  b.querySelector("#cx").onclick=ST.close;
+  b.querySelector("#go").onclick=()=>{T=get();S0.set("names",T);N=sz();grid=Array(N*N).fill(-1);cur=0;hist=[];ST.close();build(true);setTimeout(ask,600)}})}
+function build(anim){const b=$("board");b.style.gridTemplateColumns=`repeat(${N},1fr)`;b.innerHTML="";
+  for(let i=0;i<N*N;i++){const c=document.createElement("div");c.className="cl";if(anim)c.style.animation=`st-in .5s ${((i/N|0)+i%N)*.03}s backwards`;
+    c.onclick=()=>take(i);c.onmouseenter=()=>hov(i,1);c.onmouseleave=()=>hov(i,0);b.append(c)}
+  $("teams").innerHTML=T.map((t,i)=>`<div class="tcard" id="tc${i}" style="--c:${ST.TC[i].c}">${ST.hex(i,54)}<div class="mid"><div class="nm">${ST.esc(t.name)}</div><div class="bar"><i id="bar${i}" style="background:${ST.TC[i].c};width:0"></i></div></div><div class="sc" id="sc${i}">0</div></div>`).join("");
+  paint()}
+const plus=i=>{const r=i/N|0,c=i%N;return[[0,0],[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[r+a,c+b]).filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N).map(([a,b])=>a*N+b)};
+function hov(i,on){if(!canPick)return;plus(i).forEach(k=>$("board").children[k].classList.toggle("pv",!!on))}
+function fill(el,t){if(t<0){el.style.background="";el.style.boxShadow="";return}const c=ST.TC[t];
+  el.style.background=`linear-gradient(160deg,${c.l},${c.c} 55%,${c.d})`;el.style.boxShadow=`inset 0 -5px 0 ${c.d},0 4px 10px #0006`}
+function paint(){[...$("board").children].forEach((el,k)=>fill(el,grid[k]));
+  T.forEach((t,i)=>{const n=grid.filter(x=>x===i).length;$("sc"+i).textContent=n;$("bar"+i).style.width=(n/grid.length*100)+"%";$("tc"+i).classList.toggle("on",i===cur)});
+  $("who").textContent=T[cur].name;$("who").style.color=ST.TC[cur].l;$("tHex").innerHTML=ST.hex(cur,90);
+  $("board").className=canPick?"pick":"lock";S0.set("game",{T,N,grid,cur})}
+function ask(){canPick=false;$("right").style.display=$("wrong").style.display="";$("pickMsg").style.display="none";paint()}
+function setPick(){canPick=true;$("right").style.display=$("wrong").style.display="none";$("pickMsg").style.display="block";paint()}
+$("right").onclick=()=>{ST.sfx.ok();setPick();const[x,y]=ST.center($("tc"+cur));ST.burst(x,y,ST.TC[cur].c,30,8)};
+$("wrong").onclick=()=>{ST.sfx.no();next()};
+function next(){cur=(cur+1)%T.length;ask();ST.sfx.whoosh()}
+function take(i){if(!canPick)return;canPick=false;hist.push({grid:grid.slice(),cur});let stolen=0;$("pickMsg").style.display="none";
+  plus(i).forEach((k,n)=>{if(grid[k]>=0&&grid[k]!==cur)stolen++;setTimeout(()=>{const el=$("board").children[k];el.classList.remove("pv","flip");void el.offsetWidth;
+    grid[k]=cur;fill(el,cur);el.classList.add("flip");const[x,y]=ST.center(el);ST.burst(x,y,ST.TC[cur].c,14,7);ST.sfx.pop(n)},n*90)});
+  const[x,y]=ST.center($("board").children[i]);ST.ring(x,y,ST.TC[cur].c);ST.sfx.boom();
+  setTimeout(()=>{const tc=$("tc"+cur);tc.classList.remove("pulse");void tc.offsetWidth;tc.classList.add("pulse");
+    if(stolen)ST.toast(`⚡ استحواذ على ${stolen} من مربعات المنافسين`);
+    if(grid.every(x=>x>=0))finish();else next()},700)}
+function undo(){const h=hist.pop();if(!h)return ST.toast("لا يوجد ما يمكن التراجع عنه");grid=h.grid;cur=h.cur;setPick();ST.toast("تم التراجع — اختاروا مربعاً")}
+function finish(){if(!T.length)return;S0.del("game");ST.rankWin(T,T.map((_,i)=>grid.filter(x=>x===i).length),settings,{sub:"عدد المربعات المستحوذ عليها"})}
+</script>
+<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04201e"><link rel="icon" href="../assets/nawabegh.png">
+<link rel="stylesheet" href="../assets/stage.css">
+<style>
+#track{position:absolute;left:56px;right:56px;top:180px;bottom:130px;border-radius:34px;padding:18px 18px;display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(180deg,#2a3138,#1b2026);box-shadow:0 40px 100px #000a,inset 0 0 0 4px #ffffff18}
+.lane{flex:1;position:relative;display:flex;align-items:center;gap:18px;min-height:0}
+.lane .nm{width:290px;flex:none;display:flex;align-items:center;gap:14px;font-family:"Lalezar";font-size:34px;white-space:nowrap;overflow:hidden}
+.road{position:relative;flex:1;height:100%;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#3b434c,#2b3239);box-shadow:inset 0 4px 10px #0008}
+.road::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:repeating-linear-gradient(90deg,#ffffff70 0 40px,transparent 40px 80px)}
+.road .fin{position:absolute;left:0;top:0;bottom:0;width:44px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/22px 22px;box-shadow:4px 0 20px #0008}
+.road .st{position:absolute;right:120px;top:0;bottom:0;width:6px;background:#fff9}
+.road .tk{position:absolute;top:8px;bottom:8px;width:2px;background:#ffffff1c}
+.car{position:absolute;top:50%;height:82%;max-height:140px;aspect-ratio:2.4;transform:translate(50%,-50%);transition:right 1s cubic-bezier(.3,1.2,.4,1);z-index:2;filter:drop-shadow(0 10px 8px #000a)}
+.car svg{width:100%;height:100%;overflow:visible}
+.car .wh{transform-box:fill-box;transform-origin:center}
+.car.go .wh{animation:wr .5s linear 2}
+@keyframes wr{to{transform:rotate(-360deg)}}
+.car.go .trail{opacity:1}
+.car .trail{opacity:0;transition:opacity .6s}
+.ctrls{display:flex;gap:10px;flex:none}
+.ctrls button{width:84px;height:72px;border-radius:20px;font-family:"Lalezar";font-size:44px;line-height:1;box-shadow:0 7px 0 #0006,inset 0 2px 0 #ffffff50}
+.ctrls button:active{transform:translateY(5px);box-shadow:0 2px 0 #0006}
+.ctrls .m{background:linear-gradient(180deg,#ffffff28,#ffffff10);font-size:40px}
+.pos{font-family:"Lalezar";font-size:30px;color:#ffffffb0;width:90px;text-align:center;flex:none}
+#lead{font-family:"Lalezar";font-size:40px}
+</style>
+<link rel="stylesheet" href="../assets/cartoon.css">
+</head>
+<body>
+<script src="../assets/stage.js"></script>
+<script>
+const $=ST.$,S0=ST.store("race");
+let S=null,hist=[],done=false;
+ST.init({title:"سباق السيارات",desc:"كل إجابة صحيحة تدفع سيارة فريقك خطوة للأمام… وأول من يعبر خط النهاية يفوز!",
+  dock:[{icon:"set",label:"الإعدادات",fn:settings},{icon:"undo",label:"تراجع",fn:undo},{icon:"redo",label:"إعادة السباق",fn:()=>{S.pos=S.pos.map(()=>0);hist=[];done=false;draw()}},{icon:"flag",label:"إنهاء",fn:()=>finish(null)}],
+  onStart:()=>{const s=S0.get("game",null);if(s){S=s;build();ST.toast("تم استرجاع السباق ✓")}else settings()}});
+$("topR").innerHTML=`<div class="pill" id="lead">جاهزين… انطلقوا!</div>`;
+$("arena").innerHTML=`<div id="track"></div>`;
+const car=(t)=>{const c=ST.TC[t];return`<svg viewBox="0 0 240 100"><defs><linearGradient id="cb${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.l}"/><stop offset=".55" stop-color="${c.c}"/><stop offset="1" stop-color="${c.d}"/></linearGradient></defs>
+ <g class="trail"><rect x="200" y="46" width="70" height="5" rx="3" fill="#fff" opacity=".5"/><rect x="210" y="60" width="90" height="4" rx="2" fill="#fff" opacity=".35"/></g>
+ <path d="M14 70 Q10 52 30 48 L70 44 Q92 18 130 16 L170 16 Q196 18 214 44 L226 50 Q236 56 232 70 Z" fill="url(#cb${t})" stroke="#0005" stroke-width="2"/>
+ <path d="M80 44 Q98 24 128 22 L140 22 L140 44 Z" fill="#cfefff" opacity=".9"/><path d="M148 22 L168 22 Q188 24 202 44 L148 44 Z" fill="#cfefff" opacity=".9"/>
+ <rect x="20" y="54" width="208" height="5" rx="2" fill="#fff" opacity=".35"/><circle cx="20" cy="58" r="5" fill="#fff6a0"/>
+ <g class="wh"><circle cx="62" cy="74" r="20" fill="#1b1b1b"/><circle cx="62" cy="74" r="9" fill="#c9c9c9"/><rect x="60" y="56" width="4" height="36" fill="#555"/></g>
+ <g class="wh"><circle cx="184" cy="74" r="20" fill="#1b1b1b"/><circle cx="184" cy="74" r="9" fill="#c9c9c9"/><rect x="182" y="56" width="4" height="36" fill="#555"/></g></svg>`};
+function settings(){ST.dialog(`<h2>إعدادات السباق</h2><div class="g2"><div class="full" id="te"></div><div class="full"><div class="lb">طول السباق</div><div id="ln"></div></div></div>
+  <div class="acts"><button class="bt coral" id="go">انطلق 🏁</button><button class="bt glass" id="cx">إغلاق</button></div>`,b=>{
+  const get=ST.teamsEditor(b.querySelector("#te"),{min:2,max:6,names:(S0.get("names",[])||[]).map(t=>t.name)});
+  const ln=ST.opt(b.querySelector("#ln"),[6,8,10,15],S?S.len:10,v=>v+" خطوات");
+  b.querySelector("#cx").onclick=ST.close;b.querySelector("#go").onclick=()=>{const t=get();S0.set("names",t);S={T:t,len:ln(),pos:t.map(()=>0)};hist=[];done=false;ST.close();build(true)}})}
+const R0=160,R1=60; /* مسافة البداية والنهاية بالبكسل داخل الطريق */
+function build(anim){$("track").innerHTML=S.T.map((t,i)=>{let tk="";for(let k=1;k<S.len;k++)tk+=`<i class="tk" style="right:calc(${R0}px + (100% - ${R0+R1}px) * ${k/S.len})"></i>`;
+  return`<div class="lane" ${anim?`style="animation:st-in .6s ${i*.08}s backwards"`:""}><div class="nm">${ST.hex(i,44)}<span>${ST.esc(t.name)}</span></div>
+  <div class="road" id="rd${i}"><div class="fin"></div><div class="st"></div>${tk}<div class="car" id="car${i}">${car(i)}</div></div>
+  <div class="pos" id="p${i}"></div><div class="ctrls"><button class="m" data-m="${i}">−</button><button data-p="${i}" style="background:linear-gradient(180deg,${ST.TC[i].l},${ST.TC[i].d})">+</button></div></div>`}).join("");
+  $("track").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>step(+b.dataset.p,1));$("track").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>step(+b.dataset.m,-1));draw()}
+function draw(){S.pos.forEach((p,i)=>{$("car"+i).style.right=`calc(${R0}px + (100% - ${R0+R1}px) * ${p/S.len})`;$("p"+i).textContent=p+"/"+S.len});
+  const mx=Math.max(...S.pos),l=S.T.filter((_,i)=>S.pos[i]===mx);
+  $("lead").innerHTML=mx===0?"جاهزين… انطلقوا!":l.length>1?"تعادل في الصدارة!":`🔥 الصدارة: <span style="color:${ST.TC[S.pos.indexOf(mx)].l}">${ST.esc(l[0].name)}</span>`;S0.set("game",S)}
+function step(i,d){if(done)return;const np=Math.max(0,Math.min(S.len,S.pos[i]+d));if(np===S.pos[i])return;hist.push(S.pos.slice());S.pos[i]=np;
+  const c=$("car"+i);c.classList.remove("go");void c.offsetWidth;if(d>0){c.classList.add("go");ST.sfx.whoosh()}else ST.sfx.no();draw();
+  if(np>=S.len){done=true;setTimeout(()=>{const[x,y]=ST.center(c);ST.ring(x,y,ST.TC[i].c);ST.burst(x,y,ST.TC[i].c,90,14);ST.sfx.boom();setTimeout(()=>finish(i),900)},900)}}
+function undo(){const h=hist.pop();if(!h)return ST.toast("لا يوجد ما يمكن التراجع عنه");S.pos=h;done=false;draw()}
+function finish(w){if(!S)return;S0.del("game");const again=()=>{S.pos=S.pos.map(()=>0);hist=[];done=false;draw()};
+  if(w==null)return ST.rankWin(S.T,S.pos,again,{sub:"الترتيب حسب المسافة المقطوعة"});
+  ST.win({label:"🏁 بطل السباق",name:S.T[w].name,color:ST.TC[w].c,crown:"🏆",rank:S.T.map((t,i)=>({name:t.name,color:ST.TC[i].c,s:S.pos[i]})).sort((a,b)=>b.s-a.s),
+    actions:[{label:"سباق جديد",cls:"gold",fn:again},{label:"إغلاق",cls:"glass"}]})}
+</script>
+<a class="toon-home" href="../index.html">⟵ الألعاب</a>
+</body>
+</html>
