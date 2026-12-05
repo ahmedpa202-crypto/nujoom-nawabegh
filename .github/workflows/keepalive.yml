@@ -1,0 +1,17 @@
+# يمنع توقف قاعدة البيانات المجانية بعد أسبوع بلا استخدام: قراءة خفيفة كل 3 أيام
+name: keep-database-awake
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read app config once
+        run: |
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' assets/js/config.js | head -1)
+          KEY=$(grep -o 'eyJ[A-Za-z0-9._-]*' assets/js/config.js | head -1)
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/app_config?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "status $code"; test "$code" = "200"
