@@ -5,7 +5,7 @@
   var s = document.currentScript, base = (s && s.getAttribute("data-base")) || "";
   var here = location.pathname.replace(/\/+$/, "/index.html");
   var L = [
-    ["index.html","🏠","الرئيسية","مدخل الميدان"],
+    ["index.html","🏠","الرئيسية","الشاشة التفاعلية"],
     ["screens.html","📺","شاشة العرض","نجوم اليوم وترتيب المجموعات"],
     ["control.html","✍️","تسجيل النقاط","للمعلّم من الجوال"],
     ["hima.html","🚀","يوم الهمّة","ترتيب الأولية في المنظومة"],
@@ -49,8 +49,8 @@
       var cur = here.endsWith("/" + x[0]) ? ' aria-current="page"' : "";
       return '<li><a href="' + base + x[0] + '"' + cur + '><span class="e" aria-hidden="true">' + x[1] + '</span><span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></a></li>';
     }).join("");
-    var dock = el("div", {"class":"md-dock",role:"dialog","aria-modal":"true","aria-label":"أقسام ميدان نوابغ",hidden:""},
-      '<h2>أقسام ميدان نوابغ<button type="button" class="md-dock-x" aria-label="إغلاق">✕</button></h2><ul>' + items + "</ul>");
+    var dock = el("div", {"class":"md-dock",role:"dialog","aria-modal":"true","aria-label":"أقسام الشاشة التفاعلية",hidden:""},
+      '<h2>أقسام الشاشة التفاعلية<button type="button" class="md-dock-x" aria-label="إغلاق">✕</button></h2><ul>' + items + "</ul>");
     document.body.append(btn, veil, dock);
     var x = dock.querySelector(".md-dock-x");
     function open(){ veil.hidden = dock.hidden = false; requestAnimationFrame(function(){ veil.classList.add("on"); dock.classList.add("on"); });

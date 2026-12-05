@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ميدان نوابغ</title>
-<meta name="description" content="ميدان نوابغ: مسابقة يومية لطلاب نوابغ المستقبل، بشاشات عرض لحظية وألعاب تنافسية ويوم الهمّة.">
+<title>الشاشة التفاعلية · نوابغ المستقبل</title>
+<meta name="description" content="الشاشة التفاعلية لنوابغ المستقبل، وفيها ميدان نوابغ: مسابقة يومية لطلاب نوابغ المستقبل، بشاشات عرض لحظية وألعاب تنافسية ويوم الهمّة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -18,11 +18,11 @@ body{background:var(--ivory);min-height:100vh}
 .dsp{font-family:"Baloo Bhaijaan 2",var(--font-display),sans-serif}
 
 /* أزرار بنقرة محسوسة */
-.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 17px/1 "Baloo Bhaijaan 2",sans-serif;color:var(--ink);background:#fff;border:var(--bd);border-radius:99px;padding:13px 22px;box-shadow:var(--sh);text-decoration:none;transition:transform .15s var(--spring),box-shadow .15s}
+.b{min-height:50px;min-width:150px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 17px/1 "Baloo Bhaijaan 2",sans-serif;color:var(--ink);background:#fff;border:var(--bd);border-radius:99px;padding:13px 22px;box-shadow:var(--sh);text-decoration:none;transition:transform .15s var(--spring),box-shadow .15s}
 .b:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
 .b:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink);transition-duration:.06s}
 .b.p{background:var(--y)}.b.t{background:var(--teal-700);color:#fff}
-.b.sm{font-size:15px;padding:9px 16px;box-shadow:var(--sh-sm)}
+.b.sm{min-height:42px;min-width:0;font-size:15px;padding:9px 18px;box-shadow:var(--sh-sm)}
 .b svg{width:20px;height:20px}
 .b:focus-visible,.card:focus-visible{outline:3px solid #2aa4ff;outline-offset:3px}
 
@@ -36,13 +36,15 @@ body{background:var(--ivory);min-height:100vh}
 .hero{display:grid;grid-template-columns:1fr minmax(320px,440px);gap:44px;align-items:center;padding:56px 0 64px}
 .hero h1{font-size:clamp(56px,8.4vw,112px);font-weight:800;line-height:.95;margin:0}
 .hero h1 .l2{display:block;color:var(--teal-700)}
-.hero h1 .flag{display:inline-block;transform:rotate(-10deg);font-size:.6em;vertical-align:.25em}
+.hero h1 .flag{display:inline-block;font-size:.6em;vertical-align:.25em}
 .hero .lead{font-size:20px;color:var(--ink-2);max-width:31ch;margin:20px 0 28px;line-height:1.7}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px}
+.tag{display:inline-flex;align-items:center;gap:8px;font:800 16px "Baloo Bhaijaan 2",sans-serif;background:#fff;border:var(--bd);border-radius:99px;padding:6px 16px;box-shadow:var(--sh-sm);margin-bottom:16px}
+.tag::before{content:"";width:10px;height:10px;border-radius:50%;background:#2fcf6f;border:2px solid var(--ink)}
 .facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:30px;color:var(--ink-2);font-weight:700}
 .facts b{font:800 30px/1 var(--font-num);color:var(--ink);display:block}
 
-.board{background:#fff;border:var(--bd);border-radius:28px;box-shadow:0 8px 0 var(--ink);overflow:hidden;transform:rotate(1.2deg)}
+.board{background:#fff;border:var(--bd);border-radius:28px;box-shadow:0 8px 0 var(--ink);overflow:hidden}
 .board header{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:14px 20px}
 .board header b{font:800 21px "Baloo Bhaijaan 2",sans-serif}
 .board header span{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--y)}
@@ -72,7 +74,7 @@ body{background:var(--ivory);min-height:100vh}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
 .card{position:relative;display:flex;flex-direction:column;gap:6px;background:#fff;border:var(--bd);border-radius:22px;padding:18px 18px 16px;box-shadow:var(--sh);color:var(--ink);text-decoration:none;transition:transform .18s var(--spring),box-shadow .18s}
-.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 9px 0 var(--ink)}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
 .card:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink);transition-duration:.06s}
 .card .em{font-size:38px;line-height:1}
 .card small{font-weight:700;color:var(--muted);font-size:13px}
@@ -97,6 +99,7 @@ body{background:var(--ivory);min-height:100vh}
 .final h2{font-size:clamp(32px,4.4vw,52px);font-weight:800;line-height:1.05;margin:0}
 .final p{color:#e3f3f0;font-size:18px;margin-top:10px}
 .final .acts{display:flex;flex-wrap:wrap;gap:12px}
+@media (max-width:520px){.hero .acts .b,.final .acts .b{flex:1 1 100%}}
 
 /* التذييل: اسم الميدان يختم الصفحة */
 .foot{margin-top:64px;background:var(--ink);color:#f3ece2;border-radius:36px 36px 0 0;padding:44px 20px 0;overflow:hidden}
@@ -129,8 +132,9 @@ body{background:var(--ivory);min-height:100vh}
 
   <section class="hero">
     <div class="intro">
-      <h1 class="dsp">ميدان<span class="l2">نوابغ <span class="flag" aria-hidden="true">🏁</span></span></h1>
-      <p class="lead">مسابقة يومية لطلاب نوابغ المستقبل. كل نقطة يكسبها الطالب تظهر على شاشة الحلقة لحظة تسجيلها.</p>
+      <span class="tag">ميدان نوابغ · المسابقة العامة</span>
+      <h1 class="dsp">الشاشة<span class="l2">التفاعلية <span class="flag" aria-hidden="true">🏁</span></span></h1>
+      <p class="lead">في ميدان نوابغ يتنافس طلاب نوابغ المستقبل يومياً، وكل نقطة يكسبها الطالب تظهر على شاشة الحلقة لحظة تسجيلها.</p>
       <div class="acts"><a class="b p" href="screens.html" data-i="tv">افتح شاشة العرض</a><a class="b" href="control.html" data-i="edit">سجّل نقاط طلابك</a></div>
       <div class="facts" id="facts"></div>
     </div>
@@ -165,12 +169,12 @@ body{background:var(--ivory);min-height:100vh}
 
 <footer class="foot">
   <div class="in">
-    <div class="brand"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><p>منصة مسابقة نجوم نوابغ لطلاب نوابغ المستقبل، بإشراف شركة راسخ.</p></div>
+    <div class="brand"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><p>الشاشة التفاعلية لطلاب نوابغ المستقبل، بإشراف شركة راسخ.</p></div>
     <nav aria-label="الشاشات"><h3>الشاشات</h3><ul><li><a href="screens.html">نجوم اليوم</a></li><li><a href="screens.html#groups">ساحة المجموعات</a></li><li><a href="hima.html">يوم الهمّة</a></li></ul></nav>
     <nav aria-label="الألعاب"><h3>الألعاب</h3><ul><li><a href="arena/index.html">منصة الألعاب</a></li><li><a href="arena/games/lamps.html">سباق المصابيح</a></li><li><a href="wheel.html">عجلة الحظ</a></li></ul></nav>
     <nav aria-label="للمعلّمين"><h3>للمعلّمين</h3><ul><li><a href="control.html">تسجيل النقاط</a></li><li><a href="admin.html">لوحة الإدارة</a></li></ul></nav>
   </div>
-  <div class="word" aria-hidden="true">ميدان نوابغ</div>
+  <div class="word" aria-hidden="true">الشاشة التفاعلية</div>
   <div class="legal"><span>© <span id="yr"></span> نوابغ المستقبل · شركة راسخ</span><span>تُحدَّث النقاط لحظياً من قاعدة البيانات</span></div>
 </footer>
 
@@ -217,7 +221,7 @@ M.on(() => { board(); });
 if (!F.reduced()) {
   const ease = "cubic-bezier(.3,1.4,.5,1)";
   [...document.querySelectorAll(".intro > *")].forEach((el, i) => el.animate([{ opacity:0, transform:"translateY(18px)" }, { opacity:1, transform:"none" }], { duration:520, delay:i * 80, easing:ease, fill:"backwards" }));
-  $(".board").animate([{ opacity:0, transform:"translateY(-40px) rotate(-4deg)" }, { opacity:1, transform:"rotate(1.2deg)" }], { duration:800, delay:280, easing:ease, fill:"backwards" });
+  $(".board").animate([{ opacity:0, transform:"translateY(24px)" }, { opacity:1, transform:"none" }], { duration:800, delay:280, easing:ease, fill:"backwards" });
 }
 })();
 </script>
