@@ -232,6 +232,15 @@ document.addEventListener("click", async (e) => { const a = e.target.closest("[d
   const C = window.MaydanCloud; let t = null;
   if (C && C.enabled) { try { t = await C.requireTeacher(); } catch (x) { return; } if (!t) return; }
   const g = t && t.group_id; location.href = g ? "screens.html#class-" + g.replace(/_/g, "-") : "screens.html"; });
+/* أول دخول: تظهر نافذة اختيار المعلم والرمز، ثم تُفتح شاشة حلقته */
+addEventListener("load", async () => { const C = window.MaydanCloud; if (!C || !C.enabled) return;
+  try { await C.ready; } catch (x) {}
+  if (C.signedIn && C.signedIn()) return;
+  let skip = false; try { skip = sessionStorage.getItem("maydan-skip-login") === "1"; } catch (x) {}
+  if (skip) return;
+  let t = null; try { t = await C.requireTeacher(); } catch (x) {}
+  if (!t) { try { sessionStorage.setItem("maydan-skip-login", "1"); } catch (x) {} return; }
+  if (t.group_id) location.href = "screens.html#class-" + t.group_id.replace(/_/g, "-"); });
 board(); sections(); faces(); pile();
 function pal(i){ return ["#e8553d","#1c9c8e","#f2a516","#6b5bd6","#2f86d6","#d9468f"][i % 6]; }
 function faces(){ $("#faces").innerHTML = [..."نوابغ"].map((ch, i) => '<i style="--c:' + pal(i) + '">' + ch + '</i>').join(""); }
