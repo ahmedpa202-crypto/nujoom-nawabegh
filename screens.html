@@ -134,11 +134,20 @@ img{image-rendering:auto}
 .list.dense .st .rk{width:3rem;height:3rem;font-size:1.4rem}
 
 /* ---------- مبدّل الشاشات (يختفي بعد ثوانٍ) ---------- */
-.switch{position:fixed;bottom:6.4rem;left:50%;transform:translateX(-50%);z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;background:#fff;border:1px solid var(--line);border-radius:1.2rem;padding:.4rem;box-shadow:0 1rem 2rem -1.4rem #0004;transition:opacity .5s;max-width:calc(100vw - 32px)}
-.switch a,.switch button{padding:.5rem .9rem;border-radius:.8rem;font-size:.95rem;font-weight:700;color:var(--ink-2)}
-.switch a.on{background:var(--teal);color:#fff}
-.switch a:hover,.switch button:hover{background:var(--ivory)}
-body.idle .switch{opacity:0;pointer-events:none}
+/* شريط تحكم واحد أعلى الشاشة: يظهر مع حركة الفأرة ويختفي بعد 4 ثوانٍ */
+.switch{position:fixed;top:0;inset-inline:0;z-index:20;display:flex;align-items:center;gap:1rem;padding:.6rem 1.2rem;background:var(--ink);color:#fff;transition:transform .35s cubic-bezier(.3,1.3,.5,1),opacity .3s;box-shadow:0 .4rem 0 #0002}
+.switch .grp{display:flex;align-items:center;gap:.4rem;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.switch .lbl{font-size:.9rem;font-weight:700;color:#ffd24a;white-space:nowrap;margin-inline-end:.3rem}
+.switch .sep{width:2px;height:1.6rem;background:#ffffff33;flex:none}
+.switch a,.switch button{flex:none;font:inherit;font-size:1rem;font-weight:700;color:#fff;background:#ffffff14;border:2px solid #ffffff2a;border-radius:99px;padding:.4rem 1rem;white-space:nowrap;cursor:pointer;text-decoration:none}
+.switch a:hover,.switch button:hover{background:#ffffff2a}
+.switch a.on{background:#ffd24a;border-color:#ffd24a;color:var(--ink)}
+.switch #fs{background:#ffd24a;border-color:#ffd24a;color:var(--ink)}
+.switch a:focus-visible,.switch button:focus-visible{outline:3px solid #2aa4ff;outline-offset:2px}
+body.idle .switch{transform:translateY(-110%);opacity:0;pointer-events:none}
+body.idle .md-dock-btn{opacity:0;pointer-events:none}
+.md-dock-btn{transition:opacity .3s}
+
 body.idle{cursor:none}
 
 /* ======================= إعلان اسم الطالب مع كل تسجيل ======================= */
@@ -347,8 +356,9 @@ function render(){ head(); ({main:viewMain,class:viewClass,groups:viewGroups})[S
 /* ---------- مبدّل الشاشات ---------- */
 function nav(){
   const cur=SCREEN==="groups"?"groups":SCREEN==="class"?hashOf(M.group(GID)):"";
-  $("#switch").innerHTML='<a href="index.html">الرئيسية</a><a href="wheel.html">عجلة الحظ</a><a href="hima.html">يوم الهمّة</a><a href="arena/games/lamps.html">سباق المصابيح</a><a href="arena/index.html">الألعاب</a><a href="#" data-h="" class="'+(cur===""?"on":"")+'">العامة</a><a href="#groups" class="'+(cur==="groups"?"on":"")+'">المجموعات</a>'+
-    M.db.groups.map(g=>'<a href="#'+hashOf(g)+'" class="'+(cur===hashOf(g)?"on":"")+'">'+g.name+'</a>').join("")+'<button id="fs">ملء الشاشة</button>';
+  const L=(h,t,on,x)=>'<a href="'+h+'"'+(x||"")+(on?' class="on" aria-current="page"':"")+'>'+t+'</a>';
+  $("#switch").innerHTML='<div class="grp"><span class="lbl">الشاشة</span>'+L("#","العامة",cur===""," data-h=\"\"")+L("#groups","المجموعات",cur==="groups")+'<span class="sep" aria-hidden="true"></span><span class="lbl">الحلقات</span>'+
+    M.db.groups.map(g=>L("#"+hashOf(g),g.name,cur===hashOf(g))).join("")+'</div><button id="fs" type="button">⛶ ملء الشاشة</button>';
 }
 $("#switch").addEventListener("click",e=>{ const a=e.target.closest("a"); if(a&&a.dataset.h===""){ e.preventDefault(); history.replaceState(null,"",location.pathname); location.reload(); } if(e.target.id==="fs"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); } });
 let idleT; const wake=()=>{ document.body.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>document.body.classList.add("idle"),4000); };
