@@ -251,16 +251,22 @@ addEventListener("load", async () => { const C = window.MaydanCloud; if (!C || !
 /* لمسة على حرف: يتدحرج ثم يعود إلى مكانه */
 function rollBall(el) {
   if (el.__rolling || matchMedia("(prefers-reduced-motion: reduce)").matches) return; el.__rolling = true;
-  const d = el.getBoundingClientRect().width, dist = Math.min(d * 1.6, 90), dir = Math.random() < .5 ? -1 : 1;
-  const base = getComputedStyle(el).transform; const b = base === "none" ? "" : base + " ";
+  /* يتدحرج مسافة طويلة نحو الجهة الأوسع، دورتين كاملتين، ثم يعود متدحرجاً ويستقر بارتداد خفيف */
+  const r = el.getBoundingClientRect(), d = r.width, roomL = r.left - 8, roomR = innerWidth - r.right - 8;
+  const dir = roomL > roomR ? -1 : 1, dist = Math.max(d * 1.5, Math.min(Math.max(roomL, roomR), d * 6, 320));
+  const turns = (dist / (Math.PI * d)) * 360, hop = d * .45;
+  const base = getComputedStyle(el).transform, b = base === "none" ? "" : base + " ";
+  const T = (x, y, deg) => ({ transform: b + "translate(" + x + "px," + y + "px) rotate(" + deg + "deg)" });
   const an = el.animate([
-    { transform: b + "translateX(0) rotate(0)" },
-    { transform: b + "translate(" + dir * dist + "px,-" + d * .35 + "px) rotate(" + dir * 200 + "deg)", offset: .35 },
-    { transform: b + "translate(" + dir * dist * 1.1 + "px,0) rotate(" + dir * 360 + "deg)", offset: .5 },
-    { transform: b + "translate(" + dir * dist * .3 + "px,0) rotate(" + dir * 90 + "deg)", offset: .82 },
-    { transform: b + "translateX(" + -dir * 4 + "px) rotate(" + -dir * 8 + "deg)", offset: .92 },
-    { transform: b + "translateX(0) rotate(0)" }
-  ], { duration: 1100, easing: "cubic-bezier(.3,.7,.4,1)" });
+    Object.assign(T(0, 0, 0), { easing: "cubic-bezier(.2,.6,.4,1)" }),
+    Object.assign(T(dir * dist * .12, -hop, dir * turns * .12), { offset: .1, easing: "cubic-bezier(.4,0,.6,1)" }),
+    Object.assign(T(dir * dist * .3, 0, dir * turns * .3), { offset: .2 }),
+    Object.assign(T(dir * dist, 0, dir * turns), { offset: .48, easing: "cubic-bezier(.3,0,.3,1)" }),
+    Object.assign(T(dir * dist * 1.04, 0, dir * (turns + 12)), { offset: .54 }),
+    Object.assign(T(0, 0, 0), { offset: .9, easing: "cubic-bezier(.3,1.6,.5,1)" }),
+    T(-dir * 6, 0, -dir * 10),
+    T(0, 0, 0)
+  ], { duration: 2600, easing: "linear" });
   an.onfinish = an.oncancel = () => { el.__rolling = false; };
 }
 document.addEventListener("click", (e) => { const i = e.target.closest("#faces i, #pile i"); if (i) rollBall(i); });

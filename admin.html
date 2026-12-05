@@ -128,7 +128,7 @@ td .num{font-weight:800;font-size:16px}
 const M=Maydan, F=MFX, $=(s)=>document.querySelector(s);
 const NAV=[
   ["sec","نظرة عامة"],["overview","home","لوحة المتابعة"],
-  ["sec","الإدارة"],["students","users","الطلاب"],["groups","layers","المجموعات"],["rules","star","قواعد التقييم"],
+  ["sec","الإدارة"],["students","users","الطلاب"],["groups","layers","المجموعات"],["rules","star","بنود المسابقة"],
   ["sec","المتابعة"],["log","history","سجل النقاط"],["reports","chart","التقارير"],
   ["sec","النظام"],["teachers","lock","المعلمون ورموزهم"],["settings","settings","الإعدادات"],
 ];
@@ -235,7 +235,7 @@ function rules(){
   if(!draft) draft=JSON.parse(JSON.stringify(M.db.criteria));
   const max=draft.reduce((a,c)=>a+Math.max(0,...c.options.map(o=>+o.points||0)),0);
   const icons=["clock","book","repeat","scroll","shield","star","trophy","bolt"];
-  return '<div class="box"><div class="bh"><h3>'+F.icon("star")+'مجالات التقييم ومستويات الأداء</h3><div class="filters"><button class="btn btn-ghost btn-sm" data-act="addCrit">'+F.icon("plus")+'مجال جديد</button><button class="btn btn-soft btn-sm" data-act="resetRules">تراجع</button><button class="btn btn-primary btn-sm" data-act="saveRules">'+F.icon("check")+'حفظ القواعد</button></div></div>'+
+  return '<div class="box"><div class="bh"><h3>'+F.icon("star")+'بنود المسابقة ومستويات الأداء</h3><div class="filters"><button class="btn btn-ghost btn-sm" data-act="addCrit">'+F.icon("plus")+'مجال جديد</button><button class="btn btn-soft btn-sm" data-act="resetRules">تراجع</button><button class="btn btn-primary btn-sm" data-act="saveRules">'+F.icon("check")+'حفظ البنود</button></div></div>'+
   '<p class="hist" style="margin-bottom:12px">التعديل لا يغيّر النقاط المسجلة سابقاً؛ يُطبَّق على التسجيلات الجديدة فقط. النبرة: «أعلى» ذهبي، «متوسط» فيروزي، «صفر» مرجاني.</p>'+
   draft.map((c,ci)=>'<div class="critcard"><div class="hd"><input class="input" data-f="label" data-c="'+ci+'" value="'+esc(c.label)+'" placeholder="اسم المجال"><input class="input" data-f="short" data-c="'+ci+'" value="'+esc(c.short)+'" placeholder="اسم مختصر"><div style="display:flex;gap:4px"><select class="input" data-f="icon" data-c="'+ci+'" style="width:110px">'+icons.map(i=>'<option '+(i===c.icon?'selected':'')+'>'+i+'</option>').join("")+'</select><button class="iconbtn danger" data-act="delCrit" data-c="'+ci+'">'+F.icon("trash")+'</button></div></div>'+
     '<div class="stg"><span>يُقيَّم في:</span>'+STAGES().map(st=>'<label><input type="checkbox" data-f="stage" data-c="'+ci+'" value="'+esc(st)+'"'+((!c.stages||!c.stages.length||c.stages.includes(st))?' checked':'')+'> المرحلة '+esc(st)+'</label>').join("")+'</div>'+
@@ -308,6 +308,7 @@ function settings(){
   const s=M.db.settings;
   return '<div class="grid2"><form class="box" id="setForm"><h3>'+F.icon("settings")+'المسابقة</h3><label class="label">اسم المسابقة اليومية</label><input class="input" name="competitionName" value="'+esc(s.competitionName)+'"><div style="height:12px"></div><label class="label">المربون (اسم في كل سطر)</label><textarea class="input" name="educators" rows="4">'+esc(s.educators.join("\n"))+'</textarea><div style="height:14px"></div><button class="btn btn-primary">حفظ</button></form>'+
   '<div class="box"><h3>'+F.icon("calendar")+'يوم المسابقة</h3><p class="hist" style="margin-bottom:10px">اليوم الحالي: <b>'+M.fmt.date(M.db.day)+'</b>. بدء يوم جديد لا يحذف السجل السابق.</p><div class="filters"><button class="btn btn-ghost btn-sm" data-act="dayPrev">اليوم السابق</button><button class="btn btn-primary btn-sm" data-act="dayToday">تاريخ اليوم الفعلي</button><button class="btn btn-ghost btn-sm" data-act="dayNext">بدء يوم جديد</button></div>'+
+  '<h3 style="margin-top:20px">🚀 يوم الهمّة</h3><p class="hist" style="margin-bottom:10px">اختر اليوم، فيظهر شريط ترتيب حفظ المنظومة على كل الشاشات تلقائياً في ذلك اليوم.'+(s.himaDay?' المحدد: <b>'+M.fmt.date(s.himaDay)+'</b>':' لم يُحدَّد يوم بعد.')+'</p><div class="filters"><input class="input" type="date" id="himaDay" value="'+esc(s.himaDay||'')+'" style="max-width:190px"><button class="btn btn-primary btn-sm" data-act="himaSave">حفظ اليوم</button>'+(s.himaDay?'<button class="btn btn-ghost btn-sm" data-act="himaClear">إلغاء</button>':'')+'<a class="btn btn-soft btn-sm" href="hima.html">تسجيل الحفظ</a></div>'+
   '<h3 style="margin-top:20px">'+F.icon("bolt")+'البيانات</h3><div class="filters"><button class="btn btn-ghost btn-sm" data-act="exportJSON">'+F.icon("download")+'نسخة احتياطية JSON</button>'+'</div></div></div>';
 }
 
@@ -318,6 +319,8 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const a=b.dataset.act, id=b.dataset.id;
   try{
+    if(a==="himaSave"){ const v=(document.getElementById("himaDay")||{}).value||""; if(!v){ F.toast("اختر التاريخ أولاً","","err"); return; } M.updateSettings({himaDay:v}); F.toast("تم تحديد يوم الهمّة",M.fmt.date(v)); render(); return; }
+    if(a==="himaClear"){ M.updateSettings({himaDay:""}); F.toast("أُلغي يوم الهمّة",""); render(); return; }
     if(a==="addStudent") await studentForm();
     if(a==="editStudent") await studentForm(M.student(id));
     if(a==="delStudent"){ const s=M.student(id); const v=await F.dialog({title:"حذف "+s.name+"؟",sub:"إن كان للطالب تسجيلات سيُؤرشف بدلاً من الحذف للحفاظ على السجل.",ok:"تأكيد",danger:true}); if(v){ const r=M.remove("students",id); F.toast(r==="archived"?"تمت الأرشفة":"تم الحذف",s.name); } }

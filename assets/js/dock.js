@@ -27,7 +27,7 @@
     ".md-dock ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}" +
     ".md-dock a{display:flex;gap:10px;align-items:center;padding:10px 12px;border:3px solid #0b0e15;border-radius:18px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 4px 0 #0b0e15}" +
     ".md-dock a:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0e15}" +
-    ".md-dock a[aria-current]{background:#ffd24a}" +
+    ".md-dock a[aria-current]{background:#ffd24a}" + ".md-dock .md-out a{background:#fde3dc}" +
     ".md-dock .e{font-size:26px;line-height:1}.md-dock b{display:block;font-size:16px}.md-dock small{display:block;font-size:12.5px;color:#4a5160}" +
     ".md-dock{max-height:86vh;overflow:auto;overscroll-behavior:contain}" +
     ".md-dock-btn,.md-dock-x{all:unset;box-sizing:border-box}" +
@@ -55,6 +55,12 @@
       btn.setAttribute("aria-expanded","true"); (dock.querySelector("a[aria-current]") || dock.querySelector("a")).focus(); }
     function close(){ veil.classList.remove("on"); dock.classList.remove("on"); btn.setAttribute("aria-expanded","false");
       setTimeout(function(){ veil.hidden = dock.hidden = true; }, 330); btn.focus(); }
+    /* زر تسجيل الخروج يظهر لمن دخل باسمه */
+    var ul = dock.querySelector("ul"), outLi = el("li", {"class":"md-out"}, '<a href="#" role="button"><span class="e" aria-hidden="true">🚪</span><span><b>تسجيل الخروج</b><small class="who"></small></span></a>');
+    function syncOut(){ var C = window.MaydanCloud, t = C && C.teacher; if (t) { outLi.querySelector(".who").textContent = t.name; if (!outLi.parentNode) ul.appendChild(outLi); } else if (outLi.parentNode) outLi.remove(); }
+    outLi.querySelector("a").onclick = function(e){ e.preventDefault(); var C = window.MaydanCloud; if (C && C.signOut) C.signOut();
+      try { sessionStorage.setItem("maydan-skip-login","1"); } catch (_) {} close(); location.href = base + "index.html"; };
+    var open0 = open; open = function(){ syncOut(); open0(); };
     btn.onclick = open; veil.onclick = close; x.onclick = close;
     document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !dock.hidden) close(); });
   }

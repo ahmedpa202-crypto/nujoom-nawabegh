@@ -312,7 +312,7 @@ document.addEventListener("DOMContentLoaded", async function(){
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   let S = { progress:{}, state:{ active:false, total:89 } };
   function draw(){
-    box.hidden = !S.state.active; if (!S.state.active) return;
+    const on = S.state.active || (M.db.settings.himaDay && M.db.settings.himaDay === M.db.day); box.hidden = !on; if (!on) return;
     const ids = M.db.groups.filter((g) => g.stage === "الأولية").map((g) => g.id), T = S.state.total;
     const list = M.activeStudents().filter((s) => ids.includes(s.groupId)).map((s) => ({ name:s.name, v:Math.min(T, S.progress[s.id] || 0) }))
       .sort((a, b) => b.v - a.v || a.name.localeCompare(b.name, "ar"));

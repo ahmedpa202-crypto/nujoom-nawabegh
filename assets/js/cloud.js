@@ -55,7 +55,7 @@
     const db = DB();
     if (Array.isArray(data.groups) && data.groups.length) db.groups = data.groups;
     if (Array.isArray(data.criteria) && data.criteria.length) db.criteria = data.criteria;
-    if (data.settings) Object.assign(db.settings, { competitionName: data.settings.competitionName || db.settings.competitionName });
+    if (data.settings) Object.assign(db.settings, { competitionName: data.settings.competitionName || db.settings.competitionName, himaDay: data.settings.himaDay || "" });
   }
   async function loadAll() {
     const from = M.addDays(M.todayISO(), -(DAYS - 1));
@@ -179,7 +179,7 @@
   };
   function saveConfig() {
     const db = DB();
-    return rpc("save_config", { p_pin: pin, p_data: { groups: db.groups, criteria: db.criteria, settings: { competitionName: db.settings.competitionName } } }).catch(fail);
+    return rpc("save_config", { p_pin: pin, p_data: { groups: db.groups, criteria: db.criteria, settings: { competitionName: db.settings.competitionName, himaDay: db.settings.himaDay || "" } } }).catch(fail);
   }
   M.upsert = function (list, item, prefix) {
     needPin();
