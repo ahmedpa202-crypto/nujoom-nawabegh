@@ -285,12 +285,28 @@
       if (quick.length) {
         injectPickerStyle();
         const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-        const v = await F.dialog({ title: "من أنت؟", sub: "اختر اسمك مرة واحدة، ويُحفظ على هذا الجهاز.", ok: "دخول",
-          html: '<div class="who-pick" role="radiogroup">' + quick.map((t, i) => '<label class="wp"><input type="radio" name="tid" value="' + esc(t.id) + '"' + (i === 0 ? " checked" : "") + '><span>' + esc(t.name) + (t.group_id ? '<small>' + esc((M.group(t.group_id) || {}).stage || "") + "</small>" : "") + "</span></label>").join("") +
+        const v = await F.dialog({ title: "من أنت؟", sub: "اختر اسمك، ثم اكتب رمزك إن طُلب منك.", ok: "دخول",
+          html: '<div class="who-pick" role="radiogroup">' + quick.map((t, i) => '<label class="wp"><input type="radio" name="tid" value="' + esc(t.id) + '"' + (i === 0 ? " checked" : "") + '><span>' + esc(t.name) + (t.group_id ? '<small>' + (t.has_pin ? "🔒 " : "") + esc((M.group(t.group_id) || {}).stage || "") + "</small>" : "") + "</span></label>").join("") +
             '<label class="wp alt"><input type="radio" name="tid" value="__pin"><span>المدير (برمز الدخول)</span></label></div>' });
         if (!v) return null;
         if (v.tid && v.tid !== "__pin") {
-          try { const t = await api.signIn("quick:" + v.tid); if (t) { F.toast("أهلاً " + t.name, "يمكنك تسجيل النقاط الآن"); return t; } }
+          const me = quick.find((t) => t.id === v.tid) || {};
+          /* المعلّم الذي له رمز: يكتب رمزه بعد اختيار اسمه */
+          if (me.has_pin) {
+            for (;;) {
+              const p = await F.dialog({ title: "أهلاً " + me.name, sub: "اكتب رمزك للدخول. يُحفظ على هذا الجهاز.", ok: "دخول",
+                html: '<label class="label" for="pin-me">الرمز</label><input class="input" id="pin-me" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required>',
+                validate: (x) => x.pin.length >= 4 });
+              if (!p) return null;
+              try {
+                const t = await api.signIn(p.pin);
+                if (t && (!t.id || t.id === me.id) && t.name === me.name) { F.toast("أهلاً " + t.name, "يمكنك تسجيل النقاط الآن"); return t; }
+                if (t) api.signOut();
+                F.toast("الرمز غير صحيح", "تأكد منه وحاول مجدداً", "err");
+              } catch (e) { F.toast("تعذر الاتصال", msg(e), "err"); }
+            }
+          }
+          try { const t = await api.signIn("quick:" + v.tid); if (t) { F.toast("أهلاً " + t.name, "يمكنك تسجيل النقاط الآن"); return t; } F.toast("هذا الحساب يحتاج رمزاً", "اطلب رمزك من المدير", "err"); return null; }
           catch (e) { F.toast("تعذر الاتصال", msg(e), "err"); return null; }
         }
       }
