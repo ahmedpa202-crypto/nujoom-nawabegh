@@ -130,6 +130,24 @@
     if (Date.now() - new Date(r.created_at).getTime() > 60000) return;
     M._emit("display", r.type === "replay" ? { replay: true, source: "cloud" } : { mode: "student", studentId: r.student_id, source: "cloud" });
   }
+  /* شبكة أمان: كل 15 ثانية نسحب تسجيلات اليوم ونمرّر الجديد والمعدّل كأنه وصل من البث اللحظي،
+     فتتحدث الشاشات ويظهر الإعلان حتى لو انقطع البث أو لم يصل */
+  let polling = false;
+  async function poll() {
+    if (polling || document.hidden) return; polling = true;
+    try {
+      const { data, error } = await sb.from("scores").select("*").gte("day", M.addDays(M.todayISO(), -1)).order("created_at").limit(5000);
+      if (error || !data) return;
+      const db = DB(), byId = new Map(db.entries.map((x) => [x.id, x]));
+      let changed = false;
+      data.forEach((r) => { const x = byId.get(r.id);
+        if (!x) onScore({ eventType: "INSERT", new: r });
+        else if (x.status !== r.status || x.points !== r.points || x.optionId !== r.option_id) { upsertEntry(r); changed = true; } });
+      if (changed) M._emit("sync", { source: "cloud" });
+    } catch (e) {} finally { polling = false; }
+  }
+  setInterval(poll, 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
   function subscribe() {
     sb.channel("maydan-live")
       .on("postgres_changes", { event: "*", schema: "public", table: "scores" }, onScore)
