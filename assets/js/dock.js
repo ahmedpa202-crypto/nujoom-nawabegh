@@ -22,7 +22,8 @@
     key: P('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),
     full: P('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
     x: P('<path d="M6 6l12 12M18 6 6 18"/>'),
-    menu: P('<path d="M4 7h16M4 12h16M4 17h16"/>')
+    menu: P('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    ext: P('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>')
   };
   var ADMIN_ALIAS = { overview: "reports", log: "reports", groups: "students", rules: "settings", teachers: "settings" };
   var esc = function(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -50,7 +51,8 @@
     h += "<h3>الإدارة</h3>" + item("admin.html#students", "users", t && !t.is_admin ? "طلاب حلقتي" : "الطلاب والمجموعات", "") +
       item("admin.html#reports", "chart", "التقارير والمتابعة", "PDF وExcel وسجل النقاط") +
       (admin ? item("admin.html#settings", "gear", "الإعدادات", "البنود والمعلمون ويوم الهمّة") : "");
-    h += "<h3>أدوات</h3>" + item("wheel.html", "wheel", "عجلة الحظ", "") + item("arena/soon.html", "lock", "منصة الألعاب", "تفتح قريباً", " soon");
+    h += "<h3>أدوات</h3>" + item("wheel.html", "wheel", "عجلة الحظ", "") + item("arena/soon.html", "lock", "منصة الألعاب", "تفتح قريباً", " soon") +
+      '<a class="mi" href="https://nawabegh.rasikhalelm.org" target="_blank" rel="noopener">' + I.ext + "<span><b>منصة نوابغ المستقبل</b><small>تفتح في نافذة جديدة</small></span></a>";
     return h;
   }
   function foot(){
