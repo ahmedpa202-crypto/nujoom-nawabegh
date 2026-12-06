@@ -44,6 +44,7 @@
   }
   function body(){
     var t = teacher(), admin = !t || t.is_admin, gs = groups(), mine = t && t.group_id ? groups().filter(function(g){ return g.id === t.group_id; })[0] : null, h = "";
+    h += '<a class="mi" href="https://nawabegh.rasikhalelm.org" target="_blank" rel="noopener">' + I.ext + "<span><b>منصة نوابغ المستقبل</b><small>تفتح في نافذة جديدة</small></span></a>";
     if (t && t.group_id) h += item(cls(t.group_id), "mine", "شاشة حلقتي", mine ? "مجموعة " + esc(mine.name) : "سجّل نقاط طلابك", " mine");
     h += "<h3>الشاشات</h3>" + item("screens.html", "tv", "الشاشة العامة", "") + item("screens.html#groups", "race", "سباق المجموعات", "");
     if (gs.length) h += '<p class="chips">' + gs.map(function(g){ var href = cls(g.id);
@@ -51,8 +52,7 @@
     h += "<h3>الإدارة</h3>" + item("admin.html#students", "users", t && !t.is_admin ? "طلاب حلقتي" : "الطلاب والمجموعات", "") +
       item("admin.html#reports", "chart", "التقارير والمتابعة", "PDF وExcel وسجل النقاط") +
       (admin ? item("admin.html#settings", "gear", "الإعدادات", "البنود والمعلمون ويوم الهمّة") : "");
-    h += "<h3>أدوات</h3>" + item("wheel.html", "wheel", "عجلة الحظ", "") + item("arena/soon.html", "lock", "منصة الألعاب", "تفتح قريباً", " soon") +
-      '<a class="mi" href="https://nawabegh.rasikhalelm.org" target="_blank" rel="noopener">' + I.ext + "<span><b>منصة نوابغ المستقبل</b><small>تفتح في نافذة جديدة</small></span></a>";
+    h += "<h3>أدوات</h3>" + item("wheel.html", "wheel", "عجلة الحظ", "") + item("arena/soon.html", "lock", "منصة الألعاب", "تفتح قريباً", " soon");
     return h;
   }
   function foot(){
