@@ -145,6 +145,8 @@
         if (!x) onScore({ eventType: "INSERT", new: r });
         else if (x.status !== r.status || x.points !== r.points || x.optionId !== r.option_id) { upsertEntry(r); changed = true; } });
       if (changed) M._emit("sync", { source: "cloud" });
+      const cf = await sb.from("app_config").select("data").eq("id", 1).maybeSingle();
+      if (cf.data && cf.data.data) { const d = cf.data.data, before = JSON.stringify([DB().criteria, DB().groups]); applyConfig(d); if (JSON.stringify([DB().criteria, DB().groups]) !== before) M._emit("config", { list: "all", source: "cloud" }); }
     } catch (e) {} finally { polling = false; }
   }
   setInterval(poll, 15000);
