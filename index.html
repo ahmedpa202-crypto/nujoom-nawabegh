@@ -3,185 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الشاشة التفاعلية | نوابغ المستقبل</title>
-<meta name="description" content="الشاشة التفاعلية لنوابغ المستقبل، وفيها ميدان نوابغ: مسابقة يومية لطلاب نوابغ المستقبل، بشاشات عرض لحظية وألعاب تنافسية ويوم الهمّة.">
+<title>ميدان نوابغ | نوابغ المستقبل</title>
+<meta name="description" content="ميدان نوابغ: مسابقة يومية لطلاب نوابغ المستقبل، كل نقطة يكسبها الطالب تظهر على شاشة حلقته لحظة تسجيلها.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.11/dist/lenis.css">
 <link rel="stylesheet" href="assets/css/core.css">
 <style>
-/* ميدان نوابغ — هوية كرتونية موحّدة: حبر سميك، ظل صلب، أصفر الميدان */
-:root{--y:#ffd24a;--sh:0 5px 0 var(--ink);--sh-sm:0 3px 0 var(--ink);--bd:3px solid var(--ink);--spring:cubic-bezier(.3,1.5,.5,1)}
-html,body{overflow-x:clip}
-body{background:var(--ivory);min-height:100vh}
-.shell{max-width:1180px;margin:0 auto;padding:22px 20px 0}
+/* ميدان نوابغ: لحظة تمرير واحدة — الحروف تتدحرج من أطراف الشاشة وتتجمع في شاشة الحلقة */
+:root{--ink:#171717;--y:#ffd24a;--iv:#fdf7f0;--teal:#178276;--bd:3px solid var(--ink);--sh:0 5px 0 var(--ink);--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.16,1,.3,1)}
+html,body{background:var(--iv);overflow-x:clip}
+body{min-height:100vh;color:var(--ink)}
 .dsp{font-family:"Baloo Bhaijaan 2",var(--font-display),sans-serif}
+.num{font-variant-numeric:tabular-nums}
 
-/* أزرار بنقرة محسوسة */
-.b{min-height:50px;min-width:150px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 17px/1 "Baloo Bhaijaan 2",sans-serif;color:var(--ink);background:#fff;border:var(--bd);border-radius:99px;padding:13px 22px;box-shadow:var(--sh);text-decoration:none;transition:transform .15s var(--spring),box-shadow .15s}
+/* الشريط العلوي فوق المسرح */
+.nav{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,3vw,36px);pointer-events:none}
+.nav>*{pointer-events:auto}
+.nav .logos{display:flex;align-items:center;gap:12px;background:#fff;border:var(--bd);border-radius:99px;padding:6px 16px;box-shadow:0 3px 0 var(--ink)}
+.nav img{height:34px}.nav .sep{width:2px;height:24px;background:#0002}
+
+.b{min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 17px/1 "Baloo Bhaijaan 2",sans-serif;color:var(--ink);background:#fff;border:var(--bd);border-radius:99px;padding:13px 24px;box-shadow:var(--sh);text-decoration:none;transition:transform .2s var(--spring),box-shadow .2s}
 .b:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
 .b:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink);transition-duration:.06s}
-.b.p{background:var(--y)}.b.t{background:var(--teal-700);color:#fff}
-.b.sm{min-height:42px;min-width:0;font-size:15px;padding:9px 18px;box-shadow:var(--sh-sm)}
-.b svg{width:20px;height:20px}
-.b:focus-visible,.card:focus-visible{outline:3px solid #2aa4ff;outline-offset:3px}
+.b.p{background:var(--y)}.b svg{width:20px;height:20px}
+.b:focus-visible{outline:3px solid #2aa4ff;outline-offset:3px}
 
-/* شريط علوي */
-.nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.nav .logos{display:flex;align-items:center;gap:14px}.nav img{height:48px}
-.nav .sep{width:3px;height:34px;border-radius:3px;background:var(--line-2)}
-.nav .acts{display:flex;gap:8px}
+/* ============ المسرح الأول ============ */
+.stage{position:relative}
+.pin{position:sticky;top:0;height:100svh;overflow:hidden}
+#hero{height:460svh}
+.rays{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(from 0deg,#ffd24a2e 0 7.5deg,transparent 7.5deg 15deg);will-change:transform}
+.ground{position:absolute;inset:auto 0 0;height:22svh;background:var(--y);border-top:var(--bd);transform-origin:bottom}
+.ground::before{content:"";position:absolute;inset:14px 0 auto;border-top:3px dashed #17171740}
 
-/* البطل: العنوان + لوحة النتائج الحيّة */
-.hero{display:grid;grid-template-columns:1fr minmax(320px,440px);gap:44px;align-items:center;padding:56px 0 64px}
-.hero h1{font-size:clamp(56px,8.4vw,112px);font-weight:800;line-height:.95;margin:0}
-.hero h1 .l2{display:block;color:var(--teal-700)}
-.faces{display:inline-flex;vertical-align:.12em;margin-inline:.08em}
-.faces i{width:clamp(46px,5.6vw,76px);height:clamp(46px,5.6vw,76px);border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center;font:800 clamp(20px,2.4vw,32px) "Baloo Bhaijaan 2",sans-serif;font-style:normal;color:#fff;background:var(--c);margin-inline-start:-14px;box-shadow:0 4px 0 var(--ink)}
-.faces i:first-child{margin-inline-start:0}
-.faces i,.pile i{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.pile{pointer-events:auto}
-.faces i.more{background:var(--y);color:var(--ink)}
-.hero h1 .flag{display:inline-block;font-size:.6em;vertical-align:.25em}
-.hero .lead{font-size:20px;color:var(--ink-2);max-width:31ch;margin:20px 0 28px;line-height:1.7}
-.hero .acts{display:flex;flex-wrap:wrap;gap:12px}
-.tag{display:inline-flex;align-items:center;gap:8px;font:800 16px "Baloo Bhaijaan 2",sans-serif;background:#fff;border:var(--bd);border-radius:99px;padding:6px 16px;box-shadow:var(--sh-sm);margin-bottom:16px}
-.tag::before{content:"";width:10px;height:10px;border-radius:50%;background:#2fcf6f;border:2px solid var(--ink)}
-.facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:30px;color:var(--ink-2);font-weight:700}
-.facts b{font:800 30px/1 var(--font-num);color:var(--ink);display:block}
+.head{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 16px;z-index:5}
+.head .tag{justify-self:center;display:inline-flex;align-items:center;gap:8px;font:800 16px "Baloo Bhaijaan 2",sans-serif;background:#fff;border:var(--bd);border-radius:99px;padding:6px 16px;box-shadow:0 3px 0 var(--ink);margin-bottom:18px}
+.head .tag::before{content:"";width:10px;height:10px;border-radius:50%;background:#2fcf6f;border:2px solid var(--ink)}
+.head h1{font-size:clamp(54px,10vw,150px);line-height:.9;margin:0;letter-spacing:-.02em}
+.head h1 span{display:block;-webkit-text-stroke:3px var(--ink);color:var(--y);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+.head p{font-size:clamp(17px,1.6vw,21px);color:var(--ink-2);max-width:34ch;margin:22px auto 0;line-height:1.7}
+.cue{position:absolute;bottom:max(14px,calc(11svh - 34px));left:50%;translate:-50% 0;z-index:6;font:700 14px var(--font-ui,inherit);display:flex;flex-direction:column;align-items:center;gap:6px}
+.cue i{width:26px;height:40px;border:3px solid var(--ink);border-radius:20px;position:relative;background:#fff}
+.cue i::after{content:"";position:absolute;left:50%;top:7px;width:6px;height:9px;margin-left:-3px;border-radius:3px;background:var(--ink);animation:cue 1.6s var(--out) infinite}
+@keyframes cue{to{transform:translateY(12px);opacity:0}}
 
-.board{background:#fff;border:var(--bd);border-radius:28px;box-shadow:0 8px 0 var(--ink);overflow:hidden}
-.board header{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:14px 20px}
-.board header b{font:800 21px "Baloo Bhaijaan 2",sans-serif}
-.board header span{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--y)}
-.board header i{width:9px;height:9px;border-radius:50%;background:#2fcf6f;animation:pulse 1.6s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px #2fcf6f33}}
-.board ol{list-style:none;margin:0;padding:10px 14px 4px}
-.board li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:10px 6px;border-bottom:2px dashed var(--line)}
-.board li:last-child{border-bottom:0}
-.board .rk{width:34px;height:34px;border-radius:50%;border:var(--bd);display:grid;place-items:center;font:800 16px var(--font-num);background:var(--c,#fff)}
-.board li:nth-child(1) .rk{background:var(--y)}
-.board .nm{font-weight:700;font-size:17px;line-height:1.25}
-.board .nm small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
-.board .bar{grid-column:2/4;height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:-4px}
-.board li{animation:row .5s cubic-bezier(.3,1.4,.5,1) backwards}.board li:nth-child(2){animation-delay:.08s}.board li:nth-child(3){animation-delay:.16s}.board li:nth-child(4){animation-delay:.24s}.board li:nth-child(5){animation-delay:.32s}
-@keyframes row{from{opacity:0;transform:translateX(-24px)}}
-.board .bar span{display:block;height:100%;border-radius:9px;background:var(--c,var(--teal));transform-origin:right;animation:fill 1s var(--spring) backwards}
-@keyframes fill{from{transform:scaleX(0)}}
-.board .pt{font:800 22px var(--font-num)}
-.board .pt small{font-size:12px;color:var(--muted);font-weight:700}
-.board footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;background:var(--gold-50);border-top:var(--bd);font-weight:700;font-size:14px}
-.board footer a{color:var(--teal-700)}
-.board .none{padding:26px 18px;text-align:center;color:var(--ink-2);font-weight:700}
+.ball{position:absolute;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;border:clamp(3px,.5vmin,5px) solid var(--ink);background:var(--c);display:grid;place-items:center;z-index:8;will-change:transform;box-shadow:inset calc(var(--d)*-.08) calc(var(--d)*-.08) 0 #0000002a}
+.ball b{font:800 calc(var(--d)*.5)/1 "Baloo Bhaijaan 2",sans-serif;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;margin-top:-.08em}
+.ball::after{content:"";position:absolute;top:14%;right:20%;width:22%;height:14%;border-radius:50%;background:#ffffff8c;transform:rotate(30deg)}
+.shadow{position:absolute;left:0;top:0;width:var(--d);height:calc(var(--d)*.16);margin-left:calc(var(--d)/-2);border-radius:50%;background:#17171733;z-index:7;will-change:transform}
 
-/* أقسام: لكل قسم فعل واحد واضح */
-.sec{padding:52px 0;border-top:3px dashed var(--line-2)}
-.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
-.sh h2{font-size:clamp(32px,4vw,46px);font-weight:800;line-height:1.05;margin:0}
-.sh p{color:var(--ink-2);font-size:17px;margin-top:6px;max-width:52ch}
-.grid{display:grid;gap:16px}
-.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
-.card{position:relative;display:flex;flex-direction:column;gap:6px;background:#fff;border:var(--bd);border-radius:22px;padding:18px 18px 16px;box-shadow:var(--sh);color:var(--ink);text-decoration:none;transition:transform .18s var(--spring),box-shadow .18s}
-.card:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--ink)}
-.card:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink);transition-duration:.06s}
-.card .em{font-size:38px;line-height:1}
-.card small{font-weight:700;color:var(--muted);font-size:13px}
-.card b{font:800 22px/1.2 "Baloo Bhaijaan 2",sans-serif}
-.card p{color:var(--ink-2);font-size:14.5px;line-height:1.6}
-.card.big{background:var(--c);color:#fff;min-height:190px;justify-content:flex-end}
-.card.big small,.card.big p{color:#ffffffe0}.card.big b{font-size:30px}
-.card.big .em{position:absolute;top:16px;inset-inline-end:18px;font-size:52px}
-.card.cls{border-top:10px solid var(--c);padding-top:14px}
-.card.cls .n{font:800 13px var(--font-num);color:var(--c);filter:brightness(.8)}
-.card.soon{opacity:.8;background:repeating-linear-gradient(-45deg,#fff 0 14px,#f6efdf 14px 28px)!important}
-.card.game{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.tv{position:absolute;left:50%;top:50%;width:min(940px,calc(100vw - 32px));height:min(600px,calc(100svh - 150px));translate:-50% -46%;background:#fff;border:4px solid var(--ink);border-radius:32px;box-shadow:0 12px 0 var(--ink);z-index:6;overflow:hidden;clip-path:inset(50% 50% 50% 50% round 32px);display:flex;flex-direction:column}
+.tv .bar{height:var(--hb,150px);flex:none;background:var(--teal);border-bottom:4px solid var(--ink);position:relative}
+.tv .bar small{position:absolute;inset:auto 0 12px;text-align:center;font:800 15px "Baloo Bhaijaan 2",sans-serif;color:#fff;opacity:.9}
+.tv ol{list-style:none;margin:0;padding:8px clamp(14px,2.4vw,28px);flex:1;overflow:hidden}
+.tv li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;padding:clamp(8px,1.4svh,14px) 4px;border-bottom:3px dashed #1717171f;opacity:0}
+.tv li:last-child{border-bottom:0}
+.tv .rk{width:42px;height:42px;border-radius:50%;border:var(--bd);display:grid;place-items:center;font:800 18px var(--font-num);background:#fff}
+.tv li:first-child{background:#fff3c4;border-radius:16px}
+.tv li:first-child .rk{background:var(--y)}
+.tv .nm{font:700 clamp(17px,1.6vw,22px)/1.25 var(--font-ui,inherit)}
+.tv .nm small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.tv .nm small::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);border:2px solid var(--ink);margin-inline-end:6px;vertical-align:-1px}
+.tv .pt{font:800 clamp(24px,2.4vw,32px)/1 var(--font-num)}
+.tv .pt small{font-size:13px;color:var(--muted)}
+.tv .none{flex:1;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;font:700 clamp(17px,1.8vw,22px)/1.6 var(--font-ui,inherit);color:var(--ink-2);padding:20px;opacity:0}
+.tv .none b{font:800 clamp(30px,4vw,52px)/1.1 "Baloo Bhaijaan 2",sans-serif;color:var(--ink)}
+.say{position:absolute;inset:auto 0 calc(22svh*0 + 28px);text-align:center;z-index:9;font:800 clamp(22px,2.6vw,34px) "Baloo Bhaijaan 2",sans-serif;opacity:0;padding:0 16px}
+.say span{background:var(--y);border:var(--bd);border-radius:99px;padding:8px 22px;box-shadow:var(--sh);display:inline-block}
 
-/* كيف تُكسب النقاط */
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-.rule{background:#fff;border:var(--bd);border-radius:20px;padding:14px;text-align:center;box-shadow:var(--sh-sm)}
-.rule b{display:block;font:800 36px/1 var(--font-num);color:var(--teal-700)}
-.rule small{font-weight:700;color:var(--ink-2)}
-.rule.tot{background:var(--y)}.rule.tot b{color:var(--ink)}
+/* ============ المسرح الثاني: مسار النقاط يرسم نفسه ============ */
+#path{height:380svh;background:var(--ink);color:#fff}
+#path .pin{display:grid;grid-template-rows:auto 1fr;padding:clamp(72px,10svh,110px) clamp(16px,4vw,48px) 28px}
+#path h2{font-size:clamp(34px,5vw,64px);line-height:1;margin:0;letter-spacing:-.02em}
+#path h2 em{font-style:normal;color:var(--y)}
+#path .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+#path .top p{color:#d9d1c6;font-size:17px;max-width:40ch;margin-top:10px;line-height:1.6}
+.meter{text-align:center;background:var(--y);color:var(--ink);border:3px solid #fff;border-radius:24px;padding:10px 22px;box-shadow:0 5px 0 #fff}
+.meter b{display:block;font:800 clamp(44px,5vw,68px)/1 var(--font-num)}
+.meter small{font-weight:700;font-size:14px}
+.track{position:relative;width:100%;height:100%;min-height:0}
+.track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.track .rail{fill:none;stroke:#ffffff26;stroke-width:14;stroke-linecap:round}
+.track .run{fill:none;stroke:var(--y);stroke-width:14;stroke-linecap:round}
+.track .dash{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:10 14}
+.stn{position:absolute;translate:-50% -50%;display:grid;justify-items:center;gap:8px;text-align:center;width:150px}
+.stn i{width:62px;height:62px;border-radius:50%;border:3px solid #fff;background:#2a2a2a;display:grid;place-items:center;font:800 22px var(--font-num);color:#fff;font-style:normal;transition:background .35s var(--spring),transform .35s var(--spring),color .35s}
+.stn b{font:800 18px "Baloo Bhaijaan 2",sans-serif;opacity:.55;transition:opacity .3s}
+.stn.on i{background:var(--c);transform:scale(1.18);color:#fff}
+.stn.on b{opacity:1}
+.rider{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--y);border:3px solid #fff;display:grid;place-items:center;z-index:3;will-change:transform}
+.rider svg{width:24px;height:24px}
 
-/* الدعوة الختامية */
-.final{margin:20px 0 0;background:var(--teal-700);color:#fff;border:var(--bd);border-radius:32px;box-shadow:0 8px 0 var(--ink);padding:46px 34px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
-.final h2{font-size:clamp(32px,4.4vw,52px);font-weight:800;line-height:1.05;margin:0}
-.final p{color:#e3f3f0;font-size:18px;margin-top:10px}
+/* ============ الحلقات ============ */
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,24px)}
+.groups{padding:clamp(70px,10vw,120px) 0}
+.groups h2{font-size:clamp(34px,5vw,60px);line-height:1;margin:0 0 10px}
+.groups>.wrap>p{color:var(--ink-2);font-size:18px;max-width:46ch;margin-bottom:34px}
+.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.gc{position:relative;background:#fff;border:var(--bd);border-radius:28px;box-shadow:var(--sh);padding:22px 22px 18px;text-decoration:none;color:var(--ink);overflow:hidden;transition:transform .2s var(--spring),box-shadow .2s}
+.gc:hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 9px 0 var(--ink)}
+.gc::before{content:"";position:absolute;inset:0 0 auto;height:12px;background:var(--c);border-bottom:var(--bd)}
+.gc small{display:block;font-weight:700;color:var(--muted);margin-top:8px}
+.gc b{display:block;font:800 24px/1.2 "Baloo Bhaijaan 2",sans-serif;margin:4px 0 14px}
+.gc .k{display:flex;gap:18px;font-weight:700;color:var(--ink-2);font-size:14px}
+.gc .k span b{display:inline;font:800 22px var(--font-num);margin:0 0 0 4px;color:var(--ink)}
+.js .rv{opacity:0;transform:translateY(28px)}
+.rv.in{opacity:1;transform:none;transition:opacity .8s var(--out),transform .8s var(--out);transition-delay:var(--dl,0s)}
+
+/* ============ الدعوة والتذييل ============ */
+.final{background:var(--teal);color:#fff;border:var(--bd);border-radius:36px;box-shadow:0 10px 0 var(--ink);padding:clamp(34px,5vw,60px);display:grid;grid-template-columns:1fr auto;gap:26px;align-items:center;margin-bottom:70px}
+.final h2{font-size:clamp(32px,4.6vw,58px);line-height:1.02;margin:0}
+.final p{color:#e3f3f0;font-size:18px;margin-top:12px;max-width:40ch}
 .final .acts{display:flex;flex-wrap:wrap;gap:12px}
-@media (max-width:520px){.hero .acts .b,.final .acts .b{flex:1 1 100%}}
-
-/* التذييل: اسم الميدان يختم الصفحة */
-.sfoot{margin-top:64px;background:var(--y);color:var(--ink);border-top:var(--bd);overflow:hidden;position:relative}
-.sfoot .in{max-width:1180px;margin:0 auto;padding:44px 20px 0;display:grid;grid-template-columns:1fr;gap:28px;position:relative;z-index:2}
-.sfoot .brand b{display:block;font:800 30px/1.1 "Baloo Bhaijaan 2",sans-serif}
-.sfoot .brand p{color:var(--ink-2);font-size:15px;max-width:30ch;margin-top:8px}
-.sfoot h3{font:800 17px "Baloo Bhaijaan 2",sans-serif;margin:0 0 10px}
-.sfoot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.sfoot a{color:var(--ink);text-decoration:none;font-weight:700;border-bottom:2px solid transparent}
-.sfoot a:hover{border-color:var(--ink)}
-.pile{position:relative;height:90px;margin:30px 0 clamp(14px,2.6vw,40px);z-index:1}
+.sfoot{background:var(--y);border-top:var(--bd);overflow:hidden}
+.pile{position:relative;height:90px;margin:36px 0 clamp(14px,2.6vw,40px)}
 .pile i{position:absolute;bottom:0;width:var(--s);height:var(--s);border-radius:50%;border:3px solid var(--ink);background:var(--c);display:grid;place-items:center;font:800 calc(var(--s)*.42) "Baloo Bhaijaan 2",sans-serif;font-style:normal;color:#fff;box-shadow:inset -6px -6px 0 #0002}
-.pile.go i{animation:drop .9s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:var(--d)}
+.pile.go i{animation:drop .9s var(--spring) backwards;animation-delay:var(--d)}
 @keyframes drop{from{transform:translateY(-260px)}}
-.sfoot .word{font:800 clamp(70px,16vw,230px)/.78 "Baloo Bhaijaan 2",sans-serif;text-align:center;white-space:nowrap;margin:0 -2vw -0.16em;position:relative;z-index:0;user-select:none;color:var(--ink)}
-@media (max-width:600px){
-  .hero h1 .faces{display:flex;justify-content:flex-start;margin:.14em 0 .2em}
-  .hero h1 .faces i{width:54px;height:54px;font-size:26px;margin-inline-start:-8px}
-  .hero h1 .faces i:first-child{margin-inline-start:0}
-  .sfoot .word{font-size:13.2vw;margin:0 0 -.14em;letter-spacing:-.5px}
-}
-.sfoot .legal{background:var(--ink);color:#d9d1c6;position:relative;z-index:3}
-.sfoot .legal div{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 20px calc(78px + env(safe-area-inset-bottom));font-size:13px}
+.sfoot .word{font:800 clamp(70px,15vw,220px)/.78 "Baloo Bhaijaan 2",sans-serif;text-align:center;white-space:nowrap;margin:0 0 -.16em;user-select:none}
+.sfoot .legal{background:var(--ink);color:#d9d1c6;position:relative}
+.sfoot .legal div{max-width:1180px;margin:0 auto;padding:14px 20px calc(78px + env(safe-area-inset-bottom));font-size:13px}
 
-@media (max-width:900px){
-  .sfoot .in{grid-template-columns:1fr 1fr}.sfoot .brand{grid-column:1/-1}
-  .hero{grid-template-columns:1fr;padding:36px 0 44px;gap:34px}.board{transform:none}
-  .g3,.g4,.g5{grid-template-columns:1fr 1fr}.final{grid-template-columns:1fr;padding:34px 22px}
-  .sfoot .in{grid-template-columns:1fr 1fr}.sfoot .brand{grid-column:1/-1}
-  .nav img{height:38px}.nav .acts .b:not(.p){display:none}
+@media (max-width:760px){
+  .nav img{height:28px}
+  .final{grid-template-columns:1fr}.final .acts .b{flex:1 1 100%}
+  .stn{width:110px}.stn i{width:50px;height:50px;font-size:18px}.stn b{font-size:15px}
+  .tv li{grid-template-columns:36px 1fr auto;gap:10px}.tv .rk{width:36px;height:36px;font-size:15px}
+  .sfoot .word{font-size:14vw}
+  .tv{height:calc(100svh - 240px);translate:-50% -54%}
+  .say{bottom:92px}
+  .head h1 span{-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--ink)}
 }
-@media (max-width:520px){.g2{grid-template-columns:1fr}.card.big{min-height:160px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.cue i::after{animation:none}.rv{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="shell">
-  <nav class="nav" aria-label="الرئيسية">
-    <div class="logos"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><span class="sep" aria-hidden="true"></span><img src="assets/logos/rasikh.svg" alt="شركة راسخ"></div>
-  </nav>
+<script>document.documentElement.classList.add("js")</script>
+<header class="nav">
+  <div class="logos"><img src="assets/logos/nawabigh.png" alt="نوابغ المستقبل"><span class="sep" aria-hidden="true"></span><img src="assets/logos/rasikh.svg" alt="شركة راسخ"></div>
+</header>
 
-  <section class="hero">
-    <div class="intro">
-      <span class="tag">ميدان نوابغ، المسابقة العامة</span>
-      <h1 class="dsp">الشاشة <span class="faces" id="faces" aria-hidden="true"></span><span class="l2">التفاعلية</span></h1>
-      <p class="lead">في ميدان نوابغ يتنافس طلاب نوابغ المستقبل يومياً، وكل نقطة يكسبها الطالب تظهر على شاشة الحلقة لحظة تسجيلها.</p>
-      <div class="acts"><a class="b p" href="screens.html" data-mine data-i="tv">افتح شاشة حلقتك</a><a class="b" href="screens.html">الشاشة العامة</a></div>
-      <div class="facts" id="facts"></div>
+<main>
+<!-- المسرح الأول: 0–0.26 العنوان | 0.18–0.62 الحروف تتدحرج وتصطف | 0.56–0.74 الشاشة تنفتح | 0.70–0.92 نجوم اليوم تظهر -->
+<section class="stage" id="hero" aria-label="ميدان نوابغ">
+  <div class="pin">
+    <div class="rays" aria-hidden="true"></div>
+    <div class="ground" aria-hidden="true"></div>
+    <div class="head">
+      <span class="tag">المسابقة العامة لطلاب نوابغ المستقبل</span>
+      <h1 class="dsp">ميدان<span>نوابغ</span></h1>
+      <p>كل نقطة يكسبها الطالب تظهر على شاشة حلقته لحظة تسجيلها.</p>
     </div>
-    <article class="board" aria-label="نجوم اليوم">
-      <header><b>نجوم اليوم</b><span><i aria-hidden="true"></i>مباشر</span></header>
-      <div id="top"></div>
-      <footer><span id="dayLbl"></span><a href="screens.html">الترتيب كاملاً</a></footer>
-    </article>
-  </section>
+    <div class="cue" aria-hidden="true"><i></i>مرّر</div>
+    <div class="tv" aria-label="نجوم اليوم">
+      <div class="bar"><small id="tvLbl">نجوم اليوم</small></div>
+      <ol id="top"></ol>
+    </div>
+    <div class="say" aria-hidden="true"><span>هذه شاشة حلقتك، مباشرة</span></div>
+  </div>
+</section>
 
-  <section class="sec" aria-labelledby="h-rules">
-    <div class="sh"><div><h2 id="h-rules" class="dsp">كيف تُكسب النقاط</h2><p>يقيّم المعلّم كل طالب في هذه المجالات يومياً، ومجموعها هدف اليوم الكامل.</p></div></div>
-    <div class="rules" id="rules"></div>
-  </section>
+<!-- المسرح الثاني: الكرة تسير على المسار وتضيء كل مجال ويرتفع العداد إلى هدف اليوم -->
+<section class="stage" id="path" aria-labelledby="h-path">
+  <div class="pin">
+    <div class="top">
+      <div><h2 id="h-path" class="dsp">يوم الطالب <em>في الميدان</em></h2><p>خمسة مجالات يقيّمها المعلّم كل يوم، ومن يكملها كلها ينال الدرجة الكاملة.</p></div>
+      <div class="meter"><b class="num" id="meter">0</b><small>من <span id="meterMax">0</span> نقطة</small></div>
+    </div>
+    <div class="track" id="track">
+      <svg aria-hidden="true"><path class="rail" id="rail"/><path class="run" id="run"/><path class="dash" id="dashp"/></svg>
+      <div class="rider" id="rider" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#171717"/></svg></div>
+    </div>
+  </div>
+</section>
 
+<section class="groups" aria-labelledby="h-g">
+  <div class="wrap">
+    <h2 id="h-g" class="dsp rv">الحلقات في الميدان</h2>
+    <p class="rv">لكل حلقة شاشتها ولونها. اختر حلقتك وتابع نجومها لحظة بلحظة.</p>
+    <div class="gg" id="gg"></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="final rv" aria-labelledby="h-f">
+    <div><h2 id="h-f" class="dsp">الميدان مفتوح<br>كل صباح</h2><p>المعلّم يدخل باسمه ورمزه فتُفتح شاشة حلقته، ويبدأ التسجيل.</p></div>
+    <div class="acts"><a class="b p" href="screens.html" data-mine data-i="tv">افتح شاشة حلقتك</a><a class="b" href="screens.html">الشاشة العامة</a></div>
+  </section>
 </div>
+</main>
 
 <footer class="sfoot">
-  <div class="in">
-    <div class="brand"><b>الشاشة التفاعلية</b><p>منصة ميدان نوابغ، المسابقة العامة لطلاب نوابغ المستقبل بإشراف شركة راسخ.</p></div>
-  </div>
   <div class="pile" id="pile" aria-hidden="true"></div>
-  <div class="word" aria-hidden="true">الشاشة التفاعلية</div>
-  <div class="legal"><div><span>© <span id="yr"></span> نوابغ المستقبل، بإشراف شركة راسخ</span></div></div>
+  <div class="word dsp" aria-hidden="true">ميدان نوابغ</div>
+  <div class="legal"><div>© <span id="yr"></span> نوابغ المستقبل، بإشراف شركة راسخ</div></div>
 </footer>
 
 <script src="assets/js/store.js"></script>
 <script src="assets/js/motion.js"></script>
+<script src="https://unpkg.com/lenis@1.3.11/dist/lenis.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script defer src="assets/js/config.js"></script>
 <script defer src="assets/js/cloud.js"></script>
@@ -190,28 +212,132 @@ body{background:var(--ivory);min-height:100vh}
 "use strict";
 const M = Maydan, F = MFX, $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
+const range = (v, a, b) => clamp((v - a) / (b - a)), ease = (t) => 1 - Math.pow(1 - t, 3), smooth = (t) => t * t * (3 - 2 * t);
+const back = (t) => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PAL = ["#e8553d","#1c9c8e","#f2a516","#6b5bd6","#2f86d6","#d9468f"];
 document.querySelectorAll("[data-i]").forEach((e) => e.insertAdjacentHTML("afterbegin", F.icon(e.dataset.i)));
 $("#yr").textContent = new Date().getFullYear();
 
-function board(){
-  let max = M.dailyMax(), rows = M.ranking().filter((r) => r.points > 0).slice(0, 5), today = true;
-  if (!rows.length) { rows = M.ranking({ scope:"all" }).filter((r) => r.points > 0).slice(0, 5); today = false; if (rows.length) max = Math.max(max, rows[0].points); }
-  $(".board header b").textContent = today ? "نجوم اليوم" : "أبطال المسابقة";
-  $("#top").innerHTML = rows.length ? "<ol>" + rows.map((r) => { const g = M.group(r.groupId) || {};
-    return '<li style="--c:' + (g.color || "#1c9c8e") + '"><span class="rk">' + r.rank + '</span><span class="nm">' + esc(r.name) + '<small>مجموعة ' + esc(g.name || "") + '</small></span><span class="pt">' + r.points + (today ? '<small> /' + max + '</small>' : '<small> نقطة</small>') + '</span><span class="bar"><span style="width:' + Math.min(100, r.points / max * 100) + '%"></span></span></li>'; }).join("") + "</ol>"
-    : '<p class="none">لم تُسجَّل نقاط اليوم بعد.<br>أول نقطة تُسجَّل تظهر هنا مباشرة.</p>';
-  $("#dayLbl").textContent = today ? "الحد اليومي " + M.dailyMax() + " نقطة" : "لا نقاط اليوم بعد، هذا المجموع الكلي";
-  $("#facts").innerHTML = '<span><b>' + M.activeStudents().length + '</b>طالباً</span><span><b>' + M.db.groups.length + '</b>مجموعات</span><span><b>' + max + '</b>نقطة هدف اليوم</span>';
-}
-function sections(){
-  $("#rules").innerHTML = M.db.criteria.map((c) => '<div class="rule"><b>' + M.maxOf(c) + '</b><small>' + esc(c.short) + '</small></div>').join("") + '<div class="rule tot"><b>' + M.dailyMax() + '</b><small>هدف اليوم</small></div>';
-}
-/* المعلم يدخل باسمه ورمزه ثم تُفتح شاشة حلقته مباشرة */
+/* ---------- محرك التمرير: حلقة واحدة، Lenis أولاً ثم كل مسرح يقرأ تقدّمه ---------- */
+let lenis = null;
+if (!REDUCED && window.Lenis) lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9 });
+const subs = [];
+function drive(sec, fn){ let last = -1; subs.push((force) => { const r = sec.getBoundingClientRect(), vh = innerHeight;
+  if (r.bottom < 0 || r.top > vh) return; const p = clamp(-r.top / Math.max(1, r.height - vh));
+  if (!force && Math.abs(p - last) < 0.00005) return; last = p; fn(p, vh); }); }
+(function loop(t){ lenis && lenis.raf(t); subs.forEach((f) => f(false)); requestAnimationFrame(loop); })(0);
+addEventListener("resize", () => { layout(); subs.forEach((f) => f(true)); });
+
+/* ---------- المسرح الأول ---------- */
+const hero = $("#hero"), pin = hero.querySelector(".pin"), head = hero.querySelector(".head"), cue = hero.querySelector(".cue"),
+  rays = hero.querySelector(".rays"), ground = hero.querySelector(".ground"), tv = hero.querySelector(".tv"), say = hero.querySelector(".say");
+const LET = [..."نوابغ"];
+/* أين تبدأ كل كرة: نسب من عرض الشاشة وارتفاعها، وحجم البداية */
+const START = [ { x:.86, y:.22, s:1.9 }, { x:.12, y:.30, s:1.5 }, { x:.78, y:.80, s:1.25 }, { x:.22, y:.82, s:1.7 }, { x:.50, y:1.25, s:2.2 } ];
+const balls = LET.map((ch, i) => { const b = document.createElement("div"), sh = document.createElement("div");
+  b.className = "ball"; b.style.setProperty("--c", PAL[i]); b.innerHTML = "<b>" + ch + "</b>"; b.setAttribute("aria-hidden", "true");
+  sh.className = "shadow"; pin.append(sh, b); return { b, sh, i }; });
+let G = {};
+function layout(){ const W = innerWidth, H = innerHeight, tr = tv.getBoundingClientRect(), pr = pin.getBoundingClientRect();
+  const d = Math.min(W * .15, H * .14, 118), gap = d * 1.08;
+  const hb = Math.max(d * 1.9, 130);
+  G = { W, H, d, gap, tvTop: tr.top - pr.top, tvBarY: tr.top - pr.top + hb * .42, floor: H * .78 };
+  tv.style.setProperty("--hb", hb + "px");
+  balls.forEach((o) => { o.b.style.setProperty("--d", d + "px"); o.sh.style.setProperty("--d", d + "px"); }); }
+layout();
+
+// 0.00–0.26 العنوان يثبت ثم يرتفع ويتلاشى | 0.18–0.60 الكرات تتدحرج إلى صف | 0.56–0.74 الشاشة تنفتح والصف يصعد لرأسها | 0.70–0.92 الصفوف
+const BEAT = { headOut:[.16,.3], roll:[.18,.6], open:[.56,.74], rows:[.7,.9], say:[.82,.92], sayOut:[.97,1] };
+drive(hero, (p) => {
+  const { W, H, d, gap } = G;
+  rays.style.transform = "rotate(" + (p * 90) + "deg) scale(" + lerp(1, 1.25, p) + ")";
+  const hOut = range(p, ...BEAT.headOut);
+  head.style.opacity = 1 - hOut; head.style.transform = "translateY(" + (-hOut * 12) + "vh) scale(" + (1 - hOut * .08) + ")";
+  cue.style.opacity = 1 - range(p, .02, .08);
+  const tR = range(p, ...BEAT.roll), tO = range(p, ...BEAT.open);
+  ground.style.transform = "scaleY(" + (1 - smooth(tO)) + ")";
+  balls.forEach((o) => { const s = START[o.i], k = range(tR, o.i * .06, .76 + o.i * .06), e = back(k);
+    const ex = W / 2 + (2 - o.i) * gap, ey = lerp(H * .5, G.tvBarY, smooth(tO));
+    /* البداية مع انجراف خفيف كأنها تطفو قبل أن تنطلق */
+    const sx = s.x * W + Math.sin(p * 9 + o.i) * 10, sy = s.y * H + Math.cos(p * 7 + o.i) * 8;
+    const x = lerp(sx, ex, e), y = lerp(sy, ey, e) - Math.sin(Math.PI * clamp(k)) * H * .12;
+    const sc = lerp(s.s, 1, ease(k)) * (1 - smooth(tO) * .12);
+    const rot = ((x - ex) / (Math.PI * d)) * -360;
+    const squash = 1 + Math.sin(Math.PI * clamp(k * 1.4 - .4)) * .08;
+    o.b.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(" + sc * squash + "," + sc / squash + ") rotate(" + rot + "deg)";
+    o.b.style.opacity = tO > .9 ? 1 : 1;
+    o.sh.style.transform = "translate3d(" + x + "px," + (G.floor + d * .1) + "px,0) scale(" + (sc * (1 - clamp((G.floor - y) / H) * .6)) + ")";
+    o.sh.style.opacity = (1 - smooth(tO)) * .9; });
+  const c = (1 - smooth(tO)) * 50;
+  tv.style.clipPath = "inset(" + c + "% " + c + "% " + c + "% " + c + "% round 32px)";
+  const rows = tv.querySelectorAll("li, .none"), tRows = range(p, ...BEAT.rows);
+  rows.forEach((li, i) => { const k = ease(range(tRows, i * .14, i * .14 + .44)); li.style.opacity = k; li.style.transform = "translateX(" + ((1 - k) * -40) + "px)"; });
+  const sy = ease(range(p, ...BEAT.say)) * (1 - range(p, ...BEAT.sayOut));
+  say.style.opacity = sy; say.style.transform = "translateY(" + ((1 - sy) * 20) + "px)";
+});
+
+function board(){ let max = M.dailyMax(), rows = M.ranking().filter((r) => r.points > 0).slice(0, 5), today = true;
+  if (!rows.length) { rows = M.ranking({ scope:"all" }).filter((r) => r.points > 0).slice(0, 5); today = false; }
+  $("#tvLbl").textContent = today ? "نجوم اليوم" : "أبطال المسابقة حتى الآن";
+  const ol = $("#top");
+  if (!rows.length) { ol.outerHTML = '<div class="none" id="top"><b>الشاشة جاهزة</b>أول نقطة يسجّلها المعلّم تظهر هنا مباشرة،<br>مع اسم الطالب وحلقته.</div>'; }
+  else ol.innerHTML = rows.map((r) => { const g = M.group(r.groupId) || {}, mx = M.studentMax(r.id) || max;
+    return '<li style="--c:' + (g.color || "#1c9c8e") + '"><span class="rk num">' + r.rank + '</span><span class="nm">' + esc(r.name) + '<small>' + esc(g.name || "") + '</small></span><span class="pt num">' + r.points + (today ? '<small> /' + mx + '</small>' : '<small> نقطة</small>') + '</span></li>'; }).join("");
+  subs.forEach((f) => f(true)); }
+
+/* ---------- المسرح الثاني: المسار ---------- */
+const track = $("#track"), rail = $("#rail"), run = $("#run"), dashp = $("#dashp"), rider = $("#rider"), meter = $("#meter");
+let stations = [], L = 0, crit = [];
+function buildPath(){ const r = track.getBoundingClientRect(), w = r.width, h = r.height, wide = w > h * 1.1;
+  /* مسار متعرّج يبدأ من اليمين (اتجاه القراءة) وينتهي يساراً؛ على الجوال يتعرّج نزولاً */
+  let dstr;
+  if (wide) { const y1 = h * .25, y2 = h * .75; dstr = "M" + (w * .96) + " " + y2 + " C" + (w * .82) + " " + y2 + " " + (w * .80) + " " + y1 + " " + (w * .66) + " " + y1 + " S" + (w * .52) + " " + y2 + " " + (w * .40) + " " + y2 + " S" + (w * .26) + " " + y1 + " " + (w * .14) + " " + y1 + " S" + (w * .04) + " " + (h * .5) + " " + (w * .02) + " " + (h * .55); }
+  else { const x1 = w * .2, x2 = w * .8; dstr = "M" + x2 + " " + (h * .03) + " C" + x2 + " " + (h * .18) + " " + x1 + " " + (h * .14) + " " + x1 + " " + (h * .3) + " S" + x2 + " " + (h * .42) + " " + x2 + " " + (h * .55) + " S" + x1 + " " + (h * .66) + " " + x1 + " " + (h * .8) + " S" + (w * .5) + " " + (h * .95) + " " + (w * .5) + " " + (h * .98); }
+  [rail, run, dashp].forEach((pp) => pp.setAttribute("d", dstr));
+  L = run.getTotalLength(); run.style.strokeDasharray = L; run.style.strokeDashoffset = L;
+  crit = M.db.criteria.slice(); $("#meterMax").textContent = M.dailyMax();
+  track.querySelectorAll(".stn").forEach((s) => s.remove());
+  stations = crit.map((c, i) => { const at = (i + 1) / (crit.length + 1), pt = run.getPointAtLength(L * at), el = document.createElement("div");
+    el.className = "stn"; el.style.setProperty("--c", PAL[i]); el.style.left = pt.x + "px"; el.style.top = pt.y + "px";
+    el.innerHTML = '<i class="num">+' + M.maxOf(c) + '</i><b>' + esc(c.short || c.label) + '</b>'; track.appendChild(el);
+    return { el, at, pts: M.maxOf(c) }; }); }
+drive($("#path"), (p) => { if (!L) return; const t = smooth(range(p, .08, .92));
+  run.style.strokeDashoffset = L * (1 - t);
+  const pt = run.getPointAtLength(L * t); rider.style.transform = "translate3d(" + pt.x + "px," + pt.y + "px,0) rotate(" + (t * -720) + "deg)";
+  let sum = 0; stations.forEach((s) => { const on = t >= s.at - .002; s.el.classList.toggle("on", on); if (on) sum += s.pts; });
+  if (t > .995) sum = M.dailyMax();
+  if (meter.textContent !== String(sum)) { meter.textContent = sum; if (!REDUCED) meter.parentNode.animate([{ transform:"scale(1.12)" }, { transform:"scale(1)" }], { duration:350, easing:"cubic-bezier(.34,1.56,.64,1)" }); } });
+
+/* ---------- الحلقات ---------- */
+function groups(){ const g = M.db.groups || [];
+  $("#gg").innerHTML = g.map((x, i) => { const n = M.activeStudents().filter((s) => s.groupId === x.id).length,
+    pts = M.ranking({ scope:"all" }).filter((r) => r.groupId === x.id).reduce((a, r) => a + r.points, 0);
+    return '<a class="gc rv" style="--c:' + (x.color || PAL[i % 6]) + ';--dl:' + (i * .07) + 's" href="screens.html#class-' + x.id.replace(/_/g, "-") + '"><small>المرحلة ' + esc(x.stage || "") + '</small><b>' + esc(x.name) + '</b><div class="k"><span><b class="num">' + n + '</b>طالباً</span><span><b class="num">' + pts + '</b>نقطة</span></div></a>'; }).join("");
+  observe(); }
+let io = null;
+function observe(){ if (!("IntersectionObserver" in window)) { document.querySelectorAll(".rv").forEach((e) => e.classList.add("in")); return; }
+  io = io || new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".rv:not(.in)").forEach((e) => io.observe(e)); }
+
+/* ---------- التذييل: الحروف تسقط وتتدحرج عند اللمس ---------- */
+function pile(){ const el = $("#pile"), W = el.clientWidth || 1000, words = ["نوابغ", "المستقبل"];
+  const two = W < 600, lines = two ? words : [words.join(" ")], longest = Math.max(...lines.map((l) => l.length)),
+    step = Math.min(84, (W * .96) / longest), sz = step * .96, out = []; let k = 0;
+  lines.forEach((line, li) => { const chars = [...line], x0 = (W - chars.length * step) / 2;
+    chars.forEach((ch, p) => { if (ch === " ") return; const s2 = sz - ((k * 7) % 3) * (sz * .07);
+      out.push('<i style="--c:' + PAL[k % 6] + ';--s:' + s2 + 'px;right:' + (x0 + p * step + (sz - s2) / 2) + 'px;bottom:' + ((lines.length - 1 - li) * sz * 1.02) + 'px;--d:' + (k * 60) + 'ms">' + ch + '</i>'); k++; }); });
+  el.style.height = (sz * 1.05 * lines.length) + "px"; el.innerHTML = out.join("");
+  if (!REDUCED && "IntersectionObserver" in window) { const o = new IntersectionObserver((e) => { if (e[0].isIntersecting) { el.classList.add("go"); o.disconnect(); } }); o.observe(el); } }
+document.addEventListener("click", (e) => { const i = e.target.closest("#pile i"); if (!i || REDUCED) return;
+  i.animate([{ transform:"translateY(0) rotate(0)" }, { transform:"translateY(-70px) rotate(-200deg)", offset:.4 }, { transform:"translateY(0) rotate(-360deg)" }], { duration:800, easing:"cubic-bezier(.3,1.4,.5,1)" }); });
+
+/* ---------- الدخول: المعلم يدخل باسمه ورمزه ثم تُفتح شاشة حلقته ---------- */
 document.addEventListener("click", async (e) => { const a = e.target.closest("[data-mine]"); if (!a) return; e.preventDefault();
   const C = window.MaydanCloud; let t = null;
   if (C && C.enabled) { try { t = await C.requireTeacher(); } catch (x) { return; } if (!t) return; }
   const g = t && t.group_id; location.href = g ? "screens.html#class-" + g.replace(/_/g, "-") : "screens.html"; });
-/* أول دخول: تظهر نافذة اختيار المعلم والرمز، ثم تُفتح شاشة حلقته */
 addEventListener("load", async () => { const C = window.MaydanCloud; if (!C || !C.enabled) return;
   try { await C.ready; } catch (x) {}
   if (C.signedIn && C.signedIn()) return;
@@ -220,77 +346,11 @@ addEventListener("load", async () => { const C = window.MaydanCloud; if (!C || !
   let t = null; try { t = await C.requireTeacher(); } catch (x) {}
   if (!t) { try { sessionStorage.setItem("maydan-skip-login", "1"); } catch (x) {} return; }
   if (t.group_id) location.href = "screens.html#class-" + t.group_id.replace(/_/g, "-"); });
-/* لمسة على حرف: يتدحرج ثم يعود إلى مكانه */
-/* لعبة الكرة: يتجمّع الحرف ثم ينطلق متدحرجاً إلى يسار الشاشة، يرتطم بالحافة مع شرارات، ويقفز راجعاً إلى مكانه */
-function burst(x, y, color, n, spread) {
-  for (let k = 0; k < n; k++) {
-    const p = document.createElement("i"), s = 6 + Math.random() * 10, ang = Math.random() * Math.PI * 2, v = spread * (.5 + Math.random());
-    p.style.cssText = "position:fixed;z-index:9999;pointer-events:none;left:" + (x - s / 2) + "px;top:" + (y - s / 2) + "px;width:" + s + "px;height:" + s + "px;border-radius:" + (k % 3 ? "50%" : "3px") + ";border:2px solid #1d1b26;background:" + (k % 2 ? color : "#ffd24a");
-    document.body.appendChild(p);
-    p.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: "translate(" + Math.cos(ang) * v + "px," + (Math.sin(ang) * v - 30) + "px) rotate(" + (Math.random() * 540) + "deg)", opacity: 0 }],
-      { duration: 650 + Math.random() * 450, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => p.remove();
-  }
-}
-function trail(el, color, until) {
-  const t = setInterval(() => { if (Date.now() > until) return clearInterval(t); const r = el.getBoundingClientRect();
-    const p = document.createElement("i"), s = r.width * .35;
-    p.style.cssText = "position:fixed;z-index:9998;pointer-events:none;left:" + (r.left + r.width / 2 - s / 2) + "px;top:" + (r.bottom - s * .9) + "px;width:" + s + "px;height:" + s + "px;border-radius:50%;background:" + color + ";opacity:.45";
-    document.body.appendChild(p); p.animate([{ transform: "scale(1)", opacity: .45 }, { transform: "scale(.2) translateY(6px)", opacity: 0 }], { duration: 420 }).onfinish = () => p.remove(); }, 45);
-}
-function rollBall(el) {
-  if (el.__rolling || matchMedia("(prefers-reduced-motion: reduce)").matches) return; el.__rolling = true;
-  const r = el.getBoundingClientRect(), d = r.width, color = getComputedStyle(el).backgroundColor;
-  const dist = Math.max(d, r.left - 6);                 /* حتى الحافة اليسرى للشاشة */
-  const spin = (px) => (px / (Math.PI * d)) * 360;      /* دوران حقيقي بقدر المسافة */
-  const base = getComputedStyle(el).transform, b = base === "none" ? "" : base + " ";
-  const T = (x, y, deg, sx, sy, o, e) => Object.assign({ transform: b + "translate(" + x + "px," + y + "px) rotate(" + deg + "deg) scale(" + (sx || 1) + "," + (sy || 1) + ")", offset: o }, e ? { easing: e } : {});
-  const D = 4200, wall = .34;
-  el.style.zIndex = 30;
-  const an = el.animate([
-    T(0, 0, 0, 1, 1, 0, "cubic-bezier(.3,0,.5,1)"),
-    T(d * .12, d * .06, spin(d * .12), 1.12, .86, .07, "cubic-bezier(.5,0,.2,1)"),           /* تجمّع للانطلاق */
-    T(-d * .4, -d * .55, -spin(d * .4), .92, 1.1, .13, "cubic-bezier(.4,0,.8,.6)"),          /* قفزة الانطلاق */
-    T(-dist * .25, 0, -spin(dist * .25), 1.06, .94, .18, "linear"),                          /* يهبط وينطلق */
-    T(-dist, 0, -spin(dist), 1, 1, wall, "linear"),                                           /* يصل للحافة بأقصى سرعة */
-    T(-dist + d * .1, 0, -spin(dist) - 8, .72, 1.18, wall + .025, "cubic-bezier(.2,.8,.3,1)"), /* ارتطام */
-    T(-dist + d * 1.3, -d * 1.2, -spin(dist) + 140, 1, 1, .45, "cubic-bezier(.5,0,.8,.5)"),   /* ارتداد عالٍ */
-    T(-dist + d * 2.2, 0, -spin(dist) + 220, 1.1, .9, .52, "cubic-bezier(.3,.6,.5,1)"),
-    T(-dist + d * 2.8, -d * .45, -spin(dist) + 270, 1, 1, .57, "cubic-bezier(.5,0,.8,.5)"),   /* قفزة صغيرة */
-    T(-dist + d * 3.3, 0, -spin(dist) + 320, 1.06, .95, .61, "cubic-bezier(.4,0,.3,1)"),
-    T(d * .35, 0, spin(d * .35), 1, 1, .9, "cubic-bezier(.3,1.5,.5,1)"),                    /* يرجع متدحرجاً ويتجاوز قليلاً */
-    T(-d * .1, 0, -10, .94, 1.06, .95, "ease-in-out"),
-    T(0, 0, 0, 1, 1, 1)
-  ], { duration: D, easing: "linear" });
-  const t0 = Date.now();
-  setTimeout(() => trail(el, color, Date.now() + D * (wall - .15)), D * .15);
-  setTimeout(() => { const q = el.getBoundingClientRect(); burst(q.left, q.top + q.height / 2, color, 16, 90); }, D * wall);
-  setTimeout(() => trail(el, color, Date.now() + D * .28), D * .61);
-  an.onfinish = an.oncancel = () => { el.__rolling = false; el.style.zIndex = ""; const q = el.getBoundingClientRect(); if (Date.now() - t0 > D - 50) burst(q.left + q.width / 2, q.top, color, 8, 40); };
-}
-document.addEventListener("click", (e) => { const i = e.target.closest("#faces i, #pile i"); if (i) rollBall(i); });
-board(); sections(); faces(); pile();
-function pal(i){ return ["#e8553d","#1c9c8e","#f2a516","#6b5bd6","#2f86d6","#d9468f"][i % 6]; }
-function faces(){ $("#faces").innerHTML = [..."نوابغ"].map((ch, i) => '<i style="--c:' + pal(i) + '">' + ch + '</i>').join(""); }
-function pile(){ const el = $("#pile"), W = el.clientWidth || 1000, words = ["نوابغ", "المستقبل"];
-  /* صف واحد يُقرأ من اليمين: حروف «نوابغ المستقبل» */
-  const two = W < 600, lines = two ? words : [words.join(" ")], longest = Math.max(...lines.map((l) => l.length)),
-    step = Math.min(84, (W * .96) / longest), sz = step * .96, out = []; let k = 0;
-  lines.forEach((line, li) => { const chars = [...line], x0 = (W - chars.length * step) / 2;
-    chars.forEach((ch, p) => { if (ch === " ") return; const s2 = sz - ((k * 7) % 3) * (sz * .07);
-      out.push('<i style="--c:' + pal(k) + ';--s:' + s2 + 'px;right:' + (x0 + p * step + (sz - s2) / 2) + 'px;bottom:' + ((lines.length - 1 - li) * sz * 1.02) + 'px;--d:' + (k * 60) + 'ms">' + ch + '</i>'); k++; }); });
-  el.style.height = (sz * 1.05 * lines.length) + "px"; el.innerHTML = out.join("");
-  if (!F.reduced() && "IntersectionObserver" in window) { el.classList.remove("go"); const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { el.classList.add("go"); io.disconnect(); } }); io.observe(el); } }
-addEventListener("resize", () => { clearTimeout(window.__pt); window.__pt = setTimeout(pile, 200); });
-function count(){ if (F.reduced()) return; document.querySelectorAll(".facts b,.board .pt").forEach((el) => { const n = el.firstChild, t = parseInt(n.textContent, 10); if (!(t > 0)) return; const t0 = performance.now(); (function f(now){ const p = Math.min(1, (now - t0) / 900); n.textContent = Math.round(t * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0); }); }
-count();
-let lastN = -1; M.on(() => { board(); });
 
-/* لحظة دخول واحدة: العنوان أولاً ثم اللوحة تهبط بنابض */
-if (!F.reduced()) {
-  const ease = "cubic-bezier(.3,1.4,.5,1)";
-  [...document.querySelectorAll(".intro > *")].forEach((el, i) => el.animate([{ opacity:0, transform:"translateY(18px)" }, { opacity:1, transform:"none" }], { duration:520, delay:i * 80, easing:ease, fill:"backwards" }));
-  $(".board").animate([{ opacity:0, transform:"translateY(24px)" }, { opacity:1, transform:"none" }], { duration:800, delay:280, easing:ease, fill:"backwards" });
-}
+function all(){ board(); buildPath(); groups(); subs.forEach((f) => f(true)); }
+pile(); all();
+addEventListener("resize", () => { clearTimeout(window.__rt); window.__rt = setTimeout(() => { pile(); buildPath(); subs.forEach((f) => f(true)); }, 200); });
+M.on((ev) => { if (!ev || ev.type !== "tick") all(); });
 })();
 </script>
 <script src="assets/js/dock.js" defer></script>
