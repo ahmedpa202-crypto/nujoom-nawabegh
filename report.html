@@ -105,6 +105,8 @@ const LET = ["#e8553d", "#1c9c8e", "#f2a516", "#6b5bd6", "#2f86d6"];
 const fmtD = (d) => new Date(d + "T12:00:00").toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" });
 const num = (n) => Number(n || 0).toLocaleString("en-US");
 const q = new URLSearchParams(location.search);
+const ckey = (id) => { const c = M.criterion(id); return c ? c.short || c.id : id; };
+const critCols = () => M.db.criteria.filter((c, i, a) => a.findIndex((x) => ckey(x.id) === ckey(c.id)) === i);
 
 function range() {
   const days = M.db.entries.filter((e) => e.status === "active").map((e) => e.day).sort();
@@ -117,7 +119,7 @@ function statOf(s, R) {
   const list = M.entries({ studentId: s.id, from: R.from, to: R.to });
   const days = new Set(list.map((e) => e.day));
   const att = { early: 0, late: 0, absent: 0 }, byC = {};
-  list.forEach((e) => { byC[e.criterionId] = (byC[e.criterionId] || 0) + e.points; if (e.criterionId === "attendance" && att[e.optionId] != null) att[e.optionId]++; });
+  list.forEach((e) => { const k = ckey(e.criterionId); byC[k] = (byC[k] || 0) + e.points; if (e.criterionId === "attendance" && att[e.optionId] != null) att[e.optionId]++; });
   const total = list.reduce((a, e) => a + e.points, 0);
   const full = [...days].filter((d) => M.dayPoints(s.id, d) >= M.studentMax(s.id, d) && M.studentMax(s.id, d) > 0).length;
   return { id: s.id, name: s.name, groupId: s.groupId, stage: M.stageOf(s.id), total, days: days.size, avg: days.size ? total / days.size : 0, att, byC, full };
@@ -139,14 +141,14 @@ function podium(rows) {
 
 function studentTable(rows, withGroup, c) {
   if (!rows.length) return '<div class="empty">لا يوجد طلاب في هذه المجموعة بعد.</div>';
-  const top = Math.max(1, ...rows.map((r) => r.total)), crit = M.db.criteria;
+  const top = Math.max(1, ...rows.map((r) => r.total)), crit = critCols();
   return '<table style="--c:' + (c || "var(--t)") + '"><thead><tr><th class="n">#</th><th>الطالب</th>' + (withGroup ? "<th>المجموعة</th>" : "") +
     crit.map((x) => '<th class="n">' + esc(x.short || x.label) + "</th>").join("") +
     '<th class="n">المجموع</th><th class="n">أيام</th><th class="n">المعدل</th><th class="n">كامل</th><th>الحضور</th></tr></thead><tbody>' +
     rows.map((r) => '<tr class="' + (r.rank === 1 && r.total > 0 ? "top1" : "") + '"><td class="rk">' + r.rank + '</td><td class="nm">' + esc(r.name) +
       '<div class="bar-in"><i style="width:' + Math.round((r.total / top) * 100) + '%"></i></div></td>' +
       (withGroup ? "<td>" + esc((M.group(r.groupId) || {}).name || "") + "</td>" : "") +
-      crit.map((x) => '<td class="n">' + num(r.byC[x.id] || 0) + "</td>").join("") +
+      crit.map((x) => '<td class="n">' + num(r.byC[ckey(x.id)] || 0) + "</td>").join("") +
       '<td class="n"><b>' + num(r.total) + '</b></td><td class="n">' + r.days + '</td><td class="n">' + Math.round(r.avg) + '</td><td class="n">' + r.full + "</td><td>" + attCell(r.att) + "</td></tr>").join("") +
     "</tbody></table>";
 }
@@ -213,7 +215,7 @@ function build() {
 /* ملف Excel بهوية الموقع: ملخص، كل الطلاب، وورقة لكل مجموعة */
 async function exportXlsx() {
   const X = window.ExcelJS; if (!X || !window.__REP) { alert("لم يكتمل التحميل بعد، حاول بعد ثوانٍ"); return; }
-  const { R, all, gs, total, ents, fulls } = window.__REP, crit = M.db.criteria;
+  const { R, all, gs, total, ents, fulls } = window.__REP, crit = critCols();
   const wb = new X.Workbook(); wb.creator = "ميدان نوابغ"; wb.created = new Date();
   const INK = "FF1D1B26", TEAL = "FF0F5C54", Y = "FFFFD24A", Y2 = "FFFFF4CC", IV = "FFFDF7F0", LINE = "FFE9DDCF";
   const font = (o) => Object.assign({ name: "Arial", size: 11 }, o || {});
@@ -249,7 +251,7 @@ async function exportXlsx() {
   }
   const gname = (id) => (M.group(id) || {}).name || "";
   const sHeads = (withG) => ["#", "الطالب"].concat(withG ? ["المجموعة", "المرحلة"] : []).concat(crit.map((c) => c.short || c.label)).concat(["المجموع", "الأيام", "المعدل اليومي", "أيام كاملة", "مبكر", "متأخر", "غائب"]);
-  const sRow = (r, withG) => [r.rank, r.name].concat(withG ? [gname(r.groupId), r.stage] : []).concat(crit.map((c) => r.byC[c.id] || 0)).concat([r.total, r.days, Math.round(r.avg), r.full, r.att.early, r.att.late, r.att.absent]);
+  const sRow = (r, withG) => [r.rank, r.name].concat(withG ? [gname(r.groupId), r.stage] : []).concat(crit.map((c) => r.byC[ckey(c.id)] || 0)).concat([r.total, r.days, Math.round(r.avg), r.full, r.att.early, r.att.late, r.att.absent]);
   const sCols = (withG) => [6, 26].concat(withG ? [24, 11] : []).concat(crit.map(() => 11)).concat([11, 9, 12, 11, 8, 8, 8]);
 
   /* الملخص */
