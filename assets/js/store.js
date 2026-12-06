@@ -35,6 +35,12 @@
     { id: "discipline", label: "الانضباط", short: "الانضباط", icon: "shield",
       options: [ { id: "yes", label: "منضبط", points: 20, tone: "top" },
                  { id: "no", label: "غير منضبط", points: 0, tone: "zero" } ] },
+    { id: "samt", label: "السمت الحسن — ثوب وطاقية", short: "السمت", icon: "shield", stages: ["الأولية", "العليا"],
+      options: [ { id: "yes", label: "ثوب وطاقية", points: 10, tone: "top" },
+                 { id: "no", label: "غير مكتمل", points: 0, tone: "zero" } ] },
+    { id: "samt_m", label: "السمت الحسن — ثوب وطاقية وشماغ", short: "السمت", icon: "shield", stages: ["المتوسطة"],
+      options: [ { id: "yes", label: "ثوب وطاقية وشماغ", points: 10, tone: "top" },
+                 { id: "no", label: "غير مكتمل", points: 0, tone: "zero" } ] },
   ];
 
   /* المجموعات الخمس المعتمدة — الاسم المعروض = اسم المعلّم، والمرحلة تظهر كوسم */
@@ -349,6 +355,7 @@
     get db() { return DB; }, useMemory,
     get cloud() { return CLOUD; }, setCloud(v) { CLOUD = !!v; }, _emit: emit, _uid: uid,
     reload: load, on(cb) { listeners.add(cb); return () => listeners.delete(cb); },
+    defaultCriteria: () => JSON.parse(JSON.stringify(DEFAULT_CRITERIA)),
     student, group, groupLabel, criterion, option, maxOf, dailyMax, dayKind, dayCriteria, DAY_NOTE, stageOf, criteriaFor, studentMax, activeStudents,
     entries, dayPoints, totalPoints, dayEntry, ranking, groupStandings, rankOf,
     score, ingest, amend, voidEntry, upsert, remove, parseNames, addStudents, updateSettings, setDay, display,

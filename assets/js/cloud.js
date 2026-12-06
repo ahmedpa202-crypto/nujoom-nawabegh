@@ -69,6 +69,7 @@
     if (cfg.error || st.error || sc.error) throw (cfg.error || st.error || sc.error);
     const db = DB();
     applyConfig(cfg.data && cfg.data.data);
+    cfgLoaded = true; ensureSamt();
     db.students.length = 0; st.data.forEach((r) => db.students.push(toStudent(r)));
     db.entries.length = 0; sc.data.forEach((r) => db.entries.push(toEntry(r)));
     db.day = M.todayISO();
@@ -201,6 +202,12 @@
       .then((rows) => (rows || []).forEach((r) => onStudent({ new: r }))).catch(fail);
     return { added: fresh.map((name) => ({ name, groupId })), skipped };
   };
+  let cfgLoaded = false;
+  function ensureSamt() { /* إضافة بند السمت الحسن مرة واحدة عند دخول المدير */
+    if (!cfgLoaded || !api.teacher || !api.teacher.is_admin) return;
+    const db = DB(), add = M.defaultCriteria().filter((c) => /^samt/.test(c.id) && !db.criteria.some((x) => x.id === c.id));
+    if (add.length) { db.criteria = db.criteria.concat(add); saveConfig(); M._emit("sync", { source: "cloud" }); }
+  }
   function saveConfig() {
     const db = DB();
     return rpc("save_config", { p_pin: pin, p_data: { groups: db.groups, criteria: db.criteria, settings: { competitionName: db.settings.competitionName, himaDay: db.settings.himaDay || "" } } }).catch(fail);
@@ -244,6 +251,7 @@
     try { localStorage.setItem(PIN_KEY, p); } catch (e) {}
     const db = DB(); db.settings.currentEducator = t.name; db.settings.educators = [t.name];
     M._emit("auth", { teacher: t });
+    ensureSamt();
     return t;
   };
   api.needsSetup = () => rpc("needs_setup", {});

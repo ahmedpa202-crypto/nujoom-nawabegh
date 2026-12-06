@@ -205,7 +205,7 @@ function board(){
   $("#facts").innerHTML = '<span><b>' + M.activeStudents().length + '</b>طالباً</span><span><b>' + M.db.groups.length + '</b>مجموعات</span><span><b>' + max + '</b>نقطة هدف اليوم</span>';
 }
 function sections(){
-  $("#rules").innerHTML = M.db.criteria.map((c) => '<div class="rule"><b>' + M.maxOf(c) + '</b><small>' + esc(c.short) + '</small></div>').join("") + '<div class="rule tot"><b>' + M.dailyMax() + '</b><small>هدف اليوم</small></div>';
+  $("#rules").innerHTML = M.db.criteria.filter((c, i, a) => a.findIndex((x) => x.short === c.short) === i).map((c) => '<div class="rule"><b>' + M.maxOf(c) + '</b><small>' + esc(c.short) + '</small></div>').join("") + '<div class="rule tot"><b>' + M.dailyMax() + '</b><small>هدف اليوم</small></div>';
 }
 /* المعلم يدخل باسمه ورمزه ثم تُفتح شاشة حلقته مباشرة */
 document.addEventListener("click", async (e) => { const a = e.target.closest("[data-mine]"); if (!a) return; e.preventDefault();
