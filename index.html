@@ -287,9 +287,34 @@ let lastN = -1; M.on(() => { board(); });
 
 /* لحظة دخول واحدة: العنوان أولاً ثم اللوحة تهبط بنابض */
 if (!F.reduced()) {
-  const ease = "cubic-bezier(.3,1.4,.5,1)";
-  [...document.querySelectorAll(".intro > *")].forEach((el, i) => el.animate([{ opacity:0, transform:"translateY(18px)" }, { opacity:1, transform:"none" }], { duration:520, delay:i * 80, easing:ease, fill:"backwards" }));
-  $(".board").animate([{ opacity:0, transform:"translateY(24px)" }, { opacity:1, transform:"none" }], { duration:800, delay:280, easing:ease, fill:"backwards" });
+  const spring = "cubic-bezier(.34,1.56,.64,1)", out = "cubic-bezier(.16,1,.3,1)";
+  /* 1) الشارة تقفز، 2) العنوان يصعد من خلف قناع، 3) كرات الحروف تسقط واحدة تلو الأخرى وتنضغط عند الارتطام */
+  $(".tag").animate([{ opacity:0, transform:"scale(.6) rotate(-6deg)" }, { opacity:1, transform:"none" }], { duration:600, easing:spring, fill:"backwards" });
+  const h1 = $(".hero h1"); h1.style.clipPath = "inset(-20% -10% -30% -10%)";
+  h1.animate([{ transform:"translateY(105%)", opacity:0 }, { transform:"none", opacity:1 }], { duration:900, delay:120, easing:out, fill:"backwards" });
+  document.querySelectorAll("#faces i").forEach((b, i) => b.animate([
+    { transform:"translateY(-140px) rotate(-120deg)", opacity:0 },
+    { transform:"translateY(0) scale(1.15,.82)", opacity:1, offset:.55 },
+    { transform:"translateY(-18px) scale(.95,1.06)", offset:.75 },
+    { transform:"translateY(0) scale(1)" }], { duration:900, delay:420 + i * 110, easing:"cubic-bezier(.3,0,.4,1)", fill:"backwards" }));
+  [".hero .lead", ".hero .acts", "#facts"].forEach((s, i) => { const el = $(s); el && el.animate([{ opacity:0, transform:"translateY(22px)", filter:"blur(6px)" }, { opacity:1, transform:"none", filter:"blur(0)" }], { duration:800, delay:700 + i * 120, easing:out, fill:"backwards" }); });
+  $(".board").animate([{ opacity:0, transform:"perspective(900px) rotateY(-24deg) translateX(-60px) scale(.92)" }, { opacity:1, transform:"none" }], { duration:1100, delay:500, easing:out, fill:"backwards" });
+
+  /* لوحة النتائج تميل مع المؤشر كأنها شاشة حقيقية */
+  if (matchMedia("(hover:hover)").matches) { const bd = $(".board"); let raf = 0;
+    addEventListener("pointermove", (e) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const r = bd.getBoundingClientRect();
+      const x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+      bd.style.transform = "perspective(1000px) rotateY(" + (x * 10) + "deg) rotateX(" + (-y * 8) + "deg)"; }); });
+    bd.style.transition = "transform .5s cubic-bezier(.16,1,.3,1)"; }
+
+  /* عند الوصول لقسم النقاط: العنوان ينزلق، والبطاقات تنقلب للأمام واحدة تلو الأخرى وتعدّ أرقامها */
+  const sec = document.querySelector(".sec"), io = new IntersectionObserver((es) => { if (!es[0].isIntersecting) return; io.disconnect();
+    sec.querySelector(".sh").animate([{ opacity:0, transform:"translateX(60px)" }, { opacity:1, transform:"none" }], { duration:800, easing:out, fill:"backwards" });
+    sec.querySelectorAll(".rule").forEach((c, i) => { c.animate([{ opacity:0, transform:"perspective(600px) rotateX(-80deg) translateY(30px)" }, { opacity:1, transform:"none" }], { duration:900, delay:150 + i * 90, easing:spring, fill:"backwards" });
+      const b = c.querySelector("b"), t = parseInt(b.textContent, 10); if (t > 0) { const t0 = performance.now() + 150 + i * 90; b.textContent = "0";
+        (function f(now){ const p = clamp01((now - t0) / 800); b.textContent = Math.round(t * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(performance.now()); } }); }, { threshold:.25 });
+  function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+  sec.querySelector(".sh").style.opacity = 1; io.observe(sec);
 }
 })();
 </script>
