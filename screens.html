@@ -372,7 +372,7 @@ function studentRow(withGroup){
       setRk(el.querySelector(".rk"),r.rank,r.points);
       el.querySelector(".nm").textContent=r.name; el.dataset.sid=r.id; const rb=el.querySelector(".rec"); if(rb) rb.setAttribute("aria-label","تسجيل نقاط "+r.name);
       const gp=el.querySelector(".gp span"); if(gp) gp.textContent=g.name;
-      const mx=M.studentMax(r.id)||MAX(); el.querySelector(".pt small").textContent="/"+mx;
+      const mx=M.studentMax(r.id)||MAX(); el.querySelector(".pt small").textContent="اليوم "+r.today+"/"+mx;
       el.querySelector(".seg").innerHTML=segs(r.id);
       F.roll(el.querySelector(".roll"),r.points);
       const old=el.querySelector(".up"); if(old) old.remove();
@@ -390,12 +390,12 @@ function waiting(msg){
 function viewMain(){
   const v=$("#view");
   // لوحة التنافس تظهر دائماً، حتى قبل انضمام الطلاب
-  if(!v.querySelector(".main-grid")) v.innerHTML='<div class="main-grid"><section class="panel"><h2>نجوم اليوم<small>الأعلى نقاطاً اليوم</small></h2><div class="list" id="stars"></div></section><section class="panel"><h2>المجموعات<small>مجموع نقاط اليوم</small></h2><div class="gl" id="gl"></div></section></div>';
-  const rows=M.ranking({scope:"day"}).slice(0,7).map(r=>Object.assign(r,{key:r.id}));
+  if(!v.querySelector(".main-grid")) v.innerHTML='<div class="main-grid"><section class="panel"><h2>نجوم المسابقة<small>مجموع النقاط منذ البداية</small></h2><div class="list" id="stars"></div></section><section class="panel"><h2>المجموعات<small>مجموع النقاط منذ البداية</small></h2><div class="gl" id="gl"></div></section></div>';
+  const rows=M.ranking({scope:"all"}).slice(0,7).map(r=>Object.assign(r,{key:r.id}));
   const stars=$("#stars");
   if(!rows.length){ if(!stars.querySelector(".empty-in")){ stars.innerHTML=emptyStars(); } stars.style.gridTemplateRows="1fr"; }
   else { if(stars.querySelector(".empty-in")) stars.innerHTML=""; stars.style.gridTemplateRows="repeat(7,minmax(0,1fr))"; const sr=studentRow(true); keyed(stars,rows,sr.make,sr.update); }
-  const gs=M.groupStandings({scope:"day"}).map(g=>Object.assign(g,{key:g.id}));
+  const gs=M.groupStandings({scope:"all"}).map(g=>Object.assign(g,{key:g.id}));
   const gtop=Math.max(1,...gs.map(g=>g.points));
   keyed($("#gl"),gs,()=>{ const el=document.createElement("div"); el.className="g"; el.innerHTML=RK+'<div class="who"><div class="stg"><i class="sw"></i><span></span></div><div class="nm"></div><span class="meter"><em></em></span></div><span class="roll"></span>'; return el; },
     (el,g)=>{ el.style.setProperty("--c",g.color); setRk(el.querySelector(".rk"),g.rank,g.points);
@@ -406,9 +406,9 @@ function viewMain(){
 /* ---------- شاشة الحلقة ---------- */
 function viewClass(){
   const v=$("#view"), g=M.group(GID);
-  const rows=M.ranking({scope:"day",groupId:GID}).map(r=>Object.assign(r,{key:r.id}));
-  if(!v.querySelector(".class-grid")) v.innerHTML='<div class="class-grid"><div class="hero"><div><small id="hStage"></small><h2 id="hName"></h2></div><div class="k"><em>ترتيب المجموعة</em><b id="hRank"></b></div><div class="k"><em>نقاط اليوم</em><span class="roll" id="hPts"></span></div></div><section class="panel"><div class="list" id="cl"></div></section></div>';
-  const gs=M.groupStandings({scope:"day"}), me=gs.find(x=>x.id===GID);
+  const rows=M.ranking({scope:"all",groupId:GID}).map(r=>Object.assign(r,{key:r.id}));
+  if(!v.querySelector(".class-grid")) v.innerHTML='<div class="class-grid"><div class="hero"><div><small id="hStage"></small><h2 id="hName"></h2></div><div class="k"><em>ترتيب المجموعة</em><b id="hRank"></b></div><div class="k"><em>مجموع النقاط</em><span class="roll" id="hPts"></span></div></div><section class="panel"><div class="list" id="cl"></div></section></div>';
+  const gs=M.groupStandings({scope:"all"}), me=gs.find(x=>x.id===GID);
   $("#hStage").textContent=g.stage?"المرحلة "+g.stage:""; $("#hName").textContent="مجموعة "+g.name;
   $("#hRank").textContent=me&&me.points>0?me.rank+" من "+gs.length:"–"; F.roll($("#hPts"),me?me.points:0);
   const cl=$("#cl");
@@ -427,7 +427,7 @@ function viewGroups(){
   const none=!M.activeStudents().length, ov=v.querySelector(".race-wait");
   if(none&&!ov) v.insertAdjacentHTML("beforeend",'<div class="race-wait"><div><b>تبدأ الأعمدة بالارتفاع مع أول تسجيل</b><p>ترتفع أعمدة المجموعات مع كل نقطة تُسجَّل.</p>'+waitActions()+'</div></div>');
   if(!none&&ov) ov.remove();
-  const gs=M.groupStandings({scope:"day"}).map(g=>Object.assign(g,{key:g.id})), top=Math.max(1,...gs.map(g=>g.points));
+  const gs=M.groupStandings({scope:"all"}).map(g=>Object.assign(g,{key:g.id})), top=Math.max(1,...gs.map(g=>g.points));
   keyed($("#race"),gs,()=>{ const el=document.createElement("div"); el.className="lane"; el.innerHTML=RK+'<div class="who"><small><i class="sw"></i><span></span></small><b></b></div><div class="col"><div class="fill"><span class="roll"></span><small>نقطة</small></div></div>'; return el; },
     (el,g)=>{ el.style.setProperty("--c",g.color); setRk(el.querySelector(".rk"),g.rank,g.points);
       el.querySelector(".who small span").textContent="المرحلة "+g.stage; el.querySelector(".who b").textContent=g.name;
@@ -505,7 +505,7 @@ function reveal(ev){
   // وسام واحد فقط، الأعلى قيمة
   let tag="";
   if(perfect) tag="الدرجة الكاملة";
-  else if(SCREEN==="class"){ const rk=M.ranking({scope:"day",groupId:GID}); if(rk[0]&&rk[0].id===s.id&&rk[0].points>0) tag="الأول في مجموعته"; }
+  else if(SCREEN==="class"){ const rk=M.ranking({scope:"all",groupId:GID}); if(rk[0]&&rk[0].id===s.id&&rk[0].points>0) tag="الأول في مجموعته"; }
   else if(ev.after&&ev.after.newLeader) tag="صدارة جديدة";
   else if(ev.before&&ev.after&&ev.before.rank&&ev.after.rank<ev.before.rank) tag="تقدّم إلى المركز "+ev.after.rank;
   R.style.setProperty("--c",g.color);

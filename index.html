@@ -195,13 +195,12 @@ document.querySelectorAll("[data-i]").forEach((e) => e.insertAdjacentHTML("after
 $("#yr").textContent = new Date().getFullYear();
 
 function board(){
-  let max = M.dailyMax(), rows = M.ranking().filter((r) => r.points > 0).slice(0, 5), today = true;
-  if (!rows.length) { rows = M.ranking({ scope:"all" }).filter((r) => r.points > 0).slice(0, 5); today = false; if (rows.length) max = Math.max(max, rows[0].points); }
+  let max = M.dailyMax(), rows = M.ranking({ scope:"all" }).filter((r) => r.points > 0).slice(0, 5), today = false;
   $(".board header b").textContent = today ? "نجوم اليوم" : "أبطال المسابقة";
   $("#top").innerHTML = rows.length ? "<ol>" + rows.map((r) => { const g = M.group(r.groupId) || {};
     return '<li style="--c:' + (g.color || "#1c9c8e") + '"><span class="rk">' + r.rank + '</span><span class="nm">' + esc(r.name) + '<small>مجموعة ' + esc(g.name || "") + '</small></span><span class="pt">' + r.points + (today ? '<small> /' + max + '</small>' : '<small> نقطة</small>') + '</span><span class="bar"><span style="width:' + Math.min(100, r.points / max * 100) + '%"></span></span></li>'; }).join("") + "</ol>"
     : '<p class="none">لم تُسجَّل نقاط اليوم بعد.<br>أول نقطة تُسجَّل تظهر هنا مباشرة.</p>';
-  $("#dayLbl").textContent = today ? "الحد اليومي " + M.dailyMax() + " نقطة" : "لا نقاط اليوم بعد، هذا المجموع الكلي";
+  $("#dayLbl").textContent = today ? "الحد اليومي " + M.dailyMax() + " نقطة" : "النقاط تراكمية منذ بداية المسابقة";
   $("#facts").innerHTML = '<span><b>' + M.activeStudents().length + '</b>طالباً</span><span><b>' + M.db.groups.length + '</b>مجموعات</span><span><b>' + max + '</b>نقطة هدف اليوم</span>';
 }
 function sections(){

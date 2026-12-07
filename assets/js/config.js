@@ -7,3 +7,19 @@ window.MAYDAN_CLOUD = {
   url: "https://obkfemwtviylbeimmfvc.supabase.co",
   anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ia2ZlbXd0dml5bGJlaW1tZnZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NDYxOTYsImV4cCI6MjExMTUyMjE5Nn0.MtkUHovAHB5wmdPZYLJRcB3AiMp0JPC676EoUn5msak",
 };
+
+/* بداية المسابقة: النقاط تُجمع (تراكمياً) من هذا اليوم */
+window.MAYDAN_START = "2026-12-06";
+
+/* وضع «تحت الإنشاء»: اجعلها true أثناء التعديل والنشر، ثم أعدها false.
+   للمعاينة أثناء الصيانة أضف ?dev=1 إلى الرابط. */
+window.MAYDAN_MAINTENANCE = false;
+(function () {
+  if (!window.MAYDAN_MAINTENANCE) return;
+  try { if (/[?&]dev=1/.test(location.search)) sessionStorage.setItem("maydan-dev", "1"); if (sessionStorage.getItem("maydan-dev")) return; } catch (e) {}
+  document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تحت الإنشاء</title></head>' +
+    '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#fff8e8;font-family:system-ui,Tahoma,sans-serif;direction:rtl;text-align:center;color:#171717">' +
+    '<div style="padding:32px"><div style="font-size:64px">🛠️</div><h1 style="font-size:34px;margin:12px 0">الموقع تحت التحديث</h1>' +
+    '<p style="font-size:20px;opacity:.75;margin:0">نعمل على تحسينات جديدة، ونعود خلال دقائق بإذن الله.</p></div></body>';
+  window.stop && window.stop();
+})();

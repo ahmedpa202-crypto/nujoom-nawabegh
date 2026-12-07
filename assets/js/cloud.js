@@ -60,7 +60,8 @@
     if (data.settings) Object.assign(db.settings, { competitionName: data.settings.competitionName || db.settings.competitionName, himaDay: data.settings.himaDay || "" });
   }
   async function loadAll() {
-    const from = M.addDays(M.todayISO(), -(DAYS - 1));
+    let from = M.addDays(M.todayISO(), -(DAYS - 1));
+    if (window.MAYDAN_START && window.MAYDAN_START < from) from = window.MAYDAN_START; // النقاط تراكمية من بداية المسابقة
     const [cfg, st, sc] = await Promise.all([
       sb.from("app_config").select("data").eq("id", 1).maybeSingle(),
       sb.from("students").select("*").order("created_at"),
