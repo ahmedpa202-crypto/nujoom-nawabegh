@@ -169,9 +169,8 @@
       const members = activeStudents().filter((s) => s.groupId === g.id);
       const pts = members.reduce((a, s) => a + (opts.scope === "all" ? totalPoints(s.id) : dayPoints(s.id, opts.day)), 0);
       const avg = members.length ? pts / members.length : 0;
-      /* الترتيب بالوسط الحسابي (متوسط نقاط الطالب) حتى لا تفوز المجموعة الأكبر عدداً */
-      return Object.assign({}, g, { points: Math.round(avg), total: pts, members: members.length, avg });
-    }).sort((a, b) => b.avg - a.avg || b.total - a.total);
+      return Object.assign({}, g, { points: pts, total: pts, members: members.length, avg });
+    }).sort((a, b) => b.points - a.points);
     rows.forEach((r, i) => { r.rank = i > 0 && rows[i - 1].points === r.points ? rows[i - 1].rank : i + 1; });
     return rows;
   }
