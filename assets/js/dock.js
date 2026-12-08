@@ -46,7 +46,7 @@
     var t = teacher(), admin = !t || t.is_admin, gs = groups(), mine = t && t.group_id ? groups().filter(function(g){ return g.id === t.group_id; })[0] : null, h = "";
     h += '<a class="mi" href="https://nawabegh.rasikhalelm.org" target="_blank" rel="noopener">' + I.ext + "<span><b>منصة نوابغ المستقبل</b><small>تفتح في نافذة جديدة</small></span></a>";
     if (t && t.group_id) h += item(cls(t.group_id), "mine", "شاشة حلقتي", mine ? "مجموعة " + esc(mine.name) : "سجّل نقاط طلابك", " mine");
-    h += "<h3>الشاشات</h3>" + item("screens.html", "tv", "الشاشة العامة", "") + item("screens.html#groups", "race", "سباق المجموعات", "");
+    h += "<h3>الشاشات</h3>" + item("screens.html", "tv", "الشاشة العامة", "") + item("screens.html#groups", "race", "سباق المجموعات", "") + item("screens.html#stage-ula", "tv", "شاشة المرحلة الأولية", "");
     if (gs.length) h += '<p class="chips">' + gs.map(function(g){ var href = cls(g.id);
       return '<a href="' + base + href + '"' + (cur(href) ? ' aria-current="page"' : "") + ' style="--c:' + esc(g.color) + '"><i aria-hidden="true"></i>' + esc(g.name) + "</a>"; }).join("") + "</p>";
     h += "<h3>الإدارة</h3>" + item("admin.html#students", "users", t && !t.is_admin ? "طلاب حلقتي" : "الطلاب والمجموعات", "") +
