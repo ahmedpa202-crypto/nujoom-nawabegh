@@ -4,6 +4,7 @@
    ===================================================================== */
 
 /* خط ثمانية (مرخّص — انظر assets/fonts/THMANYAH-LICENSE.pdf) */
+*{font-feature-settings:"liga" 0}
 @font-face{font-family:"Thmanyah Sans";src:url("../fonts/thmanyahsans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Thmanyah Sans";src:url("../fonts/thmanyahsans-Medium.woff2") format("woff2");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Thmanyah Sans";src:url("../fonts/thmanyahsans-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
