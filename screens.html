@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/core.css?v=11">
+<link rel="stylesheet" href="assets/css/core.css?v=12">
 <style>
 /* =====================================================================
    شاشات «مسابقة نجوم نوابغ» — عرض على التلفاز، وتسجيل من الجوال
@@ -81,7 +81,7 @@ img{image-rendering:auto}
 .seg i.t-top{background:var(--teal-700)}.seg i.t-mid{background:#8fd0c6}.seg i.t-zero{background:#f4a593}
 .st .pt{display:flex;align-items:baseline;justify-content:flex-start;gap:.35rem;direction:ltr}
 .st .pt .roll{font-size:3.1rem;color:var(--ink)}
-.st .pt small{font-size:1.05rem;font-weight:700;color:var(--muted);font-family:var(--font-num)}
+.st .pt small{white-space:nowrap;unicode-bidi:isolate;direction:rtl;font-size:1.05rem;font-weight:700;color:var(--muted);font-family:var(--font-num)}
 .st.hit{animation:hit 2.4s var(--ease-out)}
 @keyframes hit{0%,100%{background:transparent}14%{background:var(--y)}}
 .st.r1.hit{animation:none}
@@ -294,12 +294,12 @@ body.idle .md-dock-btn,body:has(.reveal.on) .md-dock-btn{opacity:0;pointer-event
 </div>
 <div class="reveal" id="reveal" aria-live="assertive"></div>
 
-<script src="assets/js/store.js?v=11"></script>
-<script src="assets/js/motion.js?v=11"></script>
+<script src="assets/js/store.js?v=12"></script>
+<script src="assets/js/motion.js?v=12"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="assets/js/config.js?v=11"></script>
-<script defer src="assets/js/cloud.js?v=11"></script>
-<script defer src="assets/js/dock.js?v=11" data-pos="top" data-screen></script>
+<script defer src="assets/js/config.js?v=12"></script>
+<script defer src="assets/js/cloud.js?v=12"></script>
+<script defer src="assets/js/dock.js?v=12" data-pos="top" data-screen></script>
 <script>
 /* شريط يوم الهمّة: يقرأ الترتيب من القاعدة ويتحدّث لحظياً */
 document.addEventListener("DOMContentLoaded", async function(){
@@ -344,7 +344,7 @@ const inScope=(sid)=>SCREEN==="stage"?M.stageOf(sid)===STAGE:(SCREEN!=="class"||
 
 /* ---------- الرأس ---------- */
 function head(){
-  $("#ctx").textContent = SCREEN==="stage" ? "شاشة المرحلة "+STAGE : SCREEN==="groups" ? "التنافس بين المجموعات" : SCREEN==="class" ? "ترتيب الحلقة اليوم" : "نجوم اليوم";
+  $("#ctx").textContent = SCREEN==="stage" ? "شاشة المرحلة "+STAGE : SCREEN==="groups" ? "التنافس بين المجموعات" : SCREEN==="class" ? "ترتيب الحلقة منذ بداية المسابقة" : "نجوم المسابقة";
   $("#dayName").textContent = M.fmt.date(M.db.day,{weekday:"long"});
   $("#dateG").textContent = M.fmt.date(M.db.day,{day:"numeric",month:"long",year:"numeric"});
   $("#dateH").textContent = M.fmt.hijri(M.db.day);
