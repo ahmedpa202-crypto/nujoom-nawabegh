@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/core.css?v=10">
+<link rel="stylesheet" href="assets/css/core.css?v=11">
 <style>
 body{background:var(--sand)}
 .app{max-width:1280px;margin:0 auto;min-height:100vh}
@@ -113,11 +113,11 @@ td .num{font-weight:800;font-size:16px}
   <main id="main"></main>
 </div>
 <script>window.MAYDAN_DAYS=31;</script>
-<script src="assets/js/store.js?v=10"></script>
-<script src="assets/js/motion.js?v=10"></script>
+<script src="assets/js/store.js?v=11"></script>
+<script src="assets/js/motion.js?v=11"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="assets/js/config.js?v=10"></script>
-<script defer src="assets/js/cloud.js?v=10"></script>
+<script defer src="assets/js/config.js?v=11"></script>
+<script defer src="assets/js/cloud.js?v=11"></script>
 <script>
 (function(){
 "use strict";
@@ -209,7 +209,7 @@ async function studentForm(s){
 function groups(){
   const gs=M.groupStandings({scope:"all"});
   return '<div class="box"><div class="bh"><h3>'+F.icon("layers")+'المجموعات</h3><button class="btn btn-primary btn-sm" data-act="addGroup">'+F.icon("plus")+'مجموعة جديدة</button></div><table><thead><tr><th>المجموعة</th><th>الطلاب</th><th>المجموع التراكمي</th><th>متوسط الطالب</th><th></th></tr></thead><tbody>'+
-  gs.map(g=>'<tr><td>'+gTag(g.id)+'</td><td>'+g.members+'</td><td class="num">'+g.points+'</td><td class="num">'+Math.round(g.avg)+'</td><td style="text-align:left"><button class="iconbtn" data-act="editGroup" data-id="'+g.id+'">'+F.icon("edit")+'</button><button class="iconbtn danger" data-act="delGroup" data-id="'+g.id+'">'+F.icon("trash")+'</button></td></tr>').join("")+'</tbody></table></div>';
+  gs.map(g=>'<tr><td>'+gTag(g.id)+'</td><td>'+g.members+'</td><td class="num">'+g.total+'</td><td class="num">'+Math.round(g.avg)+'</td><td style="text-align:left"><button class="iconbtn" data-act="editGroup" data-id="'+g.id+'">'+F.icon("edit")+'</button><button class="iconbtn danger" data-act="delGroup" data-id="'+g.id+'">'+F.icon("trash")+'</button></td></tr>').join("")+'</tbody></table></div>';
 }
 async function groupForm(g){
   g=g||{name:"",color:"#1f9e8c"};
@@ -389,6 +389,6 @@ render();
 if(anchor) setTimeout(()=>{ const el=document.getElementById("sec-"+anchor); if(el) el.scrollIntoView({block:"start"}); },60);
 })();
 </script>
-<script src="assets/js/dock.js?v=10" defer></script>
+<script src="assets/js/dock.js?v=11" defer></script>
 </body>
 </html>

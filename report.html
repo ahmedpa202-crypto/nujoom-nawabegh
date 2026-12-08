@@ -92,10 +92,10 @@ td.nm{font-weight:700}
 <div id="out"></div>
 
 <script>window.MAYDAN_DAYS = 120;</script>
-<script src="assets/js/store.js?v=10"></script>
+<script src="assets/js/store.js?v=11"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="assets/js/config.js?v=10"></script>
-<script defer src="assets/js/cloud.js?v=10"></script>
+<script defer src="assets/js/config.js?v=11"></script>
+<script defer src="assets/js/cloud.js?v=11"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
 const M = window.Maydan, $ = (s) => document.querySelector(s);
@@ -164,8 +164,8 @@ function build() {
   const all = rankRows(M.activeStudents().map((s) => statOf(s, R)));
   const gs = M.db.groups.map((g) => { const m = all.filter((r) => r.groupId === g.id), total = m.reduce((a, r) => a + r.total, 0);
     return Object.assign({}, g, { members: m.length, total, avg: m.length ? total / m.length : 0, att: attRate(m), rows: rankRows(m.map((r) => Object.assign({}, r))) }); })
-    .sort((a, b) => b.total - a.total);
-  gs.forEach((g, i) => { g.rank = i && gs[i - 1].total === g.total ? gs[i - 1].rank : i + 1; });
+    .sort((a, b) => b.avg - a.avg || b.total - a.total);
+  gs.forEach((g, i) => { g.rank = i && Math.round(gs[i - 1].avg) === Math.round(g.avg) ? gs[i - 1].rank : i + 1; });
   const total = all.reduce((a, r) => a + r.total, 0), ents = M.entries({ from: R.from, to: R.to }).length, fulls = all.reduce((a, r) => a + r.full, 0);
   let n = 1, html = "";
   const per = fmtD(R.from) + " – " + fmtD(R.to);
