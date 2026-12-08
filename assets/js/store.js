@@ -163,13 +163,18 @@
     rows.forEach((r, i) => { r.rank = i > 0 && rows[i - 1].points === r.points ? rows[i - 1].rank : i + 1; });
     return rows;
   }
+  const playedDays = () => [...new Set(DB.entries.filter((e) => e.status !== "void" && e.status !== "voided").map((e) => e.day))].sort();
   function groupStandings(opts) {
     opts = opts || {};
     const rows = DB.groups.map((g) => {
       const members = activeStudents().filter((s) => s.groupId === g.id);
       const pts = members.reduce((a, s) => a + (opts.scope === "all" ? totalPoints(s.id) : dayPoints(s.id, opts.day)), 0);
       const avg = members.length ? pts / members.length : 0;
-      return Object.assign({}, g, { points: pts, total: pts, members: members.length, avg });
+      /* النسبة: مجموع المجموعة ÷ أعلى ما يمكن أن يجمعه طلابها في أيام المسابقة × 100 */
+      const days = opts.scope === "all" ? playedDays() : [opts.day || DB.day];
+      const possible = members.length * days.reduce((a, d) => a + (dayKind(d) === "off" ? 0 : dailyMax(d, g.stage)), 0);
+      const pct = possible ? Math.round(pts / possible * 100) : 0;
+      return Object.assign({}, g, { points: pts, total: pts, members: members.length, avg, pct });
     }).sort((a, b) => b.points - a.points);
     rows.forEach((r, i) => { r.rank = i > 0 && rows[i - 1].points === r.points ? rows[i - 1].rank : i + 1; });
     return rows;
