@@ -28,6 +28,16 @@ window.MAYDAN_MAINTENANCE = false;
 window.MAYDAN_HONORS = {
   "الأولية": { title: "أوائل حفظ المنظومة البيضاء", list: [
     "عزام الزهراني", "أنس الفوزان", "حمزة منصور عياش", "عمار أحمد رفيع", "صهيب إسماعيل أيمن",
-    "أنس العولقي", "عبد الرحمن نشوان", "حماد الفارسي", "أوس الفارسي", "سليمان الفارسي", "خالد آل حامد", "أسامة باحسن", "يحيى المنياوي"
+    "أنس العولقي", "عبد الرحمن نشوان", "حماد الفارسي", "أوس الفارسي", "سليمان الفارسي", "خالد آل حامد", "أسامة باحسن", "يحيى المنياوي", "أحمد نشوان"
   ] }
+};
+
+/* من أتمّ المنظومة البيضاء (قائمة الأوائل) يُحتسب في يوم الهمّة كاملاً */
+window.MAYDAN_isHonor = function (name) {
+  const H = window.MAYDAN_HONORS && window.MAYDAN_HONORS["الأولية"]; if (!H) return false;
+  const norm = (s) => String(s).replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/عبد\s+/g, "عبد").replace(/\bال\s+/g, "ال").replace(/\s+/g, " ").trim();
+  const toks = (s) => norm(s).split(" ").map((t) => t.replace(/^ال(?=..)/, ""));
+  const st = toks(name);
+  return H.list.some((h) => { const ht = toks(h), sub = (a, b) => a.length >= 2 && a.every((t) => b.includes(t)); return sub(ht, st) || sub(st, ht); });
 };
