@@ -108,7 +108,7 @@ body.idle .rec{opacity:0;pointer-events:none}
 
 /* ---------- شاشة الحلقة ---------- */
 .class-grid{display:grid;grid-template-rows:auto 1fr;gap:1.4rem;height:100%;padding-bottom:.5rem}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:1.2rem;background:color-mix(in srgb,var(--gc) 90%,#000);color:#fff;border:var(--bd);border-radius:1.8rem;box-shadow:var(--sh-lg);padding:1.1rem 1.4rem 1.1rem 1.4rem}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:1.2rem;background:color-mix(in srgb,var(--gc) 90%,#000);color:#fff;border:var(--bd);border-radius:1.8rem;box-shadow:var(--sh-lg);padding:1.1rem 1.4rem 1.1rem 1.4rem}
 .hero>div:first-child{padding-inline:1rem}
 .hero small{display:block;font-size:1.1rem;font-weight:700;opacity:.9}
 .hero h2{font:800 2.8rem/1.15 var(--dsp)}
@@ -274,6 +274,11 @@ body.idle .md-dock-btn,body:has(.reveal.on) .md-dock-btn{opacity:0;pointer-event
 @keyframes himaRun{from{transform:translateX(0)}to{transform:translateX(50%)}}
 @media (prefers-reduced-motion:reduce){.hima .track{animation:none;flex-wrap:wrap;white-space:normal}}
 .st .nm{padding-bottom:.4em;margin-bottom:-.4em}
+/* نسبة كل حلقة: مجموعها ÷ أعلى ما يمكن أن يجمعه طلابها */
+.g .gv{display:flex;flex-direction:column;align-items:center;gap:.25rem;line-height:1}
+.gpc,.lpc{display:inline-block;font:800 1.05rem/1 var(--font-num);color:var(--ink);background:var(--y,#ffd24a);border:.14rem solid var(--ink);border-radius:99px;padding:.25rem .6rem}
+.lane .lpc{margin-top:.5rem;font-size:1.3rem}
+#hPct{font-family:var(--font-num)}
 </style>
 </head>
 <body>
@@ -407,20 +412,20 @@ function viewMain(){
   else { if(stars.querySelector(".empty-in")) stars.innerHTML=""; stars.style.gridTemplateRows="repeat(7,minmax(0,1fr))"; const sr=studentRow(true); keyed(stars,rows,sr.make,sr.update); }
   const gs=M.groupStandings({scope:"all"}).map(g=>Object.assign(g,{key:g.id}));
   const gtop=Math.max(1,...gs.map(g=>g.points));
-  keyed($("#gl"),gs,()=>{ const el=document.createElement("div"); el.className="g"; el.innerHTML=RK+'<div class="who"><div class="stg"><i class="sw"></i><span></span></div><div class="nm"></div><span class="meter"><em></em></span></div><span class="roll"></span>'; return el; },
+  keyed($("#gl"),gs,()=>{ const el=document.createElement("div"); el.className="g"; el.innerHTML=RK+'<div class="who"><div class="stg"><i class="sw"></i><span></span></div><div class="nm"></div><span class="meter"><em></em></span></div><div class="gv"><span class="roll"></span><b class="gpc"></b></div>'; return el; },
     (el,g)=>{ el.style.setProperty("--c",g.color); setRk(el.querySelector(".rk"),g.rank,g.points);
       el.querySelector(".stg span").textContent="المرحلة "+g.stage; el.querySelector(".nm").textContent=g.name;
-      el.querySelector(".meter em").style.width=(g.points/gtop*100)+"%"; F.roll(el.querySelector(".roll"),g.points); });
+      el.querySelector(".meter em").style.width=(g.points/gtop*100)+"%"; F.roll(el.querySelector(".roll"),g.points); el.querySelector(".gpc").textContent=g.pct+"%"; });
 }
 
 /* ---------- شاشة الحلقة ---------- */
 function viewClass(){
   const v=$("#view"), g=M.group(GID);
   const rows=M.ranking({scope:"all",groupId:GID}).map(r=>Object.assign(r,{key:r.id}));
-  if(!v.querySelector(".class-grid")) v.innerHTML='<div class="class-grid"><div class="hero"><div><small id="hStage"></small><h2 id="hName"></h2></div><div class="k"><em>ترتيب المجموعة</em><b id="hRank"></b></div><div class="k"><em>مجموع النقاط</em><span class="roll" id="hPts"></span></div></div><section class="panel"><div class="list" id="cl"></div></section></div>';
+  if(!v.querySelector(".class-grid")) v.innerHTML='<div class="class-grid"><div class="hero"><div><small id="hStage"></small><h2 id="hName"></h2></div><div class="k"><em>ترتيب المجموعة</em><b id="hRank"></b></div><div class="k"><em>مجموع النقاط</em><span class="roll" id="hPts"></span></div><div class="k"><em>نسبة الحلقة</em><b id="hPct"></b></div></div><section class="panel"><div class="list" id="cl"></div></section></div>';
   const gs=M.groupStandings({scope:"all"}), me=gs.find(x=>x.id===GID);
   $("#hStage").textContent=g.stage?"المرحلة "+g.stage:""; $("#hName").textContent="مجموعة "+g.name;
-  $("#hRank").textContent=me&&me.points>0?me.rank+" من "+gs.length:"–"; F.roll($("#hPts"),me?me.points:0);
+  $("#hRank").textContent=me&&me.points>0?me.rank+" من "+gs.length:"–"; F.roll($("#hPts"),me?me.points:0); $("#hPct").textContent=(me?me.pct:0)+"%";
   const cl=$("#cl");
   if(!rows.length){ cl.innerHTML='<div class="wait"><div><b>لا يوجد طلاب في هذه المجموعة بعد</b><p>أضف طلاب المجموعة من لوحة الإدارة، فيظهرون هنا مع أول تسجيل.</p>'+waitActions()+'</div></div>'; return; }
   if(cl.querySelector(".wait")) cl.innerHTML="";
@@ -438,10 +443,10 @@ function viewGroups(){
   if(none&&!ov) v.insertAdjacentHTML("beforeend",'<div class="race-wait"><div><b>تبدأ الأعمدة بالارتفاع مع أول تسجيل</b><p>ترتفع أعمدة المجموعات مع كل نقطة تُسجَّل.</p>'+waitActions()+'</div></div>');
   if(!none&&ov) ov.remove();
   const gs=M.groupStandings({scope:"all"}).map(g=>Object.assign(g,{key:g.id})), top=Math.max(1,...gs.map(g=>g.points));
-  keyed($("#race"),gs,()=>{ const el=document.createElement("div"); el.className="lane"; el.innerHTML=RK+'<div class="who"><small><i class="sw"></i><span></span></small><b></b></div><div class="col"><div class="fill"><span class="roll"></span><small>نقطة</small></div></div>'; return el; },
+  keyed($("#race"),gs,()=>{ const el=document.createElement("div"); el.className="lane"; el.innerHTML=RK+'<div class="who"><small><i class="sw"></i><span></span></small><b></b></div><div class="col"><div class="fill"><span class="roll"></span><small>نقطة</small><b class="lpc"></b></div></div>'; return el; },
     (el,g)=>{ el.style.setProperty("--c",g.color); setRk(el.querySelector(".rk"),g.rank,g.points);
       el.querySelector(".who small span").textContent="المرحلة "+g.stage; el.querySelector(".who b").textContent=g.name;
-      const pc=Math.max(16,g.points/top*100)+"%"; el.querySelector(".fill").style.height=pc; el.style.setProperty("--p",pc); F.roll(el.querySelector(".roll"),g.points); });
+      const pc=Math.max(16,g.points/top*100)+"%"; el.querySelector(".fill").style.height=pc; el.style.setProperty("--p",pc); F.roll(el.querySelector(".roll"),g.points); el.querySelector(".lpc").textContent=g.pct+"%"; });
 }
 
 /* ---------- شاشة المرحلة: كل طلاب المرحلة + لوحة الأوائل ---------- */
