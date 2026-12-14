@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/core.css?v=19">
+<link rel="stylesheet" href="assets/css/core.css?v=20">
 <style>
 /* =====================================================================
    شاشات «مسابقة نجوم نوابغ» — عرض على التلفاز، وتسجيل من الجوال
@@ -116,12 +116,13 @@ body.idle .rec{opacity:0;pointer-events:none}
 .hero .k em{display:block;font-style:normal;font-size:1rem;font-weight:700;color:var(--muted);margin-bottom:.25rem}
 .hero .k b{display:block;font-family:var(--font-num);font-weight:900;font-size:2.8rem;line-height:1}
 .hero .k .roll{font-size:2.8rem;color:var(--ink)}
-.stage-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.6rem;height:100%;padding-bottom:.5rem}.stage-grid.solo{grid-template-columns:1fr}
+.stage-grid{display:grid;grid-template-columns:2.35fr 1fr;gap:1.6rem;height:100%;padding-bottom:.5rem}.stage-grid.solo{grid-template-columns:1fr}
 .stage-grid .list.two{grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:2.4rem}
 .honor .hl{list-style:none;display:grid;gap:.55rem;flex:1;grid-auto-rows:minmax(0,1fr);min-height:0}
 .honor li{display:flex;align-items:center;gap:.9rem;border:var(--bd-s);border-radius:1.1rem;padding:.2rem .9rem;background:#fff8e8}
 .honor li b{flex:none;width:2.7rem;height:2.7rem;border-radius:50%;border:var(--bd-s);display:grid;place-items:center;background:#fff;font:800 1.35rem/1 var(--dsp);padding-top:.2rem}
 .honor li span{font-weight:900;font-size:1.45rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:.4em;margin-bottom:-.4em}
+.list.tight .st{gap:.8rem;padding:0 .6rem;grid-template-columns:3rem minmax(0,1fr) auto}.list.tight .st .meta{display:none}.list.tight .st .nm{font-size:1.6rem;line-height:1.5;padding-bottom:0;margin-bottom:0}.list.tight .st .pt .roll{font-size:2.2rem}.list.tight .st .pt small{font-size:.9rem}.list.tight .st .rk{transform:scale(.8)}
 .honor li.h1{background:#ffd24a}.honor li.h1 b{background:#f2a516;color:#fff}.honor li.h2 b{background:#c9d3da}.honor li.h3 b{background:#e2a06e;color:#fff}
 .class-grid .list.two{grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:2.6rem}
 
@@ -294,12 +295,12 @@ body.idle .md-dock-btn,body:has(.reveal.on) .md-dock-btn{opacity:0;pointer-event
 </div>
 <div class="reveal" id="reveal" aria-live="assertive"></div>
 
-<script src="assets/js/store.js?v=19"></script>
-<script src="assets/js/motion.js?v=19"></script>
+<script src="assets/js/store.js?v=20"></script>
+<script src="assets/js/motion.js?v=20"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="assets/js/config.js?v=19"></script>
-<script defer src="assets/js/cloud.js?v=19"></script>
-<script defer src="assets/js/dock.js?v=19" data-pos="top" data-screen></script>
+<script defer src="assets/js/config.js?v=20"></script>
+<script defer src="assets/js/cloud.js?v=20"></script>
+<script defer src="assets/js/dock.js?v=20" data-pos="top" data-screen></script>
 <script>
 /* شريط يوم الهمّة: يقرأ الترتيب من القاعدة ويتحدّث لحظياً */
 document.addEventListener("DOMContentLoaded", async function(){
@@ -455,7 +456,7 @@ function viewStage(){
   const rows=M.ranking({scope:"all"}).filter(r=>M.stageOf(r.id)===STAGE);
   rows.forEach((r,i)=>{ r.rank=i>0&&rows[i-1].points===r.points?rows[i-1].rank:i+1; r.key=r.id; });
   const sl=$("#sl"), two=rows.length>8, per=two?Math.ceil(rows.length/2):rows.length;
-  sl.classList.toggle("two",two); sl.classList.toggle("dense",per>6);
+  sl.classList.toggle("two",two); sl.classList.toggle("dense",per>6); sl.classList.toggle("tight",per>8);
   sl.style.gridTemplateRows="repeat("+Math.max(per,5)+",minmax(0,1fr))";
   const sr=studentRow(true); keyed(sl,rows,sr.make,sr.update);
 }
