@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/core.css?v=26">
+<link rel="stylesheet" href="assets/css/core.css?v=27">
 <style>
 /* =====================================================================
    شاشات «مسابقة نجوم نوابغ» — عرض على التلفاز، وتسجيل من الجوال
@@ -187,7 +187,7 @@ body.idle .md-dock-btn,body:has(.reveal.on) .md-dock-btn{opacity:0;pointer-event
 .qc.done{background:var(--teal-50)}
 .blurbtn{display:flex;align-items:center;gap:8px;align-self:center;margin-inline-start:auto;padding:8px 14px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .blurbtn b{font-size:1.4rem;line-height:1}.blurbtn.on{background:var(--ink);color:#fff}.blurbtn:active{transform:translateY(4px);box-shadow:none}
-body.blurred .st .pt,body.blurred .st .seg,body.blurred .st .rk,body.blurred #hPts,body.blurred #hRank{filter:blur(14px);opacity:.55;transition:filter .4s,opacity .4s;user-select:none}
+body.blurred .st .pt,body.blurred .st .seg,body.blurred .st .rk,body.blurred #hPts,body.blurred #hRank{filter:blur(14px)!important;opacity:.55;transition:filter .4s,opacity .4s;user-select:none}
 .rday{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:800}.rday select{flex:1;font:inherit;font-weight:700;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:#fff}
 .opt{border:2px dashed var(--ink);border-radius:16px;padding:8px 10px}.opt summary{cursor:pointer;font-weight:800;list-style:none}.opt summary small{font-weight:700;color:var(--muted)}.opt[open] summary{margin-bottom:8px}.opt .qc{border-width:0;padding:0}
 .qc legend{font-weight:800;padding:0 6px}.qc legend small{font-weight:700;color:var(--muted)}
@@ -300,12 +300,12 @@ body.blurred .st .pt,body.blurred .st .seg,body.blurred .st .rk,body.blurred #hP
 </div>
 <div class="reveal" id="reveal" aria-live="assertive"></div>
 
-<script src="assets/js/store.js?v=26"></script>
-<script src="assets/js/motion.js?v=26"></script>
+<script src="assets/js/store.js?v=27"></script>
+<script src="assets/js/motion.js?v=27"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="assets/js/config.js?v=26"></script>
-<script defer src="assets/js/cloud.js?v=26"></script>
-<script defer src="assets/js/dock.js?v=26" data-pos="top" data-screen></script>
+<script defer src="assets/js/config.js?v=27"></script>
+<script defer src="assets/js/cloud.js?v=27"></script>
+<script defer src="assets/js/dock.js?v=27" data-pos="top" data-screen></script>
 <script>
 /* شريط يوم الهمّة: يقرأ الترتيب من القاعدة ويتحدّث لحظياً */
 document.addEventListener("DOMContentLoaded", async function(){
