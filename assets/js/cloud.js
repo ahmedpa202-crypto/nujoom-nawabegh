@@ -59,13 +59,24 @@
     if (Array.isArray(data.criteria) && data.criteria.length) db.criteria = data.criteria;
     if (data.settings) Object.assign(db.settings, { competitionName: data.settings.competitionName || db.settings.competitionName, himaDay: data.settings.himaDay || "" });
   }
+  /* الخادم يعيد 1000 صف كحد أقصى في الطلب الواحد، فنسحب كل النقاط على دفعات حتى لا يسقط الأحدث */
+  async function fetchScores(fromDay) {
+    const all = [], PAGE = 1000;
+    for (let off = 0; off < 100000; off += PAGE) {
+      const r = await sb.from("scores").select("*").gte("day", fromDay).order("created_at").order("id").range(off, off + PAGE - 1);
+      if (r.error) return { error: r.error };
+      all.push(...r.data);
+      if (r.data.length < PAGE) break;
+    }
+    return { data: all };
+  }
   async function loadAll() {
     let from = M.addDays(M.todayISO(), -(DAYS - 1));
     if (window.MAYDAN_START && window.MAYDAN_START < from) from = window.MAYDAN_START; // النقاط تراكمية من بداية المسابقة
     const [cfg, st, sc] = await Promise.all([
       sb.from("app_config").select("data").eq("id", 1).maybeSingle(),
       sb.from("students").select("*").order("created_at"),
-      sb.from("scores").select("*").gte("day", from).order("created_at").limit(10000),
+      fetchScores(from),
     ]);
     if (cfg.error || st.error || sc.error) throw (cfg.error || st.error || sc.error);
     const db = DB();
@@ -138,7 +149,7 @@
   async function poll() {
     if (polling || document.hidden) return; polling = true;
     try {
-      const { data, error } = await sb.from("scores").select("*").gte("day", M.addDays(M.todayISO(), -1)).order("created_at").limit(5000);
+      const { data, error } = await fetchScores(M.addDays(M.todayISO(), -1));
       if (error || !data) return;
       const db = DB(), byId = new Map(db.entries.map((x) => [x.id, x]));
       let changed = false;
