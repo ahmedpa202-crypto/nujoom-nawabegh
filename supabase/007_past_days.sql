@@ -20,3 +20,11 @@ begin
     end;
   end loop;
 end $$;
+
+-- السمت الحسن للعليا بثلاثة مستويات + بند الواجبات الاختياري لكل المراحل (النقاط يحسبها الخادم من هذا الإعداد)
+update public.app_config set data = jsonb_set(data, '{criteria}',
+  (select jsonb_agg(case when c->>'id' = 'samt' then c || '{"label":"السمت الحسن — ثوب وطاقية وشماغ","options":[{"id":"yes","label":"ثوب وطاقية وشماغ","points":10,"tone":"top"},{"id":"half","label":"ثوب وطاقية","points":5,"tone":"mid"},{"id":"no","label":"لا شيء","points":0,"tone":"zero"}]}'::jsonb else c end order by ord)
+     from jsonb_array_elements(data->'criteria') with ordinality as x(c, ord))
+  || case when exists (select 1 from jsonb_array_elements(data->'criteria') c where c->>'id' = 'homework') then '[]'::jsonb
+     else '[{"id":"homework","label":"الواجبات","short":"الواجب","icon":"book","optional":true,"options":[{"id":"done","label":"أدّى الواجب","points":10,"tone":"top"},{"id":"none","label":"لم يؤدّه","points":0,"tone":"zero"}]}]'::jsonb end)
+where id = 1;
