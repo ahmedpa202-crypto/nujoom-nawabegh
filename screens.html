@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/core.css?v=25">
+<link rel="stylesheet" href="assets/css/core.css?v=26">
 <style>
 /* =====================================================================
    شاشات «مسابقة نجوم نوابغ» — عرض على التلفاز، وتسجيل من الجوال
@@ -185,6 +185,9 @@ body.idle .md-dock-btn,body:has(.reveal.on) .md-dock-btn{opacity:0;pointer-event
 .bk-n{margin-top:10px;font-weight:800;color:var(--teal-700)}
 .qc{border:2px solid var(--ink);border-radius:16px;padding:8px 10px 10px;margin:0}
 .qc.done{background:var(--teal-50)}
+.blurbtn{display:flex;align-items:center;gap:8px;align-self:center;margin-inline-start:auto;padding:8px 14px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.blurbtn b{font-size:1.4rem;line-height:1}.blurbtn.on{background:var(--ink);color:#fff}.blurbtn:active{transform:translateY(4px);box-shadow:none}
+body.blurred .st .pt,body.blurred .st .seg,body.blurred .st .rk,body.blurred #hPts,body.blurred #hRank{filter:blur(14px);opacity:.55;transition:filter .4s,opacity .4s;user-select:none}
 .rday{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:800}.rday select{flex:1;font:inherit;font-weight:700;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:#fff}
 .opt{border:2px dashed var(--ink);border-radius:16px;padding:8px 10px}.opt summary{cursor:pointer;font-weight:800;list-style:none}.opt summary small{font-weight:700;color:var(--muted)}.opt[open] summary{margin-bottom:8px}.opt .qc{border-width:0;padding:0}
 .qc legend{font-weight:800;padding:0 6px}.qc legend small{font-weight:700;color:var(--muted)}
@@ -297,12 +300,12 @@ body.idle .md-dock-btn,body:has(.reveal.on) .md-dock-btn{opacity:0;pointer-event
 </div>
 <div class="reveal" id="reveal" aria-live="assertive"></div>
 
-<script src="assets/js/store.js?v=25"></script>
-<script src="assets/js/motion.js?v=25"></script>
+<script src="assets/js/store.js?v=26"></script>
+<script src="assets/js/motion.js?v=26"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="assets/js/config.js?v=25"></script>
-<script defer src="assets/js/cloud.js?v=25"></script>
-<script defer src="assets/js/dock.js?v=25" data-pos="top" data-screen></script>
+<script defer src="assets/js/config.js?v=26"></script>
+<script defer src="assets/js/cloud.js?v=26"></script>
+<script defer src="assets/js/dock.js?v=26" data-pos="top" data-screen></script>
 <script>
 /* شريط يوم الهمّة: يقرأ الترتيب من القاعدة ويتحدّث لحظياً */
 document.addEventListener("DOMContentLoaded", async function(){
@@ -420,7 +423,7 @@ function viewMain(){
 function viewClass(){
   const v=$("#view"), g=M.group(GID);
   const rows=M.ranking({scope:"all",groupId:GID}).map(r=>Object.assign(r,{key:r.id}));
-  if(!v.querySelector(".class-grid")) v.innerHTML='<div class="class-grid"><div class="hero"><div><small id="hStage"></small><h2 id="hName"></h2></div><div class="k"><em>ترتيب المجموعة</em><b id="hRank"></b></div><div class="k"><em>مجموع النقاط</em><span class="roll" id="hPts"></span></div></div><section class="panel"><div class="list" id="cl"></div></section></div>';
+  if(!v.querySelector(".class-grid")) v.innerHTML='<div class="class-grid"><div class="hero"><div><small id="hStage"></small><h2 id="hName"></h2></div><div class="k"><em>ترتيب المجموعة</em><b id="hRank"></b></div><div class="k"><em>مجموع النقاط</em><span class="roll" id="hPts"></span></div><button type="button" class="blurbtn" id="blurBtn"></button></div><section class="panel"><div class="list" id="cl"></div></section></div>';
   const gs=M.groupStandings({scope:"all"}), me=gs.find(x=>x.id===GID);
   $("#hStage").textContent=g.stage?"المرحلة "+g.stage:""; $("#hName").textContent="مجموعة "+g.name;
   $("#hRank").textContent=me&&me.points>0?me.rank+" من "+gs.length:"–"; F.roll($("#hPts"),me?me.points:0);
@@ -431,7 +434,17 @@ function viewClass(){
   cl.classList.toggle("dense",(two?Math.ceil(rows.length/2):rows.length)>6); // صفوف كثيرة: اسم أصغر قليلاً دون شريط
   cl.style.gridTemplateRows="repeat("+(two?Math.ceil(rows.length/2):Math.max(rows.length,5))+",minmax(0,1fr))";
   const sr=studentRow(false); keyed(cl,rows,sr.make,sr.update);
+  blurSync();
 }
+/* وضع التغبيش وقت الحلقة: يخفي النقاط والترتيب في شاشة هذه الحلقة فقط، ويُحفظ لكل حلقة على حدة */
+function BLUR_KEY(){ return "maydan-blur-"+GID; }
+function isBlur(){ try{ return SCREEN==="class"&&localStorage.getItem(BLUR_KEY())==="1"; }catch(e){ return false; } }
+function blurSync(){ const on=isBlur(); document.body.classList.toggle("blurred",on);
+  const b=$("#blurBtn"); if(b){ b.classList.toggle("on",on); b.innerHTML=on?"<b>👁</b><span>إظهار النقاط</span>":"<b>◌</b><span>تغبيش النقاط</span>"; } }
+document.addEventListener("click",async e=>{ if(!e.target.closest("#blurBtn")) return;
+  const C=window.MaydanCloud; if(C&&C.enabled){ const t=await C.requireTeacher({sub:"اختر اسمك لتغبيش نقاط حلقتك أو إظهارها."}); if(!t) return; }
+  try{ localStorage.setItem(BLUR_KEY(), isBlur()?"0":"1"); }catch(err){}
+  blurSync(); F.toast(isBlur()?"تم تغبيش النقاط":"ظهرت النقاط", isBlur()?"وقت الحلقة: النقاط مخفية في شاشة هذه الحلقة فقط":""); });
 
 /* ---------- ساحة المجموعات ---------- */
 function viewGroups(){
@@ -537,7 +550,7 @@ addEventListener("mousemove",wake); addEventListener("touchstart",wake); wake();
 const queue=[]; let busy=false, lastHit=null;
 function pump(){ if(busy||!queue.length) return; busy=true; reveal(queue.shift()); }
 function reveal(ev){
-  const s=M.student(ev.studentId); if(!s){ busy=false; return pump(); }
+  const s=M.student(ev.studentId); if(!s||isBlur()){ busy=false; return pump(); }
   const g=M.group(s.groupId), R=$("#reveal"), max=M.studentMax(s.id)||MAX(), day=ev.after?ev.after.day:M.dayPoints(s.id);
   const perfect=day>=max;
   const esc=(t)=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
