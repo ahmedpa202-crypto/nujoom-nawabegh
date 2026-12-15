@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/core.css?v=29">
+<link rel="stylesheet" href="assets/css/core.css?v=30">
 <style>
 /* =====================================================================
    شاشات «مسابقة نجوم نوابغ» — عرض على التلفاز، وتسجيل من الجوال
@@ -303,12 +303,12 @@ body.blurred #blurVeil{display:flex;position:fixed;inset:0;z-index:140;align-ite
 </div>
 <div class="reveal" id="reveal" aria-live="assertive"></div>
 
-<script src="assets/js/store.js?v=29"></script>
-<script src="assets/js/motion.js?v=29"></script>
+<script src="assets/js/store.js?v=30"></script>
+<script src="assets/js/motion.js?v=30"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="assets/js/config.js?v=29"></script>
-<script defer src="assets/js/cloud.js?v=29"></script>
-<script defer src="assets/js/dock.js?v=29" data-pos="top" data-screen></script>
+<script defer src="assets/js/config.js?v=30"></script>
+<script defer src="assets/js/cloud.js?v=30"></script>
+<script defer src="assets/js/dock.js?v=30" data-pos="top" data-screen></script>
 <script>
 /* شريط يوم الهمّة: يقرأ الترتيب من القاعدة ويتحدّث لحظياً */
 document.addEventListener("DOMContentLoaded", async function(){
@@ -445,7 +445,7 @@ function isBlur(){ try{ return SCREEN==="class"&&localStorage.getItem(BLUR_KEY()
 function blurSync(){ const on=isBlur(); document.body.classList.toggle("blurred",on);
   let veil=document.getElementById("blurVeil");
   if(!veil&&SCREEN==="class"){ veil=document.createElement("div"); veil.id="blurVeil"; veil.innerHTML='<h2>وقت الحلقة</h2><p>الشاشة مغبّشة حتى نهاية الحلقة</p><button type="button" class="blurbtn on" id="blurOff"><b>👁</b><span>إظهار الشاشة</span></button>'; document.body.appendChild(veil); }
-  const b=$("#blurBtn"); if(b){ b.classList.toggle("on",on); b.innerHTML=on?"<b>👁</b><span>إظهار النقاط</span>":"<b>◌</b><span>تغبيش الشاشة</span>"; } }
+  const b=$("#blurBtn"); if(b){ b.classList.toggle("on",on); b.innerHTML=on?"<b>👁</b><span>إظهار الشاشة</span>":"<b>◌</b><span>تغبيش الشاشة</span>"; } }
 document.addEventListener("click",async e=>{ if(!e.target.closest("#blurBtn,#blurOff")) return;
   const C=window.MaydanCloud; if(C&&C.enabled){ const t=await C.requireTeacher({sub:"اختر اسمك لتغبيش شاشة حلقتك أو إظهارها."}); if(!t) return; }
   try{ localStorage.setItem(BLUR_KEY(), isBlur()?"0":"1"); }catch(err){}
