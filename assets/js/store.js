@@ -38,12 +38,17 @@
     { id: "samt_p", label: "السمت الحسن — الحقيبة", short: "السمت", icon: "shield", stages: ["الأولية"],
       options: [ { id: "yes", label: "أحضر الحقيبة", points: 10, tone: "top" },
                  { id: "no", label: "لم يحضرها", points: 0, tone: "zero" } ] },
-    { id: "samt", label: "السمت الحسن — ثوب وطاقية", short: "السمت", icon: "shield", stages: ["العليا"],
-      options: [ { id: "yes", label: "ثوب وطاقية", points: 10, tone: "top" },
-                 { id: "no", label: "غير مكتمل", points: 0, tone: "zero" } ] },
+    { id: "samt", label: "السمت الحسن — ثوب وطاقية وشماغ", short: "السمت", icon: "shield", stages: ["العليا"],
+      options: [ { id: "yes", label: "ثوب وطاقية وشماغ", points: 10, tone: "top" },
+                 { id: "half", label: "ثوب وطاقية", points: 5, tone: "mid" },
+                 { id: "no", label: "لا شيء", points: 0, tone: "zero" } ] },
     { id: "samt_m", label: "السمت الحسن — ثوب وطاقية وشماغ", short: "السمت", icon: "shield", stages: ["المتوسطة"],
       options: [ { id: "yes", label: "ثوب وطاقية وشماغ", points: 10, tone: "top" },
                  { id: "no", label: "غير مكتمل", points: 0, tone: "zero" } ] },
+    /* اختياري: يُسجَّل فقط في يوم فيه واجب، ولا يدخل في هدف اليوم ولا في النسبة */
+    { id: "homework", label: "الواجبات", short: "الواجب", icon: "book", optional: true,
+      options: [ { id: "done", label: "أدّى الواجب", points: 10, tone: "top" },
+                 { id: "none", label: "لم يؤدّه", points: 0, tone: "zero" } ] },
   ];
 
   /* المجموعات الخمس المعتمدة — الاسم المعروض = اسم المعلّم، والمرحلة تظهر كوسم */
@@ -129,7 +134,7 @@
   const stageOf = (sid) => { const s = student(sid); return s ? group(s.groupId).stage || "" : ""; };
   const criteriaFor = (stage) => DB.criteria.filter((c) => !stage || !c.stages || !c.stages.length || c.stages.includes(stage));
   const dayCriteria = (day, stage) => { const k = dayKind(day), base = criteriaFor(stage); return k === "full" ? base : k === "attendance" ? base.filter((c) => c.id === "attendance") : []; };
-  const dailyMax = (day, stage) => { const list = dayKind(day) === "off" ? criteriaFor(stage) : dayCriteria(day, stage); return list.reduce((a, c) => a + maxOf(c), 0); };
+  const dailyMax = (day, stage) => { const list = dayKind(day) === "off" ? criteriaFor(stage) : dayCriteria(day, stage); return list.filter((c) => !c.optional).reduce((a, c) => a + maxOf(c), 0); };
   const studentMax = (sid, day) => dailyMax(day, stageOf(sid));
   const activeStudents = () => DB.students.filter((s) => s.active !== false);
 

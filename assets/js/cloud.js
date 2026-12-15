@@ -219,8 +219,13 @@
   let cfgLoaded = false;
   function ensureSamt() { /* إضافة بند السمت الحسن مرة واحدة عند دخول المدير */
     if (!cfgLoaded || !api.teacher || !api.teacher.is_admin) return;
-    const db = DB(), add = M.defaultCriteria().filter((c) => /^samt/.test(c.id) && !db.criteria.some((x) => x.id === c.id));
-    if (add.length) { db.criteria = db.criteria.concat(add); saveConfig(); M._emit("sync", { source: "cloud" }); }
+    const db = DB(), defs = M.defaultCriteria();
+    const add = defs.filter((c) => /^(samt|homework)/.test(c.id) && !db.criteria.some((x) => x.id === c.id));
+    // السمت للعليا: ثلاثة مستويات (شماغ 10، ثوب وطاقية 5، لا شيء 0)
+    const sa = db.criteria.find((c) => c.id === "samt"), sd = defs.find((c) => c.id === "samt");
+    const fix = !!(sa && sd && !sa.options.some((o) => o.id === "half"));
+    if (fix) Object.assign(sa, { label: sd.label, options: sd.options });
+    if (add.length || fix) { db.criteria = db.criteria.concat(add); saveConfig(); M._emit("sync", { source: "cloud" }); }
   }
   function saveConfig() {
     const db = DB();
