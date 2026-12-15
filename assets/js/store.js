@@ -201,6 +201,7 @@
    */
   function score(studentId, lines, meta) {
     meta = meta || {};
+    const day = meta.day || DB.day;   // يوم سابق اختياري (تسجيل متأخر)
     const s = student(studentId);
     if (!s) throw new MaydanError("NO_STUDENT", "الطالب غير موجود");
     if (!lines || !lines.length) throw new MaydanError("EMPTY", "لم يتم اختيار أي مجال");
@@ -209,8 +210,8 @@
       if (seenC.has(l.criterionId)) throw new MaydanError("DUP_LINE", "المجال مكرر في نفس العملية");
       seenC.add(l.criterionId);
       if (!option(l.criterionId, l.optionId)) throw new MaydanError("BAD_OPTION", "خيار تقييم غير صالح");
-      if (!dayCriteria(null, stageOf(studentId)).some((c) => c.id === l.criterionId)) throw new MaydanError("DAY_RULE", DAY_NOTE[dayKind()] || "هذا المجال غير مخصص لمرحلة الطالب");
-      if (dayEntry(studentId, l.criterionId)) throw new MaydanError("DUPLICATE", "سبق تسجيل «" + criterion(l.criterionId).short + "» لهذا الطالب اليوم");
+      if (!dayCriteria(day, stageOf(studentId)).some((c) => c.id === l.criterionId)) throw new MaydanError("DAY_RULE", DAY_NOTE[dayKind(day)] || "هذا المجال غير مخصص لمرحلة الطالب");
+      if (dayEntry(studentId, l.criterionId, day)) throw new MaydanError("DUPLICATE", "سبق تسجيل «" + criterion(l.criterionId).short + "» لهذا الطالب في هذا اليوم");
     });
     const opts = { scope: "day" };
     const before = { day: dayPoints(studentId), total: totalPoints(studentId), rank: rankOf(studentId, opts), leader: (ranking(opts)[0] || {}).id };
@@ -218,7 +219,7 @@
     const at = new Date().toISOString();
     const created = lines.map((l) => {
       const o = option(l.criterionId, l.optionId);
-      const e = { id: uid("e"), day: DB.day, studentId, criterionId: l.criterionId, optionId: o.id, points: o.points, educator, at, status: "active", revisions: [] };
+      const e = { id: uid("e"), day, studentId, criterionId: l.criterionId, optionId: o.id, points: o.points, educator, at, status: "active", revisions: [] };
       DB.entries.push(e);
       return e;
     });

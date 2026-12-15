@@ -185,7 +185,7 @@
     const res = orig.score.call(M, studentId, lines, meta);   // تحقق محلي + عرض فوري
     res.entries.forEach((e) => { e._tmp = true; });
     const batch = uuid(); myBatches.add(batch);
-    rpc("submit_score", { p_pin: pin, p_batch: batch, p_day: M.db.day, p_student: studentId,
+    rpc("submit_score", { p_pin: pin, p_batch: batch, p_day: (meta && meta.day) || M.db.day, p_student: studentId,
       p_items: lines.map((l) => ({ criterionId: l.criterionId, optionId: l.optionId })) })
       .then((rows) => { (rows || []).forEach(upsertEntry); M._emit("sync", { source: "cloud" }); })
       .catch((e) => { const db = DB(); res.entries.forEach((x) => { const i = db.entries.indexOf(x); if (i >= 0) db.entries.splice(i, 1); }); fail(e); loadAll().catch(() => {}); });

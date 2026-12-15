@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/core.css?v=24">
+<link rel="stylesheet" href="assets/css/core.css?v=25">
 <style>
 /* =====================================================================
    شاشات «مسابقة نجوم نوابغ» — عرض على التلفاز، وتسجيل من الجوال
@@ -185,6 +185,7 @@ body.idle .md-dock-btn,body:has(.reveal.on) .md-dock-btn{opacity:0;pointer-event
 .bk-n{margin-top:10px;font-weight:800;color:var(--teal-700)}
 .qc{border:2px solid var(--ink);border-radius:16px;padding:8px 10px 10px;margin:0}
 .qc.done{background:var(--teal-50)}
+.rday{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:800}.rday select{flex:1;font:inherit;font-weight:700;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:#fff}
 .opt{border:2px dashed var(--ink);border-radius:16px;padding:8px 10px}.opt summary{cursor:pointer;font-weight:800;list-style:none}.opt summary small{font-weight:700;color:var(--muted)}.opt[open] summary{margin-bottom:8px}.opt .qc{border-width:0;padding:0}
 .qc legend{font-weight:800;padding:0 6px}.qc legend small{font-weight:700;color:var(--muted)}
 .qo{display:flex;flex-wrap:wrap;gap:6px}
@@ -296,12 +297,12 @@ body.idle .md-dock-btn,body:has(.reveal.on) .md-dock-btn{opacity:0;pointer-event
 </div>
 <div class="reveal" id="reveal" aria-live="assertive"></div>
 
-<script src="assets/js/store.js?v=24"></script>
-<script src="assets/js/motion.js?v=24"></script>
+<script src="assets/js/store.js?v=25"></script>
+<script src="assets/js/motion.js?v=25"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="assets/js/config.js?v=24"></script>
-<script defer src="assets/js/cloud.js?v=24"></script>
-<script defer src="assets/js/dock.js?v=24" data-pos="top" data-screen></script>
+<script defer src="assets/js/config.js?v=25"></script>
+<script defer src="assets/js/cloud.js?v=25"></script>
+<script defer src="assets/js/dock.js?v=25" data-pos="top" data-screen></script>
 <script>
 /* شريط يوم الهمّة: يقرأ الترتيب من القاعدة ويتحدّث لحظياً */
 document.addEventListener("DOMContentLoaded", async function(){
@@ -491,32 +492,42 @@ function bkSync(){ const m=document.querySelector(".modal"); if(!m||!m.querySele
   m.querySelector("#bkN").textContent=cid?("سيُسجَّل لـ "+n+" طالب"):"اختر المجال والمستوى أولاً"; }
 document.addEventListener("change",e=>{ if(e.target.closest&&e.target.closest(".modal #bkK, .modal .bk")) bkSync(); });
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-all]"); if(!b) return; b.closest(".modal").querySelectorAll("#bkK input").forEach(i=>i.checked=b.dataset.all==="1"); bkSync(); });
-async function recordFor(sid){
+/* أيام المسابقة التي يمكن التسجيل فيها: من بدايتها حتى اليوم، بلا الجمعة والسبت */
+function recDays(){ const out=[], today=M.todayISO(); let d=window.MAYDAN_START||today;
+  while(d<=today){ if(M.dayKind(d)!=="off") out.push(d); d=M.addDays(d,1); } return out.reverse(); }
+const dayName=(d)=>new Date(d+"T12:00:00").toLocaleDateString("ar-SA-u-ca-gregory",{weekday:"long",day:"numeric",month:"long"});
+async function recordFor(sid,day){
   const C=window.MaydanCloud, s=M.student(sid); if(!s) return;
-  if(!M.dayCriteria(null,M.stageOf(sid)).length){ F.toast("لا تسجيل اليوم", M.DAY_NOTE.off, "err"); return; }
+  const today=M.todayISO(); day=day||today; const past=day!==today;
+  const days=recDays(); if(!days.length){ F.toast("لا تسجيل اليوم", M.DAY_NOTE.off, "err"); return; }
+  if(!days.includes(day)) day=days[0];
   if(C&&C.enabled){ const t=await C.requireTeacher({sub:"اختر اسمك لتسجيل نقاط طلاب حلقتك."}); if(!t) return; }
   const esc=(x)=>String(x).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const html='<button type="button" class="fullmk" data-full="'+sid+'"><b>'+M.studentMax(sid)+'</b><span>الدرجة الكاملة<small>'+(M.dayKind()==="attendance"?"الحضور المبكر":"يختار أعلى مستوى في كل المجالات")+'</small></span></button><div class="qs">'+M.dayCriteria(null,M.stageOf(sid)).map(c=>{ const en=M.dayEntry(sid,c.id);
+  const crit=M.dayCriteria(day,M.stageOf(sid));
+  const pick='<label class="rday"><span>يوم التسجيل</span><select name="rday" data-sid="'+sid+'">'+days.map(d=>'<option value="'+d+'"'+(d===day?' selected':'')+'>'+(d===today?"اليوم — ":"")+esc(dayName(d))+'</option>').join("")+'</select></label>';
+  const html=pick+'<button type="button" class="fullmk" data-full="'+sid+'" data-day="'+day+'"><b>'+M.studentMax(sid,day)+'</b><span>الدرجة الكاملة<small>'+(M.dayKind(day)==="attendance"?"الحضور المبكر":"يختار أعلى مستوى في كل المجالات")+'</small></span></button><div class="qs">'+crit.map(c=>{ const en=M.dayEntry(sid,c.id,day);
     if(c.optional) return '<details class="opt"'+(en?' open':'')+'><summary>＋ '+esc(c.label)+(en?' <small>مسجّل: '+en.points+'</small>':' <small>اختياري، افتحه إن أعطيت واجباً</small>')+'</summary>'+qc(c,en)+'</details>';
     return qc(c,en); }).join("")+'</div>';
   function qc(c,en){
     return '<fieldset class="qc'+(en?' done':'')+'"><legend>'+esc(c.label)+(en?' <small>مسجّل: '+en.points+'</small>':' <small>حتى '+M.maxOf(c)+'</small>')+'</legend><div class="qo">'+
       c.options.map(o=>'<label class="'+(o.tone||'mid')+'"><input type="radio" name="c_'+c.id+'" value="'+o.id+'"'+(en&&en.optionId===o.id?' checked':'')+'><b>'+o.points+'</b><span>'+esc(o.label)+'</span></label>').join("")+
       (en?'<label class="del"><input type="radio" name="c_'+c.id+'" value="__del"><b>✕</b><span>حذف</span></label>':'')+'</div></fieldset>'; }
-  const v=await F.dialog({ title:"تسجيل نقاط "+s.name, sub:(M.dayKind()==="attendance"?M.DAY_NOTE.attendance+". ":"")+"المسجّل مسبقاً يمكنك تغييره أو حذفه.", ok:"حفظ", html });
+  const v=await F.dialog({ title:"تسجيل نقاط "+s.name, sub:(past?"تسجيل ليوم سابق: "+dayName(day)+". ":"")+(M.dayKind(day)==="attendance"?M.DAY_NOTE.attendance+". ":"")+"المسجّل مسبقاً يمكنك تغييره أو حذفه.", ok:"حفظ", html });
   if(!v) return;
   const add=[]; let ch=0;
   try{
-    M.dayCriteria(null,M.stageOf(sid)).forEach(c=>{ const val=v["c_"+c.id], en=M.dayEntry(sid,c.id); if(!val) return;
+    crit.forEach(c=>{ const val=v["c_"+c.id], en=M.dayEntry(sid,c.id,day); if(!val) return;
       if(!en) add.push({criterionId:c.id, optionId:val});
       else if(val==="__del"){ M.voidEntry(en.id,"حذف من شاشة الحلقة"); ch++; }
       else if(val!==en.optionId){ M.amend(en.id,val,"تعديل من شاشة الحلقة"); ch++; } });
-    if(add.length) M.score(sid,add,{ educator:(C&&C.teacher&&C.teacher.name)||M.db.settings.currentEducator });
-    if(add.length||ch) F.toast("تم الحفظ", s.name+(add.length?"، سُجّل "+add.length+" مجال":"")+(ch?"، عُدّل "+ch:""));
+    if(add.length) M.score(sid,add,{ day, educator:(C&&C.teacher&&C.teacher.name)||M.db.settings.currentEducator });
+    if(add.length||ch) F.toast("تم الحفظ", s.name+(past?" ("+dayName(day)+")":"")+(add.length?"، سُجّل "+add.length+" مجال":"")+(ch?"، عُدّل "+ch:""));
   }catch(err){ F.toast("تعذر الحفظ", err.message, "err"); }
 }
+document.addEventListener("change",e=>{ const sel=e.target.closest&&e.target.closest('select[name="rday"]'); if(!sel) return;
+  const x=sel.closest(".modal-bg").querySelector("[data-x]"); if(x) x.click(); recordFor(sel.dataset.sid, sel.value); });
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-full]"); if(!b) return; const m=b.closest(".modal");
-  M.dayCriteria(null,M.stageOf(b.dataset.full)).filter(c=>!c.optional).forEach(c=>{ const best=c.options.reduce((a,o)=>o.points>a.points?o:a); const i=m.querySelector('input[name="c_'+c.id+'"][value="'+best.id+'"]'); if(i){ i.checked=true; i.dispatchEvent(new Event("change",{bubbles:true})); } });
+  M.dayCriteria(b.dataset.day||null,M.stageOf(b.dataset.full)).filter(c=>!c.optional).forEach(c=>{ const best=c.options.reduce((a,o)=>o.points>a.points?o:a); const i=m.querySelector('input[name="c_'+c.id+'"][value="'+best.id+'"]'); if(i){ i.checked=true; i.dispatchEvent(new Event("change",{bubbles:true})); } });
   b.classList.add("on"); });
 document.addEventListener("change",e=>{ const i=e.target; if(i.name&&i.name.indexOf("c_")===0){ i.closest(".qo").querySelectorAll("label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked)); }});
 let idleT; const wake=()=>{ document.body.classList.remove("idle"); clearTimeout(idleT); if(!matchMedia("(max-width:900px),(hover:none)").matches) idleT=setTimeout(()=>document.body.classList.add("idle"),4000); };
