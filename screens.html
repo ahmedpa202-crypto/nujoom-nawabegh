@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/core.css?v=28">
+<link rel="stylesheet" href="assets/css/core.css?v=29">
 <style>
 /* =====================================================================
    شاشات «مسابقة نجوم نوابغ» — عرض على التلفاز، وتسجيل من الجوال
@@ -187,8 +187,10 @@ body.idle .md-dock-btn,body:has(.reveal.on) .md-dock-btn{opacity:0;pointer-event
 .qc.done{background:var(--teal-50)}
 .blurbtn{display:flex;align-items:center;gap:8px;align-self:center;margin-inline-start:auto;padding:8px 14px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);font:inherit;font-weight:800;cursor:pointer}
 .blurbtn b{font-size:1.4rem;line-height:1}.blurbtn.on{background:var(--ink);color:#fff}.blurbtn:active{transform:translateY(4px);box-shadow:none}
-body.blurred .st .pt,body.blurred .st .seg,body.blurred .st .rk,body.blurred #hPts,body.blurred #hRank{filter:blur(14px)!important;opacity:.55;transition:filter .4s,opacity .4s;user-select:none}
-body.blurred .st .pt *,body.blurred #hPts,body.blurred #hPts *,body.blurred #hRank{color:transparent!important;text-shadow:0 0 18px rgba(20,20,20,.85)!important}body.blurred .st .seg i{background:#bbb!important;border-color:#bbb!important}
+#blurVeil{display:none}
+body.blurred #blurVeil{display:flex;position:fixed;inset:0;z-index:140;align-items:center;justify-content:center;flex-direction:column;gap:22px;text-align:center;background:rgba(255,246,236,.93);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
+#blurVeil h2{margin:0;font-size:clamp(2.4rem,6vw,4.6rem);font-weight:900;color:var(--ink)}#blurVeil p{margin:0;font-size:clamp(1.1rem,2.4vw,1.6rem);font-weight:700;color:var(--muted)}
+#blurVeil .blurbtn{margin:0;font-size:1.2rem;padding:12px 22px}
 .rday{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:800}.rday select{flex:1;font:inherit;font-weight:700;padding:8px 10px;border:2px solid var(--ink);border-radius:12px;background:#fff}
 .opt{border:2px dashed var(--ink);border-radius:16px;padding:8px 10px}.opt summary{cursor:pointer;font-weight:800;list-style:none}.opt summary small{font-weight:700;color:var(--muted)}.opt[open] summary{margin-bottom:8px}.opt .qc{border-width:0;padding:0}
 .qc legend{font-weight:800;padding:0 6px}.qc legend small{font-weight:700;color:var(--muted)}
@@ -301,12 +303,12 @@ body.blurred .st .pt *,body.blurred #hPts,body.blurred #hPts *,body.blurred #hRa
 </div>
 <div class="reveal" id="reveal" aria-live="assertive"></div>
 
-<script src="assets/js/store.js?v=28"></script>
-<script src="assets/js/motion.js?v=28"></script>
+<script src="assets/js/store.js?v=29"></script>
+<script src="assets/js/motion.js?v=29"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script defer src="assets/js/config.js?v=28"></script>
-<script defer src="assets/js/cloud.js?v=28"></script>
-<script defer src="assets/js/dock.js?v=28" data-pos="top" data-screen></script>
+<script defer src="assets/js/config.js?v=29"></script>
+<script defer src="assets/js/cloud.js?v=29"></script>
+<script defer src="assets/js/dock.js?v=29" data-pos="top" data-screen></script>
 <script>
 /* شريط يوم الهمّة: يقرأ الترتيب من القاعدة ويتحدّث لحظياً */
 document.addEventListener("DOMContentLoaded", async function(){
@@ -441,11 +443,13 @@ function viewClass(){
 function BLUR_KEY(){ return "maydan-blur-"+GID; }
 function isBlur(){ try{ return SCREEN==="class"&&localStorage.getItem(BLUR_KEY())==="1"; }catch(e){ return false; } }
 function blurSync(){ const on=isBlur(); document.body.classList.toggle("blurred",on);
-  const b=$("#blurBtn"); if(b){ b.classList.toggle("on",on); b.innerHTML=on?"<b>👁</b><span>إظهار النقاط</span>":"<b>◌</b><span>تغبيش النقاط</span>"; } }
-document.addEventListener("click",async e=>{ if(!e.target.closest("#blurBtn")) return;
-  const C=window.MaydanCloud; if(C&&C.enabled){ const t=await C.requireTeacher({sub:"اختر اسمك لتغبيش نقاط حلقتك أو إظهارها."}); if(!t) return; }
+  let veil=document.getElementById("blurVeil");
+  if(!veil&&SCREEN==="class"){ veil=document.createElement("div"); veil.id="blurVeil"; veil.innerHTML='<h2>وقت الحلقة</h2><p>الشاشة مغبّشة حتى نهاية الحلقة</p><button type="button" class="blurbtn on" id="blurOff"><b>👁</b><span>إظهار الشاشة</span></button>'; document.body.appendChild(veil); }
+  const b=$("#blurBtn"); if(b){ b.classList.toggle("on",on); b.innerHTML=on?"<b>👁</b><span>إظهار النقاط</span>":"<b>◌</b><span>تغبيش الشاشة</span>"; } }
+document.addEventListener("click",async e=>{ if(!e.target.closest("#blurBtn,#blurOff")) return;
+  const C=window.MaydanCloud; if(C&&C.enabled){ const t=await C.requireTeacher({sub:"اختر اسمك لتغبيش شاشة حلقتك أو إظهارها."}); if(!t) return; }
   try{ localStorage.setItem(BLUR_KEY(), isBlur()?"0":"1"); }catch(err){}
-  blurSync(); F.toast(isBlur()?"تم تغبيش النقاط":"ظهرت النقاط", isBlur()?"وقت الحلقة: النقاط مخفية في شاشة هذه الحلقة فقط":""); });
+  blurSync(); F.toast(isBlur()?"تم تغبيش الشاشة":"ظهرت الشاشة", isBlur()?"وقت الحلقة: شاشة هذه الحلقة مغبّشة":""); });
 
 /* ---------- ساحة المجموعات ---------- */
 function viewGroups(){
