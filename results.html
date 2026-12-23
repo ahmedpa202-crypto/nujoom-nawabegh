@@ -225,7 +225,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const nf = (n) => Number(n).toLocaleString("en-US");
 const msg = $("#msg");
 const KEY = "res-try"; let tries = 0; try { tries = +sessionStorage.getItem(KEY) || 0; } catch (e) { tries = 9; }
-const fail = () => { if (tries < 2) { try { sessionStorage.setItem(KEY, tries + 1); } catch (e) {} return setTimeout(() => location.reload(), 1200); } try { sessionStorage.removeItem(KEY); } catch (e) {} msg.innerHTML = '<p>تعذّر تحميل النقاط. تحقّق من الإنترنت ثم أعد المحاولة.</p><button type="button">إعادة المحاولة</button>'; $("button", msg).onclick = () => location.reload(); };
+const fail = () => { if (tries < 5) { try { sessionStorage.setItem(KEY, tries + 1); } catch (e) {} return setTimeout(() => location.reload(), 1200); } try { sessionStorage.removeItem(KEY); } catch (e) {} msg.innerHTML = '<p>تعذّر تحميل النقاط. تحقّق من الإنترنت ثم أعد المحاولة.</p><button type="button">إعادة المحاولة</button>'; $("button", msg).onclick = () => location.reload(); };
 if (!C || !C.enabled) return fail();
 try { await C.ready; } catch (e) { return fail(); }
 if (!M.activeStudents().length || !M.entries().length) return fail();
